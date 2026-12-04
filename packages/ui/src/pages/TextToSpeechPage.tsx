@@ -1,5 +1,5 @@
 import { OVEApiClient } from "@ove/api-client";
-import type { GenerationJob } from "@ove/shared-types";
+import type { GenerationJob, NLPNormalizeResult } from "@ove/shared-types";
 import { useEffect, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
@@ -9,11 +9,13 @@ import { useStudioStore } from "../store/useStudioStore";
 export function TextToSpeechPage() {
   const { engines, voices, apiBaseUrl, setActiveRoute } = useStudioStore();
   const [text, setText] = useState(
-    "Selamat datang di Overthinker Voice Engine. Platform sintesis suara berbahasa Indonesia.",
+    "Pada 17 Agustus 1945, anggaran sebesar Rp150.000 dibahas oleh DPR dan TNI pukul 08.30 WIB.",
   );
   const [voiceProfileId, setVoiceProfileId] = useState("");
   const [voiceDesignPrompt, setVoiceDesignPrompt] = useState("");
   const [selectedSlug, setSelectedSlug] = useState("voxcpm-2");
+  const [normalizeIndonesian, setNormalizeIndonesian] = useState(true);
+  const [nlpPreview, setNlpPreview] = useState<NLPNormalizeResult | null>(null);
   const [job, setJob] = useState<GenerationJob | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -34,6 +36,17 @@ export function TextToSpeechPage() {
     }, 1000);
     return () => clearInterval(timer);
   }, [job, apiBaseUrl]);
+
+  const handlePreviewNlp = async () => {
+    if (!text.trim()) return;
+    setError(null);
+    try {
+      const result = await client.normalizeIndonesianText(text.trim());
+      setNlpPreview(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to normalize text");
+    }
+  };
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +96,7 @@ export function TextToSpeechPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
-            Neural Speech Synthesis
+            Indonesian Speech Synthesis
           </h2>
           <div className="flex flex-wrap gap-2">
             <select
@@ -124,6 +137,35 @@ export function TextToSpeechPage() {
             required
           />
         </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-xs text-[var(--ove-text-secondary)]">
+            <input
+              type="checkbox"
+              checked={normalizeIndonesian}
+              onChange={(e) => setNormalizeIndonesian(e.target.checked)}
+              className="h-4 w-4 accent-[var(--ove-accent)]"
+            />
+            Apply Indonesian NLP normalization & custom dictionary
+          </label>
+          <button
+            type="button"
+            onClick={() => void handlePreviewNlp()}
+            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+          >
+            Preview Normalized Text
+          </button>
+        </div>
+
+        {nlpPreview ? (
+          <div className="space-y-2 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-xs">
+            <div className="flex items-center justify-between text-[var(--ove-text-muted)]">
+              <span>Normalized Indonesian Output ({nlpPreview.sentences.length} sentences)</span>
+              <span className="font-mono">{nlpPreview.detected_language}</span>
+            </div>
+            <p className="text-sm text-[var(--ove-text-primary)]">{nlpPreview.normalized_text}</p>
+          </div>
+        ) : null}
 
         <div>
           <label className="text-xs text-[var(--ove-text-secondary)]">

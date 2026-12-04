@@ -226,4 +226,17 @@ export class OVEApiClient {
       body: JSON.stringify(payload),
     });
   }
+
+  deletePronunciationRule(ruleId: string): Promise<void> {
+    return this.request<void>(`/api/v1/pronunciation/${encodeURIComponent(ruleId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  normalizeIndonesianText(text: string): Promise<import("@ove/shared-types").NLPNormalizeResult> {
+    return this.request("/api/v1/nlp/normalize", {
+      method: "POST",
+      body: JSON.stringify({ text, language: "id-ID", use_custom_dictionary: true }),
+    });
+  }
 }

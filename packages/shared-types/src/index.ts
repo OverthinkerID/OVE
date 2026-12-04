@@ -145,6 +145,16 @@ export interface PronunciationRule {
   updated_at: string;
 }
 
+export interface NLPNormalizeResult {
+  original_text: string;
+  normalized_text: string;
+  paragraphs: string[];
+  sentences: string[];
+  applied_rules: string[];
+  detected_language: string;
+  warnings: string[];
+}
+
 export interface APIErrorDetail {
   code: string;
   message: string;

@@ -1,3 +1,4 @@
+import { OVEApiClient } from "@ove/api-client";
 import { useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
@@ -19,6 +20,9 @@ export function SettingsPage() {
   const [urlInput, setUrlInput] = useState(apiBaseUrl);
   const [pattern, setPattern] = useState("");
   const [replacement, setReplacement] = useState("");
+  const [ruleType, setRuleType] = useState("custom");
+
+  const client = new OVEApiClient(apiBaseUrl);
 
   const handleSaveEndpoint = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,10 +36,15 @@ export function SettingsPage() {
     await createPronunciationRule({
       pattern: pattern.trim(),
       replacement: replacement.trim(),
-      rule_type: "custom",
+      rule_type: ruleType,
     });
     setPattern("");
     setReplacement("");
+  };
+
+  const handleDeleteRule = async (ruleId: string) => {
+    await client.deletePronunciationRule(ruleId);
+    await refreshAll();
   };
 
   return (
@@ -102,7 +111,7 @@ export function SettingsPage() {
         <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
           Indonesian Pronunciation Dictionary (Persistent)
         </h2>
-        <form onSubmit={handleAddRule} className="mt-3 grid gap-2 sm:grid-cols-3">
+        <form onSubmit={handleAddRule} className="mt-3 grid gap-2 sm:grid-cols-4">
           <input
             type="text"
             value={pattern}
@@ -119,6 +128,16 @@ export function SettingsPage() {
             className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
             required
           />
+          <select
+            value={ruleType}
+            onChange={(e) => setRuleType(e.target.value)}
+            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+          >
+            <option value="custom">Custom</option>
+            <option value="acronym">Acronym (case-sensitive)</option>
+            <option value="abbreviation">Abbreviation</option>
+            <option value="foreign">Foreign Name / Term</option>
+          </select>
           <button
             type="submit"
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)]"
@@ -135,7 +154,9 @@ export function SettingsPage() {
                 <tr className="border-b border-[var(--ove-border)] text-[var(--ove-text-muted)]">
                   <th className="py-2 pr-4 font-medium">Pattern</th>
                   <th className="py-2 pr-4 font-medium">Replacement</th>
-                  <th className="py-2 font-medium">Language</th>
+                  <th className="py-2 pr-4 font-medium">Type</th>
+                  <th className="py-2 pr-4 font-medium">Language</th>
+                  <th className="py-2 text-right font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -147,7 +168,19 @@ export function SettingsPage() {
                     <td className="py-2 pr-4 text-[var(--ove-text-secondary)]">
                       {rule.replacement}
                     </td>
-                    <td className="py-2 font-mono text-[var(--ove-text-muted)]">{rule.language}</td>
+                    <td className="py-2 pr-4 text-[var(--ove-text-muted)]">{rule.rule_type}</td>
+                    <td className="py-2 pr-4 font-mono text-[var(--ove-text-muted)]">
+                      {rule.language}
+                    </td>
+                    <td className="py-2 text-right">
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteRule(rule.id)}
+                        className="text-rose-400 hover:underline"
+                      >
+                        Delete
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

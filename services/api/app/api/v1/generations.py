@@ -39,6 +39,7 @@ def create_generation(
             cfg_value=payload.cfg_value,
             inference_timesteps=payload.inference_timesteps,
             seed=payload.seed,
+            normalize_indonesian=payload.normalize_indonesian,
         )
     except RuntimeError as exc:
         raise ConflictError(str(exc), {"model_slug": payload.model_slug}) from exc
@@ -194,3 +195,14 @@ def create_pronunciation_rule(
         created_at=rule.created_at,
         updated_at=rule.updated_at,
     )
+
+
+@pronunciation_router.delete("/{rule_id}", status_code=204)
+def delete_pronunciation_rule(rule_id: str, db: Session = Depends(get_db_session)) -> None:
+    rule = db.execute(
+        select(PronunciationRule).where(PronunciationRule.id == rule_id)
+    ).scalar_one_or_none()
+    if rule is None:
+        raise NotFoundError("PronunciationRule", rule_id)
+    db.delete(rule)
+    db.commit()

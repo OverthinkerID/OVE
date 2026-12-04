@@ -166,11 +166,28 @@ class PronunciationRuleResponse(BaseModel):
     updated_at: datetime
 
 
+class NLPNormalizeRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    language: str = Field(default="id-ID")
+    use_custom_dictionary: bool = True
+
+
+class NLPNormalizeResponse(BaseModel):
+    original_text: str
+    normalized_text: str
+    paragraphs: list[str]
+    sentences: list[str]
+    applied_rules: list[str]
+    detected_language: str
+    warnings: list[str]
+
+
 class GenerationCreateRequest(BaseModel):
     project_id: str | None = None
     voice_profile_id: str | None = None
     model_slug: str = Field(default="voxcpm-2")
     text: str = Field(..., min_length=1)
+    normalize_indonesian: bool = True
     voice_design_prompt: str | None = None
     cfg_value: float = Field(default=2.0, ge=0.5, le=5.0)
     inference_timesteps: int = Field(default=10, ge=2, le=50)

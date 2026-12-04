@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import importlib.util
+import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -12,6 +14,7 @@ from database.schemas.models import (
     GenerationJob,
     ModelInstallation,
     ModelRecord,
+    PronunciationRule,
     VoiceReference,
 )
 from sqlalchemy import select
@@ -74,6 +77,45 @@ class InferenceManager:
                 install.error_message = str(exc)
                 session.commit()
 
+    def _normalize_text(self, text: str) -> str:
+        norm_path = (
+            Path(__file__).resolve().parents[3] / "engines" / "indonesian-nlp" / "normalizer.py"
+        )
+        if "ove_id_normalizer" not in sys.modules:
+            spec = importlib.util.spec_from_file_location("ove_id_normalizer", norm_path)
+            if spec is not None and spec.loader is not None:
+                mod = importlib.util.module_from_spec(spec)
+                sys.modules["ove_id_normalizer"] = mod
+                spec.loader.exec_module(mod)
+        normalizer_mod = sys.modules.get("ove_id_normalizer")
+        if normalizer_mod is None:
+            return text
+
+        with self.session_factory() as session:
+            rules = (
+                session.execute(
+                    select(PronunciationRule).where(
+                        PronunciationRule.is_enabled.is_(True),
+                        PronunciationRule.language == "id-ID",
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            custom_rules = [
+                {
+                    "pattern": r.pattern,
+                    "replacement": r.replacement,
+                    "rule_type": r.rule_type,
+                }
+                for r in rules
+            ]
+        return str(
+            normalizer_mod.normalize_indonesian_text(
+                text, custom_rules=custom_rules
+            ).normalized_text
+        )
+
     def submit_generation(
         self,
         model_slug: str,
@@ -84,6 +126,7 @@ class InferenceManager:
         cfg_value: float = 2.0,
         inference_timesteps: int = 10,
         seed: int = 42,
+        normalize_indonesian: bool = True,
     ) -> GenerationJob:
         state = self.registry.get_state(model_slug)
         if state.runtime_status != "loaded":
@@ -91,6 +134,8 @@ class InferenceManager:
                 f"Model '{model_slug}' is not loaded (current status: {state.runtime_status}). "
                 "Install and load the model in AI Engine Manager before generating."
             )
+
+        effective_text = self._normalize_text(text) if normalize_indonesian else text
 
         conditioning: dict[str, Any] = {}
         if voice_profile_id:
@@ -116,7 +161,8 @@ class InferenceManager:
                 )
 
         request_payload: dict[str, Any] = {
-            "text": text,
+            "text": effective_text,
+            "raw_text": text,
             "voice_design_prompt": voice_design_prompt,
             "cfg_value": cfg_value,
             "inference_timesteps": inference_timesteps,
