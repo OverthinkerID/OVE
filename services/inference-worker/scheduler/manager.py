@@ -23,6 +23,19 @@ from sqlalchemy.orm import sessionmaker
 from runtime.registry import ModelRegistry
 
 
+def _load_director_module():
+    director_path = (
+        Path(__file__).resolve().parents[3] / "engines" / "voice-direction" / "director.py"
+    )
+    if "ove_voice_director" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("ove_voice_director", director_path)
+        if spec is not None and spec.loader is not None:
+            mod = importlib.util.module_from_spec(spec)
+            sys.modules["ove_voice_director"] = mod
+            spec.loader.exec_module(mod)
+    return sys.modules.get("ove_voice_director")
+
+
 class InferenceManager:
     """Runs model downloads and neural TTS generation in a background worker thread."""
 
@@ -123,6 +136,7 @@ class InferenceManager:
         project_id: str | None = None,
         voice_profile_id: str | None = None,
         voice_design_prompt: str | None = None,
+        direction_settings: dict[str, Any] | None = None,
         cfg_value: float = 2.0,
         inference_timesteps: int = 10,
         seed: int = 42,
@@ -136,6 +150,18 @@ class InferenceManager:
             )
 
         effective_text = self._normalize_text(text) if normalize_indonesian else text
+        effective_prompt = voice_design_prompt
+        effective_cfg = cfg_value
+        direction_plan_dict: dict[str, Any] | None = None
+
+        if direction_settings:
+            director_mod = _load_director_module()
+            if director_mod is not None:
+                plan = director_mod.resolve_direction_plan(model_slug, direction_settings)
+                direction_plan_dict = plan.to_dict()
+                if not effective_prompt and plan.native_prompt:
+                    effective_prompt = plan.native_prompt
+                effective_cfg = plan.cfg_value
 
         conditioning: dict[str, Any] = {}
         if voice_profile_id:
@@ -163,8 +189,9 @@ class InferenceManager:
         request_payload: dict[str, Any] = {
             "text": effective_text,
             "raw_text": text,
-            "voice_design_prompt": voice_design_prompt,
-            "cfg_value": cfg_value,
+            "voice_design_prompt": effective_prompt,
+            "direction_plan": direction_plan_dict,
+            "cfg_value": effective_cfg,
             "inference_timesteps": inference_timesteps,
             "seed": seed,
             **conditioning,
@@ -207,7 +234,15 @@ class InferenceManager:
 
             audio_data = result["audio"]
             sample_rate = int(result["sample_rate"])
-            duration_seconds = float(result["duration_seconds"])
+
+            plan_dict = payload.get("direction_plan")
+            if isinstance(plan_dict, dict):
+                director_mod = _load_director_module()
+                if director_mod is not None:
+                    plan = director_mod.DirectionPlan(**plan_dict)
+                    audio_data = director_mod.apply_post_processing(audio_data, sample_rate, plan)
+
+            duration_seconds = float(len(audio_data)) / float(sample_rate)
 
             asset_id = str(uuid.uuid4())
             if project_id:

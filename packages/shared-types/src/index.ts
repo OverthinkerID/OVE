@@ -155,6 +155,39 @@ export interface NLPNormalizeResult {
   warnings: string[];
 }
 
+export interface DirectionSettings {
+  style: string;
+  pace: number;
+  intensity: number;
+  pause_ms: number;
+  emphasis: string;
+  paragraph_direction?: string;
+}
+
+export interface DirectionPlan {
+  model_slug: string;
+  style: string;
+  pace: number;
+  intensity: number;
+  pause_ms: number;
+  emphasis: string;
+  paragraph_direction: string | null;
+  native_prompt: string | null;
+  cfg_value: number;
+  native_applied: string[];
+  post_processing_applied: string[];
+  unsupported_controls: string[];
+}
+
+export interface VoicePreset {
+  id: string;
+  name: string;
+  style: string;
+  parameters: Record<string, unknown>;
+  is_system: boolean;
+  created_at: string;
+}
+
 export interface APIErrorDetail {
   code: string;
   message: string;

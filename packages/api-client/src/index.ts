@@ -239,4 +239,35 @@ export class OVEApiClient {
       body: JSON.stringify({ text, language: "id-ID", use_custom_dictionary: true }),
     });
   }
+
+  listPresets(): Promise<import("@ove/shared-types").VoicePreset[]> {
+    return this.request("/api/v1/presets");
+  }
+
+  createPreset(payload: {
+    name: string;
+    style: string;
+    parameters: import("@ove/shared-types").DirectionSettings;
+  }): Promise<import("@ove/shared-types").VoicePreset> {
+    return this.request("/api/v1/presets", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  deletePreset(presetId: string): Promise<void> {
+    return this.request(`/api/v1/presets/${encodeURIComponent(presetId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  validateDirection(
+    model_slug: string,
+    settings: import("@ove/shared-types").DirectionSettings,
+  ): Promise<import("@ove/shared-types").DirectionPlan> {
+    return this.request("/api/v1/direction/validate", {
+      method: "POST",
+      body: JSON.stringify({ model_slug, settings }),
+    });
+  }
 }

@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Generator
 from pathlib import Path
 
-from database.schemas.models import Base, ModelRecord, User, Workspace
+from database.schemas.models import Base, ModelRecord, User, VoicePreset, Workspace
 from sqlalchemy import Engine, create_engine, event, select
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -59,7 +59,7 @@ def ensure_default_workspace(session: Session, storage_root: Path) -> Workspace:
             "name": "VoxCPM 2",
             "adapter_type": "voxcpm2",
             "version": "2.0.0",
-            "license_name": "Apache-2.0 (verify upstream repo in Phase 02)",
+            "license_name": "Apache-2.0",
             "supported_languages": ["id-ID", "en-US", "zh-CN"],
             "capabilities": {
                 "voice_cloning": True,
@@ -68,7 +68,7 @@ def ensure_default_workspace(session: Session, storage_root: Path) -> Workspace:
                 "native_emotion_controls": False,
             },
             "hardware_requirements": {
-                "min_ram_gb": 8,
+                "min_ram_gb": 12,
                 "recommended_vram_gb": 8,
                 "supports_cuda": True,
                 "supports_mps": True,
@@ -104,6 +104,51 @@ def ensure_default_workspace(session: Session, storage_root: Path) -> Workspace:
         ).scalar_one_or_none()
         if existing is None:
             session.add(ModelRecord(**item))
+
+    baseline_presets = [
+        {
+            "name": "Documentary Default",
+            "style": "documentary",
+            "parameters": {"pace": 1.0, "intensity": 0.5, "pause_ms": 300, "emphasis": "moderate"},
+            "is_system": True,
+        },
+        {
+            "name": "Storytelling Warm",
+            "style": "storytelling",
+            "parameters": {
+                "pace": 0.96,
+                "intensity": 0.65,
+                "pause_ms": 350,
+                "emphasis": "moderate",
+            },
+            "is_system": True,
+        },
+        {
+            "name": "Cinematic Dramatic",
+            "style": "cinematic",
+            "parameters": {"pace": 0.92, "intensity": 0.85, "pause_ms": 500, "emphasis": "strong"},
+            "is_system": True,
+        },
+        {
+            "name": "News Anchor Crisp",
+            "style": "news",
+            "parameters": {"pace": 1.06, "intensity": 0.4, "pause_ms": 200, "emphasis": "moderate"},
+            "is_system": True,
+        },
+        {
+            "name": "Calm Narration",
+            "style": "calm",
+            "parameters": {"pace": 0.94, "intensity": 0.35, "pause_ms": 400, "emphasis": "none"},
+            "is_system": True,
+        },
+    ]
+
+    for preset in baseline_presets:
+        existing_preset = session.execute(
+            select(VoicePreset).where(VoicePreset.name == preset["name"])
+        ).scalar_one_or_none()
+        if existing_preset is None:
+            session.add(VoicePreset(**preset))
 
     session.commit()
     return workspace

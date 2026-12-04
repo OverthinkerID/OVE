@@ -10,6 +10,7 @@ import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TextToSpeechPage } from "./pages/TextToSpeechPage";
 import { VoiceCloningPage } from "./pages/VoiceCloningPage";
+import { VoiceDirectionPage } from "./pages/VoiceDirectionPage";
 import { VoiceLibraryPage } from "./pages/VoiceLibraryPage";
 import { useStudioStore } from "./store/useStudioStore";
 
@@ -56,20 +57,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
       case "voice-cloning":
         return <VoiceCloningPage />;
       case "voice-direction":
-        return (
-          <PhasePendingPanel
-            title="Voice Direction Studio"
-            phase="Phase 06"
-            icon="Sliders"
-            summary="Control speaking pace, pauses, and delivery styles using capability-verified model adapters."
-            requirements={[
-              "Model capability registry validation",
-              "Documentary, storytelling & news presets",
-              "Speaking pace & pause duration controls",
-              "Persistent custom direction presets",
-            ]}
-          />
-        );
+        return <VoiceDirectionPage />;
       case "audio-editor":
         return (
           <PhasePendingPanel

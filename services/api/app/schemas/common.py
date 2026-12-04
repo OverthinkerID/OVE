@@ -182,6 +182,50 @@ class NLPNormalizeResponse(BaseModel):
     warnings: list[str]
 
 
+class DirectionSettings(BaseModel):
+    style: str = Field(default="documentary")
+    pace: float = Field(default=1.0, ge=0.75, le=1.35)
+    intensity: float = Field(default=0.5, ge=0.0, le=1.0)
+    pause_ms: int = Field(default=250, ge=0, le=2000)
+    emphasis: str = Field(default="moderate")
+    paragraph_direction: str | None = None
+
+
+class DirectionValidateRequest(BaseModel):
+    model_slug: str = Field(default="voxcpm-2")
+    settings: DirectionSettings
+
+
+class DirectionPlanResponse(BaseModel):
+    model_slug: str
+    style: str
+    pace: float
+    intensity: float
+    pause_ms: int
+    emphasis: str
+    paragraph_direction: str | None = None
+    native_prompt: str | None = None
+    cfg_value: float
+    native_applied: list[str]
+    post_processing_applied: list[str]
+    unsupported_controls: list[str]
+
+
+class VoicePresetCreateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=150)
+    style: str = Field(default="documentary", max_length=80)
+    parameters: DirectionSettings
+
+
+class VoicePresetResponse(BaseModel):
+    id: str
+    name: str
+    style: str
+    parameters: dict[str, Any]
+    is_system: bool
+    created_at: datetime
+
+
 class GenerationCreateRequest(BaseModel):
     project_id: str | None = None
     voice_profile_id: str | None = None
@@ -189,6 +233,7 @@ class GenerationCreateRequest(BaseModel):
     text: str = Field(..., min_length=1)
     normalize_indonesian: bool = True
     voice_design_prompt: str | None = None
+    direction_settings: DirectionSettings | None = None
     cfg_value: float = Field(default=2.0, ge=0.5, le=5.0)
     inference_timesteps: int = Field(default=10, ge=2, le=50)
     seed: int = Field(default=42)

@@ -36,6 +36,9 @@ def create_generation(
             project_id=payload.project_id,
             voice_profile_id=payload.voice_profile_id,
             voice_design_prompt=payload.voice_design_prompt,
+            direction_settings=(
+                payload.direction_settings.model_dump() if payload.direction_settings else None
+            ),
             cfg_value=payload.cfg_value,
             inference_timesteps=payload.inference_timesteps,
             seed=payload.seed,
