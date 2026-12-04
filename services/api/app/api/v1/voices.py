@@ -1,15 +1,106 @@
 from __future__ import annotations
 
-from database.schemas.models import VoiceProfile, Workspace
-from fastapi import APIRouter, Depends, Request
+import importlib.util
+import json
+import shutil
+import sys
+import tempfile
+import uuid
+from pathlib import Path
+
+from database.schemas.models import (
+    AuditLog,
+    VoiceConsent,
+    VoiceProfile,
+    VoiceReference,
+    Workspace,
+)
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
-from app.core.errors import NotFoundError, NotImplementedPhaseError
-from app.schemas.common import VoiceCreateRequest, VoiceProfileResponse
+from app.core.errors import ConflictError, NotFoundError, OVEError
+from app.schemas.common import (
+    AudioAnalysisResponse,
+    JobStatusResponse,
+    VoiceConsentSummary,
+    VoicePreviewRequest,
+    VoiceProfileResponse,
+    VoiceReferenceSummary,
+)
+
+_ANALYZER_PATH = Path(__file__).resolve().parents[5] / "engines" / "voice-cloning" / "analyzer.py"
+_SPEC = importlib.util.spec_from_file_location("ove_voice_analyzer", _ANALYZER_PATH)
+assert _SPEC is not None and _SPEC.loader is not None
+_ANALYZER = importlib.util.module_from_spec(_SPEC)
+sys.modules["ove_voice_analyzer"] = _ANALYZER
+_SPEC.loader.exec_module(_ANALYZER)
+
+AudioValidationError = _ANALYZER.AudioValidationError
+analyze_audio_file = _ANALYZER.analyze_audio_file
+prepare_reference_audio = _ANALYZER.prepare_reference_audio
 
 router = APIRouter(prefix="/voices", tags=["voices"])
+
+
+def _serialize_voice(db: Session, profile: VoiceProfile) -> VoiceProfileResponse:
+    refs = (
+        db.execute(
+            select(VoiceReference)
+            .where(VoiceReference.voice_profile_id == profile.id)
+            .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
+    consent = (
+        db.execute(
+            select(VoiceConsent)
+            .where(VoiceConsent.voice_profile_id == profile.id)
+            .order_by(VoiceConsent.recorded_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+    return VoiceProfileResponse(
+        id=profile.id,
+        workspace_id=profile.workspace_id,
+        name=profile.name,
+        description=profile.description,
+        language=profile.language,
+        category=profile.category,
+        model_slug=profile.model_slug,
+        compatibility_metadata=dict(profile.compatibility_metadata or {}),
+        is_archived=profile.is_archived,
+        references=[
+            VoiceReferenceSummary(
+                id=r.id,
+                original_filename=r.original_filename,
+                audio_format=r.audio_format,
+                sample_rate=r.sample_rate,
+                duration_seconds=r.duration_seconds,
+                transcript=r.transcript,
+                quality_metrics=dict(r.quality_metrics or {}),
+                reference_audio_url=f"/api/v1/voices/{profile.id}/reference",
+            )
+            for r in refs
+        ],
+        consent=(
+            VoiceConsentSummary(
+                speaker_name=consent.speaker_name,
+                consent_status=consent.consent_status,
+                consent_scope=consent.consent_scope,
+                notes=consent.notes,
+                recorded_at=consent.recorded_at,
+            )
+            if consent
+            else None
+        ),
+        created_at=profile.created_at,
+        updated_at=profile.updated_at,
+    )
 
 
 @router.get("", response_model=list[VoiceProfileResponse])
@@ -23,55 +114,159 @@ def list_voices(db: Session = Depends(get_db_session)) -> list[VoiceProfileRespo
         .scalars()
         .all()
     )
-    return [
-        VoiceProfileResponse(
-            id=p.id,
-            workspace_id=p.workspace_id,
-            name=p.name,
-            description=p.description,
-            language=p.language,
-            category=p.category,
-            model_slug=p.model_slug,
-            compatibility_metadata=dict(p.compatibility_metadata or {}),
-            is_archived=p.is_archived,
-            created_at=p.created_at,
-            updated_at=p.updated_at,
-        )
-        for p in profiles
-    ]
+    return [_serialize_voice(db, p) for p in profiles]
+
+
+@router.post("/analyze", response_model=AudioAnalysisResponse)
+async def analyze_voice_reference(file: UploadFile = File(...)) -> AudioAnalysisResponse:
+    filename = file.filename or "upload.wav"
+    suffix = Path(filename).suffix.lower()
+    raw = await file.read()
+
+    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
+        tmp.write(raw)
+        tmp.flush()
+        try:
+            analysis = analyze_audio_file(Path(tmp.name), original_filename=filename)
+        except AudioValidationError as exc:
+            raise OVEError(
+                code="INVALID_AUDIO",
+                message=str(exc),
+                status_code=422,
+                details={"filename": filename},
+            ) from exc
+
+    return AudioAnalysisResponse(**analysis.to_dict())
 
 
 @router.post("", response_model=VoiceProfileResponse, status_code=201)
-def create_voice(
-    payload: VoiceCreateRequest,
+async def create_voice(
+    request: Request,
+    file: UploadFile = File(...),
+    name: str = Form(...),
+    description: str | None = Form(default=None),
+    language: str = Form(default="id-ID"),
+    category: str | None = Form(default="Narration"),
+    model_slug: str = Form(default="voxcpm-2"),
+    transcript: str | None = Form(default=None),
+    speaker_name: str = Form(default="Authorized Speaker"),
+    consent_status: str = Form(default="authorized"),
+    consent_scope: str = Form(default="local_synthesis"),
+    consent_notes: str | None = Form(default=None),
     db: Session = Depends(get_db_session),
 ) -> VoiceProfileResponse:
+    if consent_status != "authorized":
+        raise OVEError(
+            code="CONSENT_REQUIRED",
+            message="Voice cloning requires explicit speaker authorization.",
+            status_code=403,
+        )
+
+    clean_name = name.strip()
+    if not clean_name:
+        raise OVEError(
+            code="VALIDATION_ERROR",
+            message="Voice profile name cannot be empty.",
+            status_code=422,
+        )
+
+    filename = file.filename or "reference.wav"
+    suffix = Path(filename).suffix.lower()
+    raw = await file.read()
+
+    voice_id = str(uuid.uuid4())
+    storage_paths = request.app.state.storage_paths
+    voice_dir: Path = storage_paths.voices / voice_id
+    voice_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = voice_dir / f"original{suffix}"
+    ref_wav_path = voice_dir / "reference.wav"
+
+    try:
+        raw_path.write_bytes(raw)
+        analysis = analyze_audio_file(raw_path, original_filename=filename)
+        prepared = prepare_reference_audio(raw_path, ref_wav_path, target_sample_rate=16000)
+    except AudioValidationError as exc:
+        shutil.rmtree(voice_dir, ignore_errors=True)
+        raise OVEError(
+            code="INVALID_AUDIO",
+            message=str(exc),
+            status_code=422,
+            details={"filename": filename},
+        ) from exc
+    except Exception as exc:
+        shutil.rmtree(voice_dir, ignore_errors=True)
+        raise OVEError(
+            code="REFERENCE_PREPARATION_FAILED",
+            message=f"Failed to prepare reference audio: {exc}",
+            status_code=500,
+        ) from exc
+
     workspace = db.execute(select(Workspace).where(Workspace.is_default.is_(True))).scalar_one()
+
     profile = VoiceProfile(
+        id=voice_id,
         workspace_id=workspace.id,
-        name=payload.name,
-        description=payload.description,
-        language=payload.language,
-        category=payload.category,
-        model_slug=payload.model_slug,
-        compatibility_metadata={"requires_reference_audio": True, "phase": "phase_01_metadata"},
+        name=clean_name,
+        description=description.strip() if description else None,
+        language=language,
+        category=category,
+        model_slug=model_slug,
+        compatibility_metadata={
+            "conditioning_mode": "reference_audio_and_transcript"
+            if transcript
+            else "reference_audio",
+            "prepared_sample_rate": prepared["sample_rate"],
+        },
     )
     db.add(profile)
+    db.flush()
+
+    reference = VoiceReference(
+        voice_profile_id=profile.id,
+        storage_path=str(ref_wav_path),
+        original_filename=filename,
+        audio_format="wav",
+        sample_rate=int(prepared["sample_rate"]),
+        duration_seconds=float(prepared["duration_seconds"]),
+        transcript=transcript.strip() if transcript and transcript.strip() else None,
+        quality_metrics=analysis.to_dict(),
+        is_primary=True,
+    )
+    consent = VoiceConsent(
+        voice_profile_id=profile.id,
+        speaker_name=speaker_name.strip() or clean_name,
+        consent_status=consent_status,
+        consent_scope=consent_scope,
+        notes=consent_notes,
+    )
+    audit = AuditLog(
+        actor_id=workspace.owner_id,
+        action="voice_profile.created",
+        resource_type="voice_profile",
+        resource_id=profile.id,
+        details={"model_slug": model_slug, "consent_status": consent_status},
+    )
+    db.add_all([reference, consent, audit])
+
+    metadata_file = voice_dir / "metadata.json"
+    metadata_file.write_text(
+        json.dumps(
+            {
+                "voice_id": profile.id,
+                "name": profile.name,
+                "language": profile.language,
+                "model_slug": profile.model_slug,
+                "consent_status": consent_status,
+                "speaker_name": consent.speaker_name,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     db.commit()
     db.refresh(profile)
-    return VoiceProfileResponse(
-        id=profile.id,
-        workspace_id=profile.workspace_id,
-        name=profile.name,
-        description=profile.description,
-        language=profile.language,
-        category=profile.category,
-        model_slug=profile.model_slug,
-        compatibility_metadata=dict(profile.compatibility_metadata or {}),
-        is_archived=profile.is_archived,
-        created_at=profile.created_at,
-        updated_at=profile.updated_at,
-    )
+    return _serialize_voice(db, profile)
 
 
 @router.get("/{voice_id}", response_model=VoiceProfileResponse)
@@ -81,44 +276,80 @@ def get_voice(voice_id: str, db: Session = Depends(get_db_session)) -> VoiceProf
     ).scalar_one_or_none()
     if profile is None:
         raise NotFoundError("VoiceProfile", voice_id)
-    return VoiceProfileResponse(
-        id=profile.id,
-        workspace_id=profile.workspace_id,
-        name=profile.name,
-        description=profile.description,
-        language=profile.language,
-        category=profile.category,
-        model_slug=profile.model_slug,
-        compatibility_metadata=dict(profile.compatibility_metadata or {}),
-        is_archived=profile.is_archived,
-        created_at=profile.created_at,
-        updated_at=profile.updated_at,
+    return _serialize_voice(db, profile)
+
+
+@router.get("/{voice_id}/reference")
+def get_voice_reference_audio(voice_id: str, db: Session = Depends(get_db_session)) -> FileResponse:
+    ref = (
+        db.execute(
+            select(VoiceReference)
+            .where(VoiceReference.voice_profile_id == voice_id)
+            .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+        )
+        .scalars()
+        .first()
     )
+    if ref is None or not Path(ref.storage_path).exists():
+        raise NotFoundError("VoiceReference", voice_id)
+    return FileResponse(path=ref.storage_path, media_type="audio/wav", filename="reference.wav")
 
 
 @router.delete("/{voice_id}", status_code=204)
-def delete_voice(voice_id: str, db: Session = Depends(get_db_session)) -> None:
+def delete_voice(
+    voice_id: str,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> None:
     profile = db.execute(
         select(VoiceProfile).where(VoiceProfile.id == voice_id)
     ).scalar_one_or_none()
     if profile is None:
         raise NotFoundError("VoiceProfile", voice_id)
+
+    storage_paths = request.app.state.storage_paths
+    voice_dir: Path = storage_paths.voices / voice_id
+
     db.delete(profile)
     db.commit()
 
-
-@router.post("/analyze")
-def analyze_voice_reference(_request: Request) -> dict:
-    raise NotImplementedPhaseError("Audio reference analysis", "Phase 03 (Voice Cloning Core)")
+    if voice_dir.exists():
+        shutil.rmtree(voice_dir, ignore_errors=True)
 
 
-@router.post("/{voice_id}/preview")
-def preview_voice(voice_id: str, db: Session = Depends(get_db_session)) -> dict:
+@router.post("/{voice_id}/preview", response_model=JobStatusResponse, status_code=202)
+def preview_voice(
+    voice_id: str,
+    payload: VoicePreviewRequest,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> JobStatusResponse:
     profile = db.execute(
         select(VoiceProfile).where(VoiceProfile.id == voice_id)
     ).scalar_one_or_none()
     if profile is None:
         raise NotFoundError("VoiceProfile", voice_id)
-    raise NotImplementedPhaseError(
-        "Cloned voice preview synthesis", "Phase 03 (Voice Cloning Core)"
+
+    manager = request.app.state.inference_manager
+    model_slug = payload.model_slug or profile.model_slug
+    try:
+        job = manager.submit_generation(
+            model_slug=model_slug,
+            text=payload.text,
+            voice_profile_id=profile.id,
+        )
+    except RuntimeError as exc:
+        raise ConflictError(str(exc), {"voice_id": voice_id, "model_slug": model_slug}) from exc
+
+    return JobStatusResponse(
+        id=job.id,
+        project_id=job.project_id,
+        voice_profile_id=job.voice_profile_id,
+        model_slug=job.model_slug,
+        execution_route=job.execution_route,
+        status=job.status,
+        progress_percent=job.progress_percent,
+        audio_asset_id=None,
+        error_message=job.error_message,
+        created_at=job.created_at,
     )

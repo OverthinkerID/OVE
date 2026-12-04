@@ -9,6 +9,7 @@ import { EnginesPage } from "./pages/EnginesPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TextToSpeechPage } from "./pages/TextToSpeechPage";
+import { VoiceCloningPage } from "./pages/VoiceCloningPage";
 import { VoiceLibraryPage } from "./pages/VoiceLibraryPage";
 import { useStudioStore } from "./store/useStudioStore";
 
@@ -53,20 +54,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
       case "text-to-speech":
         return <TextToSpeechPage />;
       case "voice-cloning":
-        return (
-          <PhasePendingPanel
-            title="Voice Cloning Studio"
-            phase="Phase 03"
-            icon="Mic"
-            summary="Upload authorized WAV, FLAC, or MP3 reference recordings, analyze audio quality, and condition voice profiles."
-            requirements={[
-              "Audio format & duration validation",
-              "Sample rate, clipping & noise detection",
-              "Model-specific voice conditioning",
-              "Consent metadata recording",
-            ]}
-          />
-        );
+        return <VoiceCloningPage />;
       case "voice-direction":
         return (
           <PhasePendingPanel
@@ -123,7 +111,10 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
             </div>
           </div>
 
-          <nav aria-label="Studio navigation" className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1">
+          <nav
+            aria-label="Studio navigation"
+            className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1"
+          >
             {STUDIO_ROUTES.map((route) => {
               const isActive = route.id === activeRoute;
               return (

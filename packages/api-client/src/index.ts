@@ -1,6 +1,7 @@
 import { DEFAULT_API_BASE_URL } from "@ove/configuration";
 import type {
   APIErrorResponse,
+  AudioAnalysis,
   EngineInfo,
   GenerationJob,
   Project,
@@ -50,11 +51,16 @@ export class OVEApiClient {
     return `${this.baseUrl}/api/v1/audio/${encodeURIComponent(audioId)}/file`;
   }
 
+  getVoiceReferenceUrl(voiceId: string): string {
+    return `${this.baseUrl}/api/v1/voices/${encodeURIComponent(voiceId)}/reference`;
+  }
+
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
     const response = await fetch(`${this.baseUrl}${path}`, {
       ...init,
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(init?.headers ?? {}),
       },
     });
@@ -123,6 +129,7 @@ export class OVEApiClient {
     model_slug: string;
     text: string;
     project_id?: string;
+    voice_profile_id?: string;
     voice_design_prompt?: string;
     cfg_value?: number;
     inference_timesteps?: number;
@@ -138,20 +145,30 @@ export class OVEApiClient {
     return this.request<GenerationJob>(`/api/v1/jobs/${encodeURIComponent(jobId)}`);
   }
 
+  analyzeVoiceAudio(file: File): Promise<AudioAnalysis> {
+    const formData = new FormData();
+    formData.append("file", file);
+    return this.request<AudioAnalysis>("/api/v1/voices/analyze", {
+      method: "POST",
+      body: formData,
+    });
+  }
+
   listVoices(): Promise<VoiceProfile[]> {
     return this.request<VoiceProfile[]>("/api/v1/voices");
   }
 
-  createVoice(payload: {
-    name: string;
-    description?: string;
-    language?: string;
-    category?: string;
-    model_slug?: string;
-  }): Promise<VoiceProfile> {
+  createVoice(formData: FormData): Promise<VoiceProfile> {
     return this.request<VoiceProfile>("/api/v1/voices", {
       method: "POST",
-      body: JSON.stringify(payload),
+      body: formData,
+    });
+  }
+
+  previewVoice(voiceId: string, text?: string): Promise<GenerationJob> {
+    return this.request<GenerationJob>(`/api/v1/voices/${encodeURIComponent(voiceId)}/preview`, {
+      method: "POST",
+      body: JSON.stringify(text ? { text } : {}),
     });
   }
 

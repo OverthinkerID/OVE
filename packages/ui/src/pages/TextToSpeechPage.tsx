@@ -7,10 +7,11 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function TextToSpeechPage() {
-  const { engines, apiBaseUrl, setActiveRoute } = useStudioStore();
+  const { engines, voices, apiBaseUrl, setActiveRoute } = useStudioStore();
   const [text, setText] = useState(
     "Selamat datang di Overthinker Voice Engine. Platform sintesis suara berbahasa Indonesia.",
   );
+  const [voiceProfileId, setVoiceProfileId] = useState("");
   const [voiceDesignPrompt, setVoiceDesignPrompt] = useState("");
   const [selectedSlug, setSelectedSlug] = useState("voxcpm-2");
   const [job, setJob] = useState<GenerationJob | null>(null);
@@ -43,6 +44,7 @@ export function TextToSpeechPage() {
       const created = await client.createGeneration({
         model_slug: selectedSlug,
         text: text.trim(),
+        voice_profile_id: voiceProfileId || undefined,
         voice_design_prompt: voiceDesignPrompt.trim() || undefined,
       });
       setJob(created);
@@ -83,17 +85,31 @@ export function TextToSpeechPage() {
           <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
             Neural Speech Synthesis
           </h2>
-          <select
-            value={selectedSlug}
-            onChange={(e) => setSelectedSlug(e.target.value)}
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-          >
-            {engines.map((e) => (
-              <option key={e.slug} value={e.slug}>
-                {e.name} ({e.runtime_status})
-              </option>
-            ))}
-          </select>
+          <div className="flex flex-wrap gap-2">
+            <select
+              value={voiceProfileId}
+              onChange={(e) => setVoiceProfileId(e.target.value)}
+              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+            >
+              <option value="">Default / Voice Design</option>
+              {voices.map((v) => (
+                <option key={v.id} value={v.id}>
+                  Cloned: {v.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={selectedSlug}
+              onChange={(e) => setSelectedSlug(e.target.value)}
+              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+            >
+              {engines.map((e) => (
+                <option key={e.slug} value={e.slug}>
+                  {e.name} ({e.runtime_status})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div>
@@ -111,7 +127,7 @@ export function TextToSpeechPage() {
 
         <div>
           <label className="text-xs text-[var(--ove-text-secondary)]">
-            Optional Voice Design Description (VoxCPM 2)
+            Optional Style / Voice Design Description (VoxCPM 2)
           </label>
           <input
             type="text"
@@ -163,11 +179,7 @@ export function TextToSpeechPage() {
 
           {job.status === "completed" && job.audio_asset_id ? (
             <div className="mt-4">
-              <audio
-                controls
-                src={client.getAudioFileUrl(job.audio_asset_id)}
-                className="w-full"
-              />
+              <audio controls src={client.getAudioFileUrl(job.audio_asset_id)} className="w-full" />
             </div>
           ) : null}
         </div>

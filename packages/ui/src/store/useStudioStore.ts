@@ -30,13 +30,7 @@ interface StudioState {
   setApiBaseUrl: (url: string) => void;
   refreshAll: () => Promise<void>;
   createProject: (title: string, description?: string) => Promise<void>;
-  createVoice: (payload: {
-    name: string;
-    description?: string;
-    language?: string;
-    category?: string;
-    model_slug?: string;
-  }) => Promise<void>;
+  createVoice: (formData: FormData) => Promise<VoiceProfile>;
   deleteVoice: (voiceId: string) => Promise<void>;
   createPronunciationRule: (payload: {
     pattern: string;
@@ -101,10 +95,11 @@ export const useStudioStore = create<StudioState>()(
         set((state) => ({ projects: [created, ...state.projects] }));
       },
 
-      createVoice: async (payload) => {
+      createVoice: async (formData) => {
         client.setBaseUrl(get().apiBaseUrl);
-        const created = await client.createVoice(payload);
+        const created = await client.createVoice(formData);
         set((state) => ({ voices: [created, ...state.voices] }));
+        return created;
       },
 
       deleteVoice: async (voiceId) => {

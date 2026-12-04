@@ -13,7 +13,7 @@ src = ["services/api", "database", "services/inference-worker", "services/audio-
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B"]
-ignore = ["B008"]
+ignore = ["B008", "N999"]
 
 [tool.mypy]
 python_version = "3.11"

@@ -74,6 +74,40 @@ class ProjectResponse(BaseModel):
     updated_at: datetime
 
 
+class AudioAnalysisResponse(BaseModel):
+    audio_format: str
+    sample_rate: int
+    channels: int
+    duration_seconds: float
+    peak_amplitude: float
+    clipped_sample_ratio: float
+    is_clipping: bool
+    noise_floor_dbfs: float
+    speech_rms_dbfs: float
+    estimated_snr_db: float
+    silence_ratio: float
+    warnings: list[str] = Field(default_factory=list)
+
+
+class VoiceReferenceSummary(BaseModel):
+    id: str
+    original_filename: str
+    audio_format: str
+    sample_rate: int
+    duration_seconds: float
+    transcript: str | None = None
+    quality_metrics: dict[str, Any] = Field(default_factory=dict)
+    reference_audio_url: str
+
+
+class VoiceConsentSummary(BaseModel):
+    speaker_name: str
+    consent_status: str
+    consent_scope: str
+    notes: str | None = None
+    recorded_at: datetime
+
+
 class VoiceProfileResponse(BaseModel):
     id: str
     workspace_id: str
@@ -84,16 +118,18 @@ class VoiceProfileResponse(BaseModel):
     model_slug: str
     compatibility_metadata: dict[str, Any]
     is_archived: bool
+    references: list[VoiceReferenceSummary] = Field(default_factory=list)
+    consent: VoiceConsentSummary | None = None
     created_at: datetime
     updated_at: datetime
 
 
-class VoiceCreateRequest(BaseModel):
-    name: str = Field(..., min_length=1, max_length=200)
-    description: str | None = Field(default=None, max_length=2000)
-    language: str = Field(default="id-ID", min_length=2, max_length=20)
-    category: str | None = Field(default=None, max_length=100)
-    model_slug: str = Field(default="voxcpm-2", min_length=1, max_length=100)
+class VoicePreviewRequest(BaseModel):
+    text: str = Field(
+        default="Halo, ini adalah pratinjau suara hasil kloning dari Overthinker Voice Engine.",
+        min_length=1,
+    )
+    model_slug: str | None = None
 
 
 class PronunciationRuleCreateRequest(BaseModel):

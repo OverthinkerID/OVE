@@ -66,6 +66,40 @@ export interface GenerationJob {
   created_at: string;
 }
 
+export interface AudioAnalysis {
+  audio_format: string;
+  sample_rate: number;
+  channels: number;
+  duration_seconds: number;
+  peak_amplitude: number;
+  clipped_sample_ratio: number;
+  is_clipping: boolean;
+  noise_floor_dbfs: number;
+  speech_rms_dbfs: number;
+  estimated_snr_db: number;
+  silence_ratio: number;
+  warnings: string[];
+}
+
+export interface VoiceReferenceSummary {
+  id: string;
+  original_filename: string;
+  audio_format: string;
+  sample_rate: number;
+  duration_seconds: number;
+  transcript: string | null;
+  quality_metrics: Record<string, unknown>;
+  reference_audio_url: string;
+}
+
+export interface VoiceConsentSummary {
+  speaker_name: string;
+  consent_status: string;
+  consent_scope: string;
+  notes: string | null;
+  recorded_at: string;
+}
+
 export interface VoiceProfile {
   id: string;
   workspace_id: string;
@@ -76,6 +110,8 @@ export interface VoiceProfile {
   model_slug: string;
   compatibility_metadata: Record<string, unknown>;
   is_archived: boolean;
+  references: VoiceReferenceSummary[];
+  consent: VoiceConsentSummary | null;
   created_at: string;
   updated_at: string;
 }

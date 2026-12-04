@@ -7,7 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import soundfile as sf
-from database.schemas.models import AudioAsset, GenerationJob, ModelInstallation, ModelRecord
+from database.schemas.models import (
+    AudioAsset,
+    GenerationJob,
+    ModelInstallation,
+    ModelRecord,
+    VoiceReference,
+)
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
@@ -86,6 +92,38 @@ class InferenceManager:
                 "Install and load the model in AI Engine Manager before generating."
             )
 
+        conditioning: dict[str, Any] = {}
+        if voice_profile_id:
+            with self.session_factory() as session:
+                ref = (
+                    session.execute(
+                        select(VoiceReference)
+                        .where(VoiceReference.voice_profile_id == voice_profile_id)
+                        .order_by(
+                            VoiceReference.is_primary.desc(), VoiceReference.created_at.desc()
+                        )
+                    )
+                    .scalars()
+                    .first()
+                )
+                if ref is None:
+                    raise RuntimeError(
+                        f"VoiceProfile '{voice_profile_id}' has no reference audio attached."
+                    )
+                adapter = self.registry.get_adapter(model_slug)
+                conditioning = adapter.prepare_voice_reference(
+                    Path(ref.storage_path), transcript=ref.transcript
+                )
+
+        request_payload: dict[str, Any] = {
+            "text": text,
+            "voice_design_prompt": voice_design_prompt,
+            "cfg_value": cfg_value,
+            "inference_timesteps": inference_timesteps,
+            "seed": seed,
+            **conditioning,
+        }
+
         with self.session_factory() as session:
             job = GenerationJob(
                 project_id=project_id,
@@ -94,13 +132,7 @@ class InferenceManager:
                 execution_route="local",
                 status="queued",
                 progress_percent=0.0,
-                request_payload={
-                    "text": text,
-                    "voice_design_prompt": voice_design_prompt,
-                    "cfg_value": cfg_value,
-                    "inference_timesteps": inference_timesteps,
-                    "seed": seed,
-                },
+                request_payload=request_payload,
             )
             session.add(job)
             session.commit()

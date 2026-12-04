@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
+import numpy as np
+import soundfile as sf
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+
+
+def _make_wav_bytes(duration_s: float = 2.0, sample_rate: int = 24000) -> bytes:
+    t = np.linspace(0, duration_s, int(duration_s * sample_rate), endpoint=False, dtype=np.float32)
+    wave = 0.25 * np.sin(2 * np.pi * 220.0 * t)
+    buf = io.BytesIO()
+    sf.write(buf, wave, sample_rate, format="WAV", subtype="PCM_16")
+    return buf.getvalue()
 
 
 def test_projects_and_voices_persist_across_app_restart(tmp_path: Path) -> None:
@@ -17,6 +28,8 @@ def test_projects_and_voices_persist_across_app_restart(tmp_path: Path) -> None:
         database_url=f"sqlite:///{db_path}",
         log_level="WARNING",
     )
+
+    wav_bytes = _make_wav_bytes()
 
     # First boot: create project, voice profile, and pronunciation rule
     app_one = create_app(settings)
@@ -30,7 +43,14 @@ def test_projects_and_voices_persist_across_app_restart(tmp_path: Path) -> None:
 
         voice_res = client_one.post(
             "/api/v1/voices",
-            json={"name": "Narator Utama", "language": "id-ID", "model_slug": "voxcpm-2"},
+            files={"file": ("narator.wav", wav_bytes, "audio/wav")},
+            data={
+                "name": "Narator Utama",
+                "language": "id-ID",
+                "model_slug": "voxcpm-2",
+                "speaker_name": "Budi",
+                "consent_status": "authorized",
+            },
         )
         assert voice_res.status_code == 201
         voice_id = voice_res.json()["id"]
@@ -49,6 +69,10 @@ def test_projects_and_voices_persist_across_app_restart(tmp_path: Path) -> None:
 
         voices = client_two.get("/api/v1/voices").json()
         assert any(v["id"] == voice_id and v["name"] == "Narator Utama" for v in voices)
+
+        ref_res = client_two.get(f"/api/v1/voices/{voice_id}/reference")
+        assert ref_res.status_code == 200
+        assert ref_res.content[:4] == b"RIFF"
 
         rules = client_two.get("/api/v1/pronunciation").json()
         assert any(r["pattern"] == "DPR" and r["replacement"] == "de pe er" for r in rules)

@@ -1,0 +1,310 @@
+import { OVEApiClient } from "@ove/api-client";
+import type { AudioAnalysis, GenerationJob, VoiceProfile } from "@ove/shared-types";
+import { useEffect, useState } from "react";
+
+import { AppIcon } from "../components/AppIcon";
+import { StatusBadge } from "../components/StatusBadge";
+import { useStudioStore } from "../store/useStudioStore";
+
+export function VoiceCloningPage() {
+  const { apiBaseUrl, createVoice, setActiveRoute } = useStudioStore();
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [analysis, setAnalysis] = useState<AudioAnalysis | null>(null);
+  const [analyzing, setAnalyzing] = useState(false);
+
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("Narration");
+  const [speakerName, setSpeakerName] = useState("");
+  const [transcript, setTranscript] = useState("");
+  const [authorized, setAuthorized] = useState(false);
+
+  const [createdProfile, setCreatedProfile] = useState<VoiceProfile | null>(null);
+  const [previewText, setPreviewText] = useState(
+    "Halo, ini adalah pratinjau suara hasil kloning di Overthinker Voice Engine.",
+  );
+  const [previewJob, setPreviewJob] = useState<GenerationJob | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const client = new OVEApiClient(apiBaseUrl);
+
+  useEffect(() => {
+    if (!previewJob || (previewJob.status !== "queued" && previewJob.status !== "running")) return;
+    const timer = setInterval(async () => {
+      try {
+        const updated = await client.getJob(previewJob.id);
+        setPreviewJob(updated);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to poll preview job");
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [previewJob, apiBaseUrl]);
+
+  const handleFileChange = async (file: File | null) => {
+    setSelectedFile(file);
+    setAnalysis(null);
+    setError(null);
+    setCreatedProfile(null);
+    setPreviewJob(null);
+    if (!file) return;
+
+    setAnalyzing(true);
+    try {
+      const result = await client.analyzeVoiceAudio(file);
+      setAnalysis(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Audio analysis failed");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const handleCreateProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedFile || !name.trim() || !authorized) return;
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("name", name.trim());
+      formData.append("category", category.trim() || "Narration");
+      formData.append("language", "id-ID");
+      formData.append("model_slug", "voxcpm-2");
+      formData.append("speaker_name", speakerName.trim() || name.trim());
+      formData.append("consent_status", "authorized");
+      formData.append("consent_scope", "local_synthesis");
+      if (transcript.trim()) {
+        formData.append("transcript", transcript.trim());
+      }
+
+      const profile = await createVoice(formData);
+      setCreatedProfile(profile);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create voice profile");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGeneratePreview = async () => {
+    if (!createdProfile) return;
+    setError(null);
+    try {
+      const job = await client.previewVoice(createdProfile.id, previewText.trim());
+      setPreviewJob(job);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Preview generation failed");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
+              1. Upload & Analyze Reference Recording
+            </h2>
+            <p className="mt-1 text-xs text-[var(--ove-text-secondary)]">
+              Supported formats: WAV, FLAC, MP3 (1.5s–120s). Recordings remain strictly local.
+            </p>
+          </div>
+          {analyzing ? <StatusBadge tone="warning" label="Analyzing audio..." /> : null}
+        </div>
+
+        <div className="mt-4">
+          <input
+            type="file"
+            accept=".wav,.flac,.mp3,audio/wav,audio/flac,audio/mpeg"
+            onChange={(e) => void handleFileChange(e.target.files?.[0] ?? null)}
+            className="block w-full cursor-pointer rounded-lg border border-dashed border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-4 py-3 text-xs text-[var(--ove-text-secondary)] file:mr-4 file:rounded-md file:border-0 file:bg-[var(--ove-accent)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
+          />
+        </div>
+
+        {analysis ? (
+          <div className="mt-4 space-y-3">
+            <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <dt className="text-[11px] text-[var(--ove-text-muted)]">Format</dt>
+                <dd className="mt-1 font-mono text-xs uppercase text-[var(--ove-text-primary)]">
+                  {analysis.audio_format}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <dt className="text-[11px] text-[var(--ove-text-muted)]">Sample Rate</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[var(--ove-text-primary)]">
+                  {analysis.sample_rate} Hz
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <dt className="text-[11px] text-[var(--ove-text-muted)]">Duration</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[var(--ove-text-primary)]">
+                  {analysis.duration_seconds}s
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <dt className="text-[11px] text-[var(--ove-text-muted)]">Est. SNR</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[var(--ove-text-primary)]">
+                  {analysis.estimated_snr_db} dB
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <dt className="text-[11px] text-[var(--ove-text-muted)]">Clipping</dt>
+                <dd className="mt-1 text-xs text-[var(--ove-text-primary)]">
+                  {analysis.is_clipping ? "Detected" : "Clean"}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <dt className="text-[11px] text-[var(--ove-text-muted)]">Silence Ratio</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[var(--ove-text-primary)]">
+                  {(analysis.silence_ratio * 100).toFixed(0)}%
+                </dd>
+              </div>
+            </dl>
+
+            {analysis.warnings.length > 0 ? (
+              <div className="space-y-1 rounded-lg border border-amber-500/25 bg-amber-500/10 p-3 text-xs text-amber-300">
+                {analysis.warnings.map((w) => (
+                  <div key={w}>{w}</div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      <form
+        onSubmit={handleCreateProfile}
+        className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5"
+      >
+        <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
+          2. Voice Profile & Speaker Consent
+        </h2>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Voice profile name"
+            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            required
+          />
+          <input
+            type="text"
+            value={speakerName}
+            onChange={(e) => setSpeakerName(e.target.value)}
+            placeholder="Speaker / talent name"
+            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+          />
+          <input
+            type="text"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="Category (e.g. Narration)"
+            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="text-xs text-[var(--ove-text-secondary)]">
+            Optional Reference Transcript (enables Ultimate Cloning continuation mode in VoxCPM 2)
+          </label>
+          <textarea
+            rows={2}
+            value={transcript}
+            onChange={(e) => setTranscript(e.target.value)}
+            placeholder="Exact words spoken in the reference recording (optional)"
+            className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+          />
+        </div>
+
+        <label className="flex items-start gap-2.5 text-xs text-[var(--ove-text-secondary)]">
+          <input
+            type="checkbox"
+            checked={authorized}
+            onChange={(e) => setAuthorized(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--ove-accent)]"
+          />
+          <span>
+            I confirm that I am the speaker or have explicit written authorization to clone and
+            synthesize this voice locally.
+          </span>
+        </label>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={submitting || !selectedFile || !analysis || !name.trim() || !authorized}
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+          >
+            <AppIcon name="Mic" size={15} />
+            {submitting ? "Saving Profile..." : "Create Voice Profile"}
+          </button>
+        </div>
+      </form>
+
+      {error ? (
+        <div className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-300">
+          <AppIcon name="AlertCircle" size={16} />
+          <span>{error}</span>
+        </div>
+      ) : null}
+
+      {createdProfile ? (
+        <div className="space-y-4 rounded-xl border border-emerald-500/30 bg-[var(--ove-surface)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
+                3. Profile Saved: {createdProfile.name}
+              </h3>
+              <p className="text-xs text-[var(--ove-text-secondary)]">
+                Normalized reference audio saved locally. Generate a cloned preview or open Voice
+                Library.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveRoute("voice-library")}
+              className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+            >
+              View in Voice Library
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="text"
+              value={previewText}
+              onChange={(e) => setPreviewText(e.target.value)}
+              className="min-w-[260px] flex-1 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+            />
+            <button
+              type="button"
+              onClick={() => void handleGeneratePreview()}
+              className="rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+            >
+              Generate Cloned Preview
+            </button>
+          </div>
+
+          {previewJob?.status === "completed" && previewJob.audio_asset_id ? (
+            <audio
+              controls
+              src={client.getAudioFileUrl(previewJob.audio_asset_id)}
+              className="w-full"
+            />
+          ) : previewJob ? (
+            <p className="text-xs text-[var(--ove-text-secondary)]">
+              Preview job status: {previewJob.status}
+              {previewJob.error_message ? ` — ${previewJob.error_message}` : ""}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
