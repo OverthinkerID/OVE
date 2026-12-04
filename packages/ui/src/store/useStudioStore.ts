@@ -1,0 +1,134 @@
+import { OVEApiClient } from "@ove/api-client";
+import { DEFAULT_API_BASE_URL } from "@ove/configuration";
+import type {
+  EngineInfo,
+  Project,
+  PronunciationRule,
+  StudioRouteId,
+  SystemStatus,
+  VoiceProfile,
+} from "@ove/shared-types";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+export type ThemeMode = "dark" | "light";
+
+interface StudioState {
+  theme: ThemeMode;
+  activeRoute: StudioRouteId;
+  apiBaseUrl: string;
+  systemStatus: SystemStatus | null;
+  engines: EngineInfo[];
+  voices: VoiceProfile[];
+  projects: Project[];
+  pronunciationRules: PronunciationRule[];
+  isLoading: boolean;
+  errorMessage: string | null;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
+  setActiveRoute: (route: StudioRouteId) => void;
+  setApiBaseUrl: (url: string) => void;
+  refreshAll: () => Promise<void>;
+  createProject: (title: string, description?: string) => Promise<void>;
+  createVoice: (payload: {
+    name: string;
+    description?: string;
+    language?: string;
+    category?: string;
+    model_slug?: string;
+  }) => Promise<void>;
+  deleteVoice: (voiceId: string) => Promise<void>;
+  createPronunciationRule: (payload: {
+    pattern: string;
+    replacement: string;
+    rule_type?: string;
+    notes?: string;
+  }) => Promise<void>;
+}
+
+const client = new OVEApiClient(DEFAULT_API_BASE_URL);
+
+export const useStudioStore = create<StudioState>()(
+  persist(
+    (set, get) => ({
+      theme: "dark",
+      activeRoute: "dashboard",
+      apiBaseUrl: DEFAULT_API_BASE_URL,
+      systemStatus: null,
+      engines: [],
+      voices: [],
+      projects: [],
+      pronunciationRules: [],
+      isLoading: false,
+      errorMessage: null,
+
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () => set((state) => ({ theme: state.theme === "dark" ? "light" : "dark" })),
+      setActiveRoute: (activeRoute) => set({ activeRoute }),
+      setApiBaseUrl: (apiBaseUrl) => {
+        client.setBaseUrl(apiBaseUrl);
+        set({ apiBaseUrl });
+      },
+
+      refreshAll: async () => {
+        client.setBaseUrl(get().apiBaseUrl);
+        set({ isLoading: true, errorMessage: null });
+        try {
+          const [systemStatus, engines, voices, projects, pronunciationRules] = await Promise.all([
+            client.getSystemStatus(),
+            client.listEngines(),
+            client.listVoices(),
+            client.listProjects(),
+            client.listPronunciationRules(),
+          ]);
+          set({
+            systemStatus,
+            engines,
+            voices,
+            projects,
+            pronunciationRules,
+            isLoading: false,
+          });
+        } catch (err) {
+          const message = err instanceof Error ? err.message : "Failed to connect to local OVE backend";
+          set({ isLoading: false, errorMessage: message });
+        }
+      },
+
+      createProject: async (title, description) => {
+        client.setBaseUrl(get().apiBaseUrl);
+        const created = await client.createProject({ title, description, language: "id-ID" });
+        set((state) => ({ projects: [created, ...state.projects] }));
+      },
+
+      createVoice: async (payload) => {
+        client.setBaseUrl(get().apiBaseUrl);
+        const created = await client.createVoice(payload);
+        set((state) => ({ voices: [created, ...state.voices] }));
+      },
+
+      deleteVoice: async (voiceId) => {
+        client.setBaseUrl(get().apiBaseUrl);
+        await client.deleteVoice(voiceId);
+        set((state) => ({ voices: state.voices.filter((v) => v.id !== voiceId) }));
+      },
+
+      createPronunciationRule: async (payload) => {
+        client.setBaseUrl(get().apiBaseUrl);
+        const created = await client.createPronunciationRule(payload);
+        set((state) => {
+          const others = state.pronunciationRules.filter((r) => r.id !== created.id);
+          return { pronunciationRules: [...others, created].sort((a, b) => a.pattern.localeCompare(b.pattern)) };
+        });
+      },
+    }),
+    {
+      name: "ove-studio-preferences",
+      partialize: (state) => ({
+        theme: state.theme,
+        activeRoute: state.activeRoute,
+        apiBaseUrl: state.apiBaseUrl,
+      }),
+    },
+  ),
+);

@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@source "../../../packages/ui/src";
+
+:root,
+[data-theme="dark"] {
+  --ove-bg: #0b1117;
+  --ove-surface: #111820;
+  --ove-surface-alt: #16202a;
+  --ove-border: rgba(255, 255, 255, 0.08);
+  --ove-text-primary: #e5e7eb;
+  --ove-text-secondary: #9ca3af;
+  --ove-text-muted: #6b7280;
+  --ove-accent: #10b981;
+  --ove-accent-hover: #059669;
+}
+
+[data-theme="light"] {
+  --ove-bg: #f5f1e8;
+  --ove-surface: #faf7f0;
+  --ove-surface-alt: #efe9dc;
+  --ove-border: rgba(27, 67, 50, 0.12);
+  --ove-text-primary: #1b4332;
+  --ove-text-secondary: #374151;
+  --ove-text-muted: #6b7280;
+  --ove-accent: #1b4332;
+  --ove-accent-hover: #2d6a4f;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

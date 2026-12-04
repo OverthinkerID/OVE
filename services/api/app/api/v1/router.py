@@ -1,0 +1,18 @@
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from app.api.v1.engines import router as engines_router
+from app.api.v1.generations import audio_router, generations_router, pronunciation_router
+from app.api.v1.projects import router as projects_router
+from app.api.v1.system import router as system_router
+from app.api.v1.voices import router as voices_router
+
+api_v1_router = APIRouter(prefix="/api/v1")
+api_v1_router.include_router(system_router)
+api_v1_router.include_router(engines_router)
+api_v1_router.include_router(voices_router)
+api_v1_router.include_router(projects_router)
+api_v1_router.include_router(generations_router)
+api_v1_router.include_router(audio_router)
+api_v1_router.include_router(pronunciation_router)

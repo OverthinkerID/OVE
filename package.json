@@ -1,0 +1,20 @@
+{
+  "name": "overthinker-voice-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Indonesian-first neural Text-to-Speech & Voice Cloning Platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=@ove/web run dev",
+    "dev:desktop": "npm --workspace=@ove/desktop run dev",
+    "build:packages": "npm --workspace=@ove/shared-types run build && npm --workspace=@ove/configuration run build && npm --workspace=@ove/api-client run build && npm --workspace=@ove/ui run build",
+    "build:web": "npm run build:packages && npm --workspace=@ove/web run build",
+    "build:desktop": "npm run build:packages && npm --workspace=@ove/desktop run build",
+    "typecheck": "npm --workspace=@ove/shared-types run typecheck && npm --workspace=@ove/configuration run typecheck && npm --workspace=@ove/api-client run typecheck && npm --workspace=@ove/ui run typecheck && npm --workspace=@ove/web run typecheck && npm --workspace=@ove/desktop run typecheck",
+    "lint": "npm --workspace=@ove/web run lint && npm --workspace=@ove/desktop run lint",
+    "test": "npm --workspace=@ove/ui run test"
+  }
+}

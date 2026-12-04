@@ -1,0 +1,100 @@
+export type StudioRouteId =
+  | "dashboard"
+  | "voice-cloning"
+  | "voice-library"
+  | "text-to-speech"
+  | "voice-direction"
+  | "audio-editor"
+  | "projects"
+  | "ai-engines"
+  | "settings";
+
+export interface HardwareSummary {
+  os_name: string;
+  os_version: string;
+  architecture: string;
+  cpu_model: string;
+  cpu_cores: number;
+  total_ram_bytes: number;
+  gpu_backend: string;
+  gpu_name: string | null;
+  cuda_available: boolean;
+  mps_available: boolean;
+  disk_free_bytes: number;
+  disk_total_bytes: number;
+}
+
+export interface SystemStatus {
+  app_name: string;
+  version: string;
+  environment: string;
+  phase: string;
+  status: string;
+  local_only: boolean;
+  storage_root: string;
+  database_connected: boolean;
+  hardware: HardwareSummary;
+}
+
+export interface EngineInfo {
+  id: string;
+  slug: string;
+  name: string;
+  adapter_type: string;
+  version: string;
+  license_name: string;
+  supported_languages: string[];
+  capabilities: Record<string, unknown>;
+  hardware_requirements: Record<string, unknown>;
+  installation_status: string;
+}
+
+export interface VoiceProfile {
+  id: string;
+  workspace_id: string;
+  name: string;
+  description: string | null;
+  language: string;
+  category: string | null;
+  model_slug: string;
+  compatibility_metadata: Record<string, unknown>;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Project {
+  id: string;
+  workspace_id: string;
+  title: string;
+  description: string | null;
+  language: string;
+  default_voice_profile_id: string | null;
+  storage_dir: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PronunciationRule {
+  id: string;
+  pattern: string;
+  replacement: string;
+  rule_type: string;
+  language: string;
+  is_enabled: boolean;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface APIErrorDetail {
+  code: string;
+  message: string;
+  details: Record<string, unknown>;
+  request_id: string | null;
+}
+
+export interface APIErrorResponse {
+  error: APIErrorDetail;
+}

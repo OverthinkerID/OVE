@@ -1,0 +1,149 @@
+import { DEFAULT_API_BASE_URL } from "@ove/configuration";
+import type {
+  APIErrorResponse,
+  EngineInfo,
+  Project,
+  PronunciationRule,
+  SystemStatus,
+  VoiceProfile,
+} from "@ove/shared-types";
+
+export class OVEApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+  readonly requestId: string | null;
+  readonly details: Record<string, unknown>;
+
+  constructor(
+    message: string,
+    code: string,
+    status: number,
+    requestId: string | null = null,
+    details: Record<string, unknown> = {},
+  ) {
+    super(message);
+    this.name = "OVEApiError";
+    this.code = code;
+    this.status = status;
+    this.requestId = requestId;
+    this.details = details;
+  }
+}
+
+export class OVEApiClient {
+  private baseUrl: string;
+
+  constructor(baseUrl: string = DEFAULT_API_BASE_URL) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  setBaseUrl(baseUrl: string): void {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  getBaseUrl(): string {
+    return this.baseUrl;
+  }
+
+  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+
+    if (!response.ok) {
+      let parsed: APIErrorResponse | null = null;
+      try {
+        parsed = (await response.json()) as APIErrorResponse;
+      } catch {
+        parsed = null;
+      }
+      if (parsed?.error) {
+        throw new OVEApiError(
+          parsed.error.message,
+          parsed.error.code,
+          response.status,
+          parsed.error.request_id,
+          parsed.error.details,
+        );
+      }
+      throw new OVEApiError(
+        `Request failed with status ${response.status}`,
+        `HTTP_${response.status}`,
+        response.status,
+      );
+    }
+
+    if (response.status === 204) {
+      return undefined as T;
+    }
+
+    return (await response.json()) as T;
+  }
+
+  getSystemStatus(): Promise<SystemStatus> {
+    return this.request<SystemStatus>("/api/v1/system/status");
+  }
+
+  listEngines(): Promise<EngineInfo[]> {
+    return this.request<EngineInfo[]>("/api/v1/engines");
+  }
+
+  listVoices(): Promise<VoiceProfile[]> {
+    return this.request<VoiceProfile[]>("/api/v1/voices");
+  }
+
+  createVoice(payload: {
+    name: string;
+    description?: string;
+    language?: string;
+    category?: string;
+    model_slug?: string;
+  }): Promise<VoiceProfile> {
+    return this.request<VoiceProfile>("/api/v1/voices", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  deleteVoice(voiceId: string): Promise<void> {
+    return this.request<void>(`/api/v1/voices/${encodeURIComponent(voiceId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  listProjects(): Promise<Project[]> {
+    return this.request<Project[]>("/api/v1/projects");
+  }
+
+  createProject(payload: {
+    title: string;
+    description?: string;
+    language?: string;
+  }): Promise<Project> {
+    return this.request<Project>("/api/v1/projects", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  listPronunciationRules(): Promise<PronunciationRule[]> {
+    return this.request<PronunciationRule[]>("/api/v1/pronunciation");
+  }
+
+  createPronunciationRule(payload: {
+    pattern: string;
+    replacement: string;
+    rule_type?: string;
+    language?: string;
+    notes?: string;
+  }): Promise<PronunciationRule> {
+    return this.request<PronunciationRule>("/api/v1/pronunciation", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+}
