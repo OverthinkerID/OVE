@@ -226,6 +226,53 @@ class VoicePresetResponse(BaseModel):
     created_at: datetime
 
 
+class ScriptCreateRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=255)
+    raw_text: str = Field(..., min_length=1)
+    voice_profile_id: str | None = None
+    max_chars_per_segment: int = Field(default=280, ge=60, le=1000)
+    direction_settings: DirectionSettings | None = None
+
+
+class SegmentUpdateRequest(BaseModel):
+    text: str | None = Field(default=None, min_length=1)
+    voice_profile_id: str | None = None
+    direction_settings: DirectionSettings | None = None
+
+
+class ScriptSegmentResponse(BaseModel):
+    id: str
+    script_id: str
+    scene_index: int
+    segment_index: int
+    voice_profile_id: str | None = None
+    text: str
+    normalized_text: str | None = None
+    direction_settings: dict[str, Any]
+    status: str
+    duration_seconds: float | None = None
+    audio_asset_id: str | None = None
+    audio_url: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ScriptDetailResponse(BaseModel):
+    id: str
+    project_id: str
+    title: str
+    raw_text: str
+    normalized_text: str | None = None
+    version: int
+    segments: list[ScriptSegmentResponse]
+    created_at: datetime
+    updated_at: datetime
+
+
+class ScriptMergeRequest(BaseModel):
+    pause_ms: int = Field(default=200, ge=0, le=3000)
+
+
 class GenerationCreateRequest(BaseModel):
     project_id: str | None = None
     voice_profile_id: str | None = None

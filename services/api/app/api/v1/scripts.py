@@ -1,0 +1,446 @@
+from __future__ import annotations
+
+import importlib.util
+import sys
+import uuid
+from pathlib import Path
+
+from database.schemas.models import (
+    AudioAsset,
+    GenerationJob,
+    Project,
+    PronunciationRule,
+    Script,
+    ScriptSegment,
+)
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.v1.deps import get_db_session
+from app.core.errors import ConflictError, NotFoundError
+from app.schemas.common import (
+    JobStatusResponse,
+    ScriptCreateRequest,
+    ScriptDetailResponse,
+    ScriptMergeRequest,
+    ScriptSegmentResponse,
+    SegmentUpdateRequest,
+)
+
+_NORMALIZER_PATH = (
+    Path(__file__).resolve().parents[5] / "engines" / "indonesian-nlp" / "normalizer.py"
+)
+if "ove_id_normalizer" not in sys.modules:
+    _NSPEC = importlib.util.spec_from_file_location("ove_id_normalizer", _NORMALIZER_PATH)
+    assert _NSPEC is not None and _NSPEC.loader is not None
+    _NMOD = importlib.util.module_from_spec(_NSPEC)
+    sys.modules["ove_id_normalizer"] = _NMOD
+    _NSPEC.loader.exec_module(_NMOD)
+_NORM = sys.modules["ove_id_normalizer"]
+
+_MERGER_PATH = Path(__file__).resolve().parents[5] / "engines" / "audio-composer" / "merger.py"
+if "ove_audio_merger" not in sys.modules:
+    _MSPEC = importlib.util.spec_from_file_location("ove_audio_merger", _MERGER_PATH)
+    assert _MSPEC is not None and _MSPEC.loader is not None
+    _MMOD = importlib.util.module_from_spec(_MSPEC)
+    sys.modules["ove_audio_merger"] = _MMOD
+    _MSPEC.loader.exec_module(_MMOD)
+_MERGER = sys.modules["ove_audio_merger"]
+
+scripts_router = APIRouter(tags=["scripts"])
+
+
+def _semantic_chunk_sentences(sentences: list[str], max_chars: int = 280) -> list[str]:
+    chunks: list[str] = []
+    current: list[str] = []
+    current_len = 0
+    for sentence in sentences:
+        s = sentence.strip()
+        if not s:
+            continue
+        if current and (current_len + len(s) + 1) > max_chars:
+            chunks.append(" ".join(current))
+            current = [s]
+            current_len = len(s)
+        else:
+            current.append(s)
+            current_len += len(s) + (1 if current_len > 0 else 0)
+    if current:
+        chunks.append(" ".join(current))
+    return chunks
+
+
+def _serialize_segment(db: Session, seg: ScriptSegment) -> ScriptSegmentResponse:
+    latest_asset = (
+        db.execute(
+            select(AudioAsset)
+            .join(GenerationJob, AudioAsset.generation_job_id == GenerationJob.id)
+            .where(
+                GenerationJob.segment_id == seg.id,
+                GenerationJob.status == "completed",
+            )
+            .order_by(AudioAsset.created_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+    return ScriptSegmentResponse(
+        id=seg.id,
+        script_id=seg.script_id,
+        scene_index=seg.scene_index,
+        segment_index=seg.segment_index,
+        voice_profile_id=seg.voice_profile_id,
+        text=seg.text,
+        normalized_text=seg.normalized_text,
+        direction_settings=dict(seg.direction_settings or {}),
+        status=seg.status,
+        duration_seconds=seg.duration_seconds,
+        audio_asset_id=latest_asset.id if latest_asset else None,
+        audio_url=f"/api/v1/audio/{latest_asset.id}/file" if latest_asset else None,
+        created_at=seg.created_at,
+        updated_at=seg.updated_at,
+    )
+
+
+def _serialize_script(db: Session, script: Script) -> ScriptDetailResponse:
+    segments = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script.id)
+            .order_by(ScriptSegment.scene_index.asc(), ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    return ScriptDetailResponse(
+        id=script.id,
+        project_id=script.project_id,
+        title=script.title,
+        raw_text=script.raw_text,
+        normalized_text=script.normalized_text,
+        version=script.version,
+        segments=[_serialize_segment(db, s) for s in segments],
+        created_at=script.created_at,
+        updated_at=script.updated_at,
+    )
+
+
+@scripts_router.post(
+    "/projects/{project_id}/scripts", response_model=ScriptDetailResponse, status_code=201
+)
+def create_script(
+    project_id: str,
+    payload: ScriptCreateRequest,
+    db: Session = Depends(get_db_session),
+) -> ScriptDetailResponse:
+    project = db.execute(select(Project).where(Project.id == project_id)).scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project", project_id)
+
+    rules = (
+        db.execute(
+            select(PronunciationRule).where(
+                PronunciationRule.is_enabled.is_(True),
+                PronunciationRule.language == project.language,
+            )
+        )
+        .scalars()
+        .all()
+    )
+    custom_rules = [
+        {"pattern": r.pattern, "replacement": r.replacement, "rule_type": r.rule_type}
+        for r in rules
+    ]
+
+    full_norm = _NORM.normalize_indonesian_text(payload.raw_text, custom_rules=custom_rules)
+    script = Script(
+        project_id=project.id,
+        title=payload.title.strip(),
+        raw_text=payload.raw_text.strip(),
+        normalized_text=full_norm.normalized_text,
+        version=1,
+    )
+    db.add(script)
+    db.flush()
+
+    voice_id = payload.voice_profile_id or project.default_voice_profile_id
+    direction_dict = payload.direction_settings.model_dump() if payload.direction_settings else {}
+
+    paragraphs = _NORM.segment_paragraphs(payload.raw_text)
+    for scene_idx, para in enumerate(paragraphs):
+        sentences = _NORM.segment_sentences(para)
+        chunks = _semantic_chunk_sentences(sentences, max_chars=payload.max_chars_per_segment)
+        for seg_idx, chunk_text in enumerate(chunks):
+            norm_chunk = _NORM.normalize_indonesian_text(
+                chunk_text, custom_rules=custom_rules
+            ).normalized_text
+            db.add(
+                ScriptSegment(
+                    script_id=script.id,
+                    scene_index=scene_idx,
+                    segment_index=seg_idx,
+                    voice_profile_id=voice_id,
+                    text=chunk_text,
+                    normalized_text=norm_chunk,
+                    direction_settings=direction_dict,
+                    status="pending",
+                )
+            )
+
+    db.commit()
+    db.refresh(script)
+    return _serialize_script(db, script)
+
+
+@scripts_router.get("/projects/{project_id}/scripts", response_model=list[ScriptDetailResponse])
+def list_project_scripts(
+    project_id: str,
+    db: Session = Depends(get_db_session),
+) -> list[ScriptDetailResponse]:
+    scripts = (
+        db.execute(
+            select(Script).where(Script.project_id == project_id).order_by(Script.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
+    return [_serialize_script(db, s) for s in scripts]
+
+
+@scripts_router.get("/scripts/{script_id}", response_model=ScriptDetailResponse)
+def get_script(script_id: str, db: Session = Depends(get_db_session)) -> ScriptDetailResponse:
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise NotFoundError("Script", script_id)
+    return _serialize_script(db, script)
+
+
+@scripts_router.patch("/segments/{segment_id}", response_model=ScriptSegmentResponse)
+def update_segment(
+    segment_id: str,
+    payload: SegmentUpdateRequest,
+    db: Session = Depends(get_db_session),
+) -> ScriptSegmentResponse:
+    seg = db.execute(
+        select(ScriptSegment).where(ScriptSegment.id == segment_id)
+    ).scalar_one_or_none()
+    if seg is None:
+        raise NotFoundError("ScriptSegment", segment_id)
+
+    if payload.text is not None and payload.text.strip() != seg.text:
+        seg.text = payload.text.strip()
+        seg.normalized_text = _NORM.normalize_indonesian_text(seg.text).normalized_text
+        seg.status = "pending"
+    if payload.voice_profile_id is not None:
+        seg.voice_profile_id = payload.voice_profile_id or None
+    if payload.direction_settings is not None:
+        seg.direction_settings = payload.direction_settings.model_dump()
+
+    db.commit()
+    db.refresh(seg)
+    return _serialize_segment(db, seg)
+
+
+@scripts_router.post(
+    "/segments/{segment_id}/generate", response_model=JobStatusResponse, status_code=202
+)
+def regenerate_segment(
+    segment_id: str,
+    request: Request,
+    model_slug: str = "voxcpm-2",
+    db: Session = Depends(get_db_session),
+) -> JobStatusResponse:
+    seg = db.execute(
+        select(ScriptSegment).where(ScriptSegment.id == segment_id)
+    ).scalar_one_or_none()
+    if seg is None:
+        raise NotFoundError("ScriptSegment", segment_id)
+
+    script = db.execute(select(Script).where(Script.id == seg.script_id)).scalar_one()
+    manager = request.app.state.inference_manager
+    try:
+        job = manager.submit_generation(
+            model_slug=model_slug,
+            text=seg.text,
+            project_id=script.project_id,
+            segment_id=seg.id,
+            voice_profile_id=seg.voice_profile_id,
+            direction_settings=dict(seg.direction_settings or {}) or None,
+        )
+    except RuntimeError as exc:
+        raise ConflictError(str(exc), {"segment_id": segment_id, "model_slug": model_slug}) from exc
+
+    return JobStatusResponse(
+        id=job.id,
+        project_id=job.project_id,
+        voice_profile_id=job.voice_profile_id,
+        model_slug=job.model_slug,
+        execution_route=job.execution_route,
+        status=job.status,
+        progress_percent=job.progress_percent,
+        audio_asset_id=None,
+        error_message=job.error_message,
+        created_at=job.created_at,
+    )
+
+
+def _queue_segments(
+    db: Session,
+    script: Script,
+    statuses_to_run: set[str],
+    model_slug: str,
+    request: Request,
+) -> list[JobStatusResponse]:
+    segments = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script.id)
+            .order_by(ScriptSegment.scene_index.asc(), ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    manager = request.app.state.inference_manager
+    jobs: list[JobStatusResponse] = []
+    for seg in segments:
+        if seg.status not in statuses_to_run:
+            continue
+        try:
+            job = manager.submit_generation(
+                model_slug=model_slug,
+                text=seg.text,
+                project_id=script.project_id,
+                segment_id=seg.id,
+                voice_profile_id=seg.voice_profile_id,
+                direction_settings=dict(seg.direction_settings or {}) or None,
+            )
+            jobs.append(
+                JobStatusResponse(
+                    id=job.id,
+                    project_id=job.project_id,
+                    voice_profile_id=job.voice_profile_id,
+                    model_slug=job.model_slug,
+                    execution_route=job.execution_route,
+                    status=job.status,
+                    progress_percent=job.progress_percent,
+                    audio_asset_id=None,
+                    error_message=job.error_message,
+                    created_at=job.created_at,
+                )
+            )
+        except RuntimeError as exc:
+            raise ConflictError(str(exc), {"script_id": script.id}) from exc
+    return jobs
+
+
+@scripts_router.post(
+    "/scripts/{script_id}/generate", response_model=list[JobStatusResponse], status_code=202
+)
+def generate_script_segments(
+    script_id: str,
+    request: Request,
+    model_slug: str = "voxcpm-2",
+    force: bool = False,
+    db: Session = Depends(get_db_session),
+) -> list[JobStatusResponse]:
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise NotFoundError("Script", script_id)
+    targets = {"pending", "failed", "completed"} if force else {"pending", "failed"}
+    return _queue_segments(db, script, targets, model_slug, request)
+
+
+@scripts_router.post(
+    "/scripts/{script_id}/recover", response_model=list[JobStatusResponse], status_code=202
+)
+def recover_failed_segments(
+    script_id: str,
+    request: Request,
+    model_slug: str = "voxcpm-2",
+    db: Session = Depends(get_db_session),
+) -> list[JobStatusResponse]:
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise NotFoundError("Script", script_id)
+    return _queue_segments(db, script, {"failed", "pending"}, model_slug, request)
+
+
+@scripts_router.post("/scripts/{script_id}/merge")
+def merge_script_audio(
+    script_id: str,
+    payload: ScriptMergeRequest,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> dict:
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise NotFoundError("Script", script_id)
+
+    segments = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script.id)
+            .order_by(ScriptSegment.scene_index.asc(), ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    if not segments:
+        raise ConflictError("Script has no segments to merge.")
+
+    input_paths: list[Path] = []
+    for seg in segments:
+        if seg.status != "completed":
+            raise ConflictError(
+                f"Segment {seg.scene_index}.{seg.segment_index} is '{seg.status}', not completed."
+            )
+        asset = (
+            db.execute(
+                select(AudioAsset)
+                .join(GenerationJob, AudioAsset.generation_job_id == GenerationJob.id)
+                .where(
+                    GenerationJob.segment_id == seg.id,
+                    GenerationJob.status == "completed",
+                )
+                .order_by(AudioAsset.created_at.desc())
+            )
+            .scalars()
+            .first()
+        )
+        if asset is None or not Path(asset.storage_path).exists():
+            raise ConflictError(
+                f"Missing audio asset for segment {seg.scene_index}.{seg.segment_index}."
+            )
+        input_paths.append(Path(asset.storage_path))
+
+    asset_id = str(uuid.uuid4())
+    storage_paths = request.app.state.storage_paths
+    out_path = storage_paths.projects / script.project_id / "audio" / f"merged_{asset_id}.wav"
+
+    merged_meta = _MERGER.merge_wav_files(
+        input_paths, out_path, pause_ms=payload.pause_ms, target_sample_rate=48000
+    )
+
+    merged_asset = AudioAsset(
+        id=asset_id,
+        project_id=script.project_id,
+        generation_job_id=None,
+        asset_type="merged_narration",
+        storage_path=str(out_path),
+        audio_format="wav",
+        sample_rate=int(merged_meta["sample_rate"]),
+        channels=1,
+        duration_seconds=float(merged_meta["duration_seconds"]),
+        size_bytes=int(merged_meta["size_bytes"]),
+    )
+    db.add(merged_asset)
+    db.commit()
+
+    return {
+        "audio_asset_id": merged_asset.id,
+        "audio_url": f"/api/v1/audio/{merged_asset.id}/file",
+        "segment_count": len(input_paths),
+        "duration_seconds": merged_asset.duration_seconds,
+        "sample_rate": merged_asset.sample_rate,
+    }

@@ -2,11 +2,18 @@ import { DEFAULT_API_BASE_URL } from "@ove/configuration";
 import type {
   APIErrorResponse,
   AudioAnalysis,
+  DirectionPlan,
+  DirectionSettings,
   EngineInfo,
   GenerationJob,
+  NLPNormalizeResult,
   Project,
   PronunciationRule,
+  ScriptDetail,
+  ScriptMergeResult,
+  ScriptSegment,
   SystemStatus,
+  VoicePreset,
   VoiceProfile,
 } from "@ove/shared-types";
 
@@ -210,6 +217,72 @@ export class OVEApiClient {
     });
   }
 
+  createScript(
+    projectId: string,
+    payload: {
+      title: string;
+      raw_text: string;
+      voice_profile_id?: string;
+      max_chars_per_segment?: number;
+    },
+  ): Promise<ScriptDetail> {
+    return this.request<ScriptDetail>(`/api/v1/projects/${encodeURIComponent(projectId)}/scripts`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  listProjectScripts(projectId: string): Promise<ScriptDetail[]> {
+    return this.request<ScriptDetail[]>(
+      `/api/v1/projects/${encodeURIComponent(projectId)}/scripts`,
+    );
+  }
+
+  getScript(scriptId: string): Promise<ScriptDetail> {
+    return this.request<ScriptDetail>(`/api/v1/scripts/${encodeURIComponent(scriptId)}`);
+  }
+
+  updateSegment(
+    segmentId: string,
+    payload: { text?: string; voice_profile_id?: string },
+  ): Promise<ScriptSegment> {
+    return this.request<ScriptSegment>(`/api/v1/segments/${encodeURIComponent(segmentId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  regenerateSegment(segmentId: string): Promise<GenerationJob> {
+    return this.request<GenerationJob>(
+      `/api/v1/segments/${encodeURIComponent(segmentId)}/generate`,
+      { method: "POST" },
+    );
+  }
+
+  generateScriptSegments(scriptId: string): Promise<GenerationJob[]> {
+    return this.request<GenerationJob[]>(
+      `/api/v1/scripts/${encodeURIComponent(scriptId)}/generate`,
+      { method: "POST" },
+    );
+  }
+
+  recoverScriptSegments(scriptId: string): Promise<GenerationJob[]> {
+    return this.request<GenerationJob[]>(
+      `/api/v1/scripts/${encodeURIComponent(scriptId)}/recover`,
+      { method: "POST" },
+    );
+  }
+
+  mergeScriptAudio(scriptId: string, pauseMs: number = 200): Promise<ScriptMergeResult> {
+    return this.request<ScriptMergeResult>(
+      `/api/v1/scripts/${encodeURIComponent(scriptId)}/merge`,
+      {
+        method: "POST",
+        body: JSON.stringify({ pause_ms: pauseMs }),
+      },
+    );
+  }
+
   listPronunciationRules(): Promise<PronunciationRule[]> {
     return this.request<PronunciationRule[]>("/api/v1/pronunciation");
   }
@@ -233,39 +306,36 @@ export class OVEApiClient {
     });
   }
 
-  normalizeIndonesianText(text: string): Promise<import("@ove/shared-types").NLPNormalizeResult> {
-    return this.request("/api/v1/nlp/normalize", {
+  normalizeIndonesianText(text: string): Promise<NLPNormalizeResult> {
+    return this.request<NLPNormalizeResult>("/api/v1/nlp/normalize", {
       method: "POST",
       body: JSON.stringify({ text, language: "id-ID", use_custom_dictionary: true }),
     });
   }
 
-  listPresets(): Promise<import("@ove/shared-types").VoicePreset[]> {
-    return this.request("/api/v1/presets");
+  listPresets(): Promise<VoicePreset[]> {
+    return this.request<VoicePreset[]>("/api/v1/presets");
   }
 
   createPreset(payload: {
     name: string;
     style: string;
-    parameters: import("@ove/shared-types").DirectionSettings;
-  }): Promise<import("@ove/shared-types").VoicePreset> {
-    return this.request("/api/v1/presets", {
+    parameters: DirectionSettings;
+  }): Promise<VoicePreset> {
+    return this.request<VoicePreset>("/api/v1/presets", {
       method: "POST",
       body: JSON.stringify(payload),
     });
   }
 
   deletePreset(presetId: string): Promise<void> {
-    return this.request(`/api/v1/presets/${encodeURIComponent(presetId)}`, {
+    return this.request<void>(`/api/v1/presets/${encodeURIComponent(presetId)}`, {
       method: "DELETE",
     });
   }
 
-  validateDirection(
-    model_slug: string,
-    settings: import("@ove/shared-types").DirectionSettings,
-  ): Promise<import("@ove/shared-types").DirectionPlan> {
-    return this.request("/api/v1/direction/validate", {
+  validateDirection(model_slug: string, settings: DirectionSettings): Promise<DirectionPlan> {
+    return this.request<DirectionPlan>("/api/v1/direction/validate", {
       method: "POST",
       body: JSON.stringify({ model_slug, settings }),
     });

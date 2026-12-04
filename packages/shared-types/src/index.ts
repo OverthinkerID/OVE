@@ -188,6 +188,43 @@ export interface VoicePreset {
   created_at: string;
 }
 
+export interface ScriptSegment {
+  id: string;
+  script_id: string;
+  scene_index: number;
+  segment_index: number;
+  voice_profile_id: string | null;
+  text: string;
+  normalized_text: string | null;
+  direction_settings: Record<string, unknown>;
+  status: string;
+  duration_seconds: number | null;
+  audio_asset_id: string | null;
+  audio_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScriptDetail {
+  id: string;
+  project_id: string;
+  title: string;
+  raw_text: string;
+  normalized_text: string | null;
+  version: number;
+  segments: ScriptSegment[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScriptMergeResult {
+  audio_asset_id: string;
+  audio_url: string;
+  segment_count: number;
+  duration_seconds: number;
+  sample_rate: number;
+}
+
 export interface APIErrorDetail {
   code: string;
   message: string;

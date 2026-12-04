@@ -1,3 +1,5 @@
+import { OVEApiClient } from "@ove/api-client";
+import type { Project, ScriptDetail, ScriptMergeResult } from "@ove/shared-types";
 import { useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
@@ -6,11 +8,21 @@ import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function ProjectsPage() {
-  const { projects, createProject } = useStudioStore();
+  const { projects, voices, createProject, apiBaseUrl } = useStudioStore();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [scripts, setScripts] = useState<ScriptDetail[]>([]);
+  const [activeScript, setActiveScript] = useState<ScriptDetail | null>(null);
+  const [scriptTitle, setScriptTitle] = useState("Naskah Utama");
+  const [rawText, setRawText] = useState("");
+  const [voiceId, setVoiceId] = useState("");
+  const [mergedResult, setMergedResult] = useState<ScriptMergeResult | null>(null);
+
+  const client = new OVEApiClient(apiBaseUrl);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +39,273 @@ export function ProjectsPage() {
       setSubmitting(false);
     }
   };
+
+  const openProject = async (project: Project) => {
+    setActiveProject(project);
+    setError(null);
+    setMergedResult(null);
+    try {
+      const list = await client.listProjectScripts(project.id);
+      setScripts(list);
+      setActiveScript(list[0] ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load project scripts");
+    }
+  };
+
+  const handleCreateScript = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeProject || !rawText.trim()) return;
+    setError(null);
+    try {
+      const created = await client.createScript(activeProject.id, {
+        title: scriptTitle.trim() || "Naskah",
+        raw_text: rawText.trim(),
+        voice_profile_id: voiceId || undefined,
+      });
+      setScripts((prev) => [created, ...prev]);
+      setActiveScript(created);
+      setRawText("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to segment script");
+    }
+  };
+
+  const refreshActiveScript = async () => {
+    if (!activeScript) return;
+    const updated = await client.getScript(activeScript.id);
+    setActiveScript(updated);
+  };
+
+  const handleGenerateAll = async () => {
+    if (!activeScript) return;
+    setError(null);
+    try {
+      await client.generateScriptSegments(activeScript.id);
+      await refreshActiveScript();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to queue script segments");
+    }
+  };
+
+  const handleRecoverFailed = async () => {
+    if (!activeScript) return;
+    setError(null);
+    try {
+      await client.recoverScriptSegments(activeScript.id);
+      await refreshActiveScript();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to recover segments");
+    }
+  };
+
+  const handleRegenerateOne = async (segmentId: string) => {
+    setError(null);
+    try {
+      await client.regenerateSegment(segmentId);
+      await refreshActiveScript();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to regenerate segment");
+    }
+  };
+
+  const handleMerge = async () => {
+    if (!activeScript) return;
+    setError(null);
+    try {
+      const res = await client.mergeScriptAudio(activeScript.id, 200);
+      setMergedResult(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to merge segments");
+    }
+  };
+
+  if (activeProject) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
+          <div>
+            <button
+              type="button"
+              onClick={() => setActiveProject(null)}
+              className="text-xs text-[var(--ove-accent)] hover:underline"
+            >
+              Back to all projects
+            </button>
+            <h2 className="mt-1 text-base font-medium text-[var(--ove-text-primary)]">
+              {activeProject.title} — Long-Form Narration Studio
+            </h2>
+          </div>
+          {activeScript ? (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void refreshActiveScript()}
+                className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+              >
+                Refresh Status
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleRecoverFailed()}
+                className="rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs text-amber-300"
+              >
+                Recover Failed
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleGenerateAll()}
+                className="rounded-lg bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              >
+                Generate Pending
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleMerge()}
+                className="rounded-lg border border-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-[var(--ove-accent)]"
+              >
+                Merge Narration
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        {error ? <p className="text-xs text-rose-400">{error}</p> : null}
+
+        {mergedResult ? (
+          <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-[var(--ove-surface)] p-5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--ove-text-primary)]">
+                Merged Narration ({mergedResult.segment_count} segments ·{" "}
+                {mergedResult.duration_seconds}s)
+              </span>
+              <span className="font-mono text-[var(--ove-text-muted)]">
+                {mergedResult.sample_rate} Hz WAV
+              </span>
+            </div>
+            <audio
+              controls
+              src={client.getAudioFileUrl(mergedResult.audio_asset_id)}
+              className="w-full"
+            />
+          </div>
+        ) : null}
+
+        <form
+          onSubmit={handleCreateScript}
+          className="space-y-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5"
+        >
+          <div className="flex flex-wrap gap-3">
+            <input
+              type="text"
+              value={scriptTitle}
+              onChange={(e) => setScriptTitle(e.target.value)}
+              placeholder="Script title"
+              className="min-w-[200px] flex-1 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+              required
+            />
+            <select
+              value={voiceId}
+              onChange={(e) => setVoiceId(e.target.value)}
+              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+            >
+              <option value="">Default / Unassigned Voice</option>
+              {voices.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <textarea
+            rows={4}
+            value={rawText}
+            onChange={(e) => setRawText(e.target.value)}
+            placeholder="Paste long-form Indonesian narration here (paragraphs become scenes; sentences are semantically chunked)..."
+            className="w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)]"
+            required
+          />
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+            >
+              Segment & Save Script
+            </button>
+          </div>
+        </form>
+
+        {activeScript ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
+                Segments ({activeScript.segments.length})
+              </h3>
+              {scripts.length > 1 ? (
+                <select
+                  value={activeScript.id}
+                  onChange={(e) => {
+                    const found = scripts.find((s) => s.id === e.target.value);
+                    if (found) setActiveScript(found);
+                  }}
+                  className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+                >
+                  {scripts.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+            </div>
+
+            {activeScript.segments.map((seg) => (
+              <div
+                key={seg.id}
+                className="space-y-2 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[var(--ove-text-muted)]">
+                    Scene {seg.scene_index + 1} · Segment {seg.segment_index + 1}
+                    {seg.duration_seconds ? ` · ${seg.duration_seconds}s` : ""}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <StatusBadge
+                      tone={
+                        seg.status === "completed"
+                          ? "success"
+                          : seg.status === "failed"
+                            ? "error"
+                            : seg.status === "pending"
+                              ? "neutral"
+                              : "warning"
+                      }
+                      label={seg.status}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleRegenerateOne(seg.id)}
+                      className="rounded-md border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                    >
+                      Regenerate Segment
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-[var(--ove-text-primary)]">{seg.text}</p>
+                {seg.audio_asset_id ? (
+                  <audio
+                    controls
+                    src={client.getAudioFileUrl(seg.audio_asset_id)}
+                    className="h-8 w-full"
+                  />
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -91,13 +370,15 @@ export function ProjectsPage() {
                   </p>
                 ) : null}
               </div>
-              <div className="mt-4 border-t border-[var(--ove-border)] pt-3 text-xs text-[var(--ove-text-muted)]">
-                <div className="flex items-center justify-between">
-                  <span>Language: {project.language}</span>
-                  <span className="font-mono tabular-nums">
-                    {new Date(project.created_at).toLocaleDateString()}
-                  </span>
-                </div>
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--ove-border)] pt-3 text-xs text-[var(--ove-text-muted)]">
+                <span>{project.language}</span>
+                <button
+                  type="button"
+                  onClick={() => void openProject(project)}
+                  className="font-medium text-[var(--ove-accent)] hover:underline"
+                >
+                  Open Script Studio
+                </button>
               </div>
             </div>
           ))}

@@ -15,6 +15,7 @@ from database.schemas.models import (
     ModelInstallation,
     ModelRecord,
     PronunciationRule,
+    ScriptSegment,
     VoiceReference,
 )
 from sqlalchemy import select
@@ -134,6 +135,7 @@ class InferenceManager:
         model_slug: str,
         text: str,
         project_id: str | None = None,
+        segment_id: str | None = None,
         voice_profile_id: str | None = None,
         voice_design_prompt: str | None = None,
         direction_settings: dict[str, Any] | None = None,
@@ -200,6 +202,7 @@ class InferenceManager:
         with self.session_factory() as session:
             job = GenerationJob(
                 project_id=project_id,
+                segment_id=segment_id,
                 voice_profile_id=voice_profile_id,
                 model_slug=model_slug,
                 execution_route="local",
@@ -208,6 +211,12 @@ class InferenceManager:
                 request_payload=request_payload,
             )
             session.add(job)
+            if segment_id:
+                seg = session.execute(
+                    select(ScriptSegment).where(ScriptSegment.id == segment_id)
+                ).scalar_one_or_none()
+                if seg is not None:
+                    seg.status = "queued"
             session.commit()
             session.refresh(job)
             job_id = job.id
@@ -226,6 +235,13 @@ class InferenceManager:
             payload: dict[str, Any] = dict(job.request_payload or {})
             model_slug = job.model_slug
             project_id = job.project_id
+            segment_id = job.segment_id
+            if segment_id:
+                seg = session.execute(
+                    select(ScriptSegment).where(ScriptSegment.id == segment_id)
+                ).scalar_one_or_none()
+                if seg is not None:
+                    seg.status = "running"
             session.commit()
 
         try:
@@ -263,7 +279,7 @@ class InferenceManager:
                     id=asset_id,
                     project_id=project_id,
                     generation_job_id=job_id,
-                    asset_type="tts_generation",
+                    asset_type="segment_audio" if segment_id else "tts_generation",
                     storage_path=str(out_path),
                     audio_format="wav",
                     sample_rate=sample_rate,
@@ -280,6 +296,15 @@ class InferenceManager:
                 job.progress_percent = 100.0
                 job.completed_at = datetime.now(UTC)
                 job.error_message = None
+
+                if segment_id:
+                    seg = session.execute(
+                        select(ScriptSegment).where(ScriptSegment.id == segment_id)
+                    ).scalar_one_or_none()
+                    if seg is not None:
+                        seg.status = "completed"
+                        seg.duration_seconds = round(duration_seconds, 3)
+
                 session.commit()
         except Exception as exc:
             with self.session_factory() as session:
@@ -289,6 +314,14 @@ class InferenceManager:
                 job.status = "failed"
                 job.error_message = str(exc)
                 job.completed_at = datetime.now(UTC)
+
+                if segment_id:
+                    seg = session.execute(
+                        select(ScriptSegment).where(ScriptSegment.id == segment_id)
+                    ).scalar_one_or_none()
+                    if seg is not None:
+                        seg.status = "failed"
+
                 session.commit()
 
     def sync_installed_models_on_boot(self) -> None:
