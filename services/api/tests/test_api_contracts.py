@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 
-def test_engines_seeded_and_unimplemented_install_returns_501(client: TestClient) -> None:
+def test_engines_seeded_and_unimplemented_adapter_returns_501(client: TestClient) -> None:
     res = client.get("/api/v1/engines")
     assert res.status_code == 200
     engines = res.json()
@@ -12,7 +12,7 @@ def test_engines_seeded_and_unimplemented_install_returns_501(client: TestClient
     assert "fish-speech" in slugs
     assert all(e["installation_status"] == "not_installed" for e in engines)
 
-    install_res = client.post("/api/v1/engines/voxcpm-2/install")
+    install_res = client.post("/api/v1/engines/fish-speech/install")
     assert install_res.status_code == 501
     assert install_res.json()["error"]["code"] == "NOT_IMPLEMENTED_YET"
 

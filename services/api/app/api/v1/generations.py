@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from database.schemas.models import AudioAsset, GenerationJob, PronunciationRule
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
-from app.core.errors import NotFoundError, NotImplementedPhaseError
+from app.core.errors import ConflictError, NotFoundError, NotImplementedPhaseError
 from app.schemas.common import (
     AudioMergeRequest,
     GenerationCreateRequest,
@@ -20,16 +23,26 @@ audio_router = APIRouter(prefix="/audio", tags=["audio"])
 pronunciation_router = APIRouter(prefix="/pronunciation", tags=["pronunciation"])
 
 
-@generations_router.post("/generations")
-def create_generation(_payload: GenerationCreateRequest) -> dict:
-    raise NotImplementedPhaseError("Neural TTS generation", "Phase 02 (Model Runtime)")
+@generations_router.post("/generations", response_model=JobStatusResponse, status_code=202)
+def create_generation(
+    payload: GenerationCreateRequest,
+    request: Request,
+) -> JobStatusResponse:
+    manager = request.app.state.inference_manager
+    try:
+        job = manager.submit_generation(
+            model_slug=payload.model_slug,
+            text=payload.text,
+            project_id=payload.project_id,
+            voice_profile_id=payload.voice_profile_id,
+            voice_design_prompt=payload.voice_design_prompt,
+            cfg_value=payload.cfg_value,
+            inference_timesteps=payload.inference_timesteps,
+            seed=payload.seed,
+        )
+    except RuntimeError as exc:
+        raise ConflictError(str(exc), {"model_slug": payload.model_slug}) from exc
 
-
-@generations_router.get("/jobs/{job_id}", response_model=JobStatusResponse)
-def get_job(job_id: str, db: Session = Depends(get_db_session)) -> JobStatusResponse:
-    job = db.execute(select(GenerationJob).where(GenerationJob.id == job_id)).scalar_one_or_none()
-    if job is None:
-        raise NotFoundError("GenerationJob", job_id)
     return JobStatusResponse(
         id=job.id,
         project_id=job.project_id,
@@ -38,6 +51,31 @@ def get_job(job_id: str, db: Session = Depends(get_db_session)) -> JobStatusResp
         execution_route=job.execution_route,
         status=job.status,
         progress_percent=job.progress_percent,
+        audio_asset_id=None,
+        error_message=job.error_message,
+        created_at=job.created_at,
+    )
+
+
+@generations_router.get("/jobs/{job_id}", response_model=JobStatusResponse)
+def get_job(job_id: str, db: Session = Depends(get_db_session)) -> JobStatusResponse:
+    job = db.execute(select(GenerationJob).where(GenerationJob.id == job_id)).scalar_one_or_none()
+    if job is None:
+        raise NotFoundError("GenerationJob", job_id)
+    asset = (
+        db.execute(select(AudioAsset).where(AudioAsset.generation_job_id == job.id))
+        .scalars()
+        .first()
+    )
+    return JobStatusResponse(
+        id=job.id,
+        project_id=job.project_id,
+        voice_profile_id=job.voice_profile_id,
+        model_slug=job.model_slug,
+        execution_route=job.execution_route,
+        status=job.status,
+        progress_percent=job.progress_percent,
+        audio_asset_id=asset.id if asset else None,
         error_message=job.error_message,
         created_at=job.created_at,
     )
@@ -65,7 +103,20 @@ def get_audio_asset(audio_id: str, db: Session = Depends(get_db_session)) -> dic
         "channels": asset.channels,
         "duration_seconds": asset.duration_seconds,
         "size_bytes": asset.size_bytes,
+        "file_url": f"/api/v1/audio/{asset.id}/file",
     }
+
+
+@audio_router.get("/{audio_id}/file")
+def stream_audio_file(audio_id: str, db: Session = Depends(get_db_session)) -> FileResponse:
+    asset = db.execute(select(AudioAsset).where(AudioAsset.id == audio_id)).scalar_one_or_none()
+    if asset is None:
+        raise NotFoundError("AudioAsset", audio_id)
+    path = Path(asset.storage_path)
+    if not path.exists():
+        raise NotFoundError("AudioFile", audio_id)
+    media_type = "audio/wav" if asset.audio_format == "wav" else "application/octet-stream"
+    return FileResponse(path=str(path), media_type=media_type, filename=path.name)
 
 
 @audio_router.post("/merge")

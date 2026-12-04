@@ -44,6 +44,14 @@ class EngineInfoResponse(BaseModel):
     capabilities: dict[str, Any]
     hardware_requirements: dict[str, Any]
     installation_status: str
+    runtime_status: str = "unloaded"
+    active_device: str | None = None
+    compatibility_warnings: list[str] = Field(default_factory=list)
+    error_message: str | None = None
+
+
+class EngineLoadRequest(BaseModel):
+    device: str = Field(default="auto")
 
 
 class ProjectCreateRequest(BaseModel):
@@ -114,6 +122,10 @@ class GenerationCreateRequest(BaseModel):
     voice_profile_id: str | None = None
     model_slug: str = Field(default="voxcpm-2")
     text: str = Field(..., min_length=1)
+    voice_design_prompt: str | None = None
+    cfg_value: float = Field(default=2.0, ge=0.5, le=5.0)
+    inference_timesteps: int = Field(default=10, ge=2, le=50)
+    seed: int = Field(default=42)
     execution_route: str = Field(default="local")
 
 
@@ -125,6 +137,7 @@ class JobStatusResponse(BaseModel):
     execution_route: str
     status: str
     progress_percent: float
+    audio_asset_id: str | None = None
     error_message: str | None = None
     created_at: datetime
 

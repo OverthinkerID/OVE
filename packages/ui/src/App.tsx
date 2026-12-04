@@ -8,6 +8,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { EnginesPage } from "./pages/EnginesPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { TextToSpeechPage } from "./pages/TextToSpeechPage";
 import { VoiceLibraryPage } from "./pages/VoiceLibraryPage";
 import { useStudioStore } from "./store/useStudioStore";
 
@@ -49,6 +50,8 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
         return <EnginesPage />;
       case "settings":
         return <SettingsPage />;
+      case "text-to-speech":
+        return <TextToSpeechPage />;
       case "voice-cloning":
         return (
           <PhasePendingPanel
@@ -61,21 +64,6 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
               "Sample rate, clipping & noise detection",
               "Model-specific voice conditioning",
               "Consent metadata recording",
-            ]}
-          />
-        );
-      case "text-to-speech":
-        return (
-          <PhasePendingPanel
-            title="Indonesian Text to Speech & Long-Form Narration"
-            phase="Phase 05 / Phase 07"
-            icon="AudioLines"
-            summary="Indonesian text normalization, segment-level generation queue, and voice consistency across long scripts."
-            requirements={[
-              "Indonesian number, currency & date normalizer",
-              "Context-aware acronym & abbreviation rules",
-              "Per-segment regeneration without full re-render",
-              "Real-time WebSocket job progress",
             ]}
           />
         );

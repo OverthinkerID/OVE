@@ -47,6 +47,23 @@ export interface EngineInfo {
   capabilities: Record<string, unknown>;
   hardware_requirements: Record<string, unknown>;
   installation_status: string;
+  runtime_status: string;
+  active_device: string | null;
+  compatibility_warnings: string[];
+  error_message: string | null;
+}
+
+export interface GenerationJob {
+  id: string;
+  project_id: string | null;
+  voice_profile_id: string | null;
+  model_slug: string;
+  execution_route: string;
+  status: string;
+  progress_percent: number;
+  audio_asset_id: string | null;
+  error_message: string | null;
+  created_at: string;
 }
 
 export interface VoiceProfile {

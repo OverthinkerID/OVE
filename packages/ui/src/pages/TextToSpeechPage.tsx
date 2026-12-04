@@ -1,0 +1,177 @@
+import { OVEApiClient } from "@ove/api-client";
+import type { GenerationJob } from "@ove/shared-types";
+import { useEffect, useState } from "react";
+
+import { AppIcon } from "../components/AppIcon";
+import { StatusBadge } from "../components/StatusBadge";
+import { useStudioStore } from "../store/useStudioStore";
+
+export function TextToSpeechPage() {
+  const { engines, apiBaseUrl, setActiveRoute } = useStudioStore();
+  const [text, setText] = useState(
+    "Selamat datang di Overthinker Voice Engine. Platform sintesis suara berbahasa Indonesia.",
+  );
+  const [voiceDesignPrompt, setVoiceDesignPrompt] = useState("");
+  const [selectedSlug, setSelectedSlug] = useState("voxcpm-2");
+  const [job, setJob] = useState<GenerationJob | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const client = new OVEApiClient(apiBaseUrl);
+  const activeEngine = engines.find((e) => e.slug === selectedSlug);
+  const isEngineLoaded = activeEngine?.runtime_status === "loaded";
+
+  useEffect(() => {
+    if (!job || (job.status !== "queued" && job.status !== "running")) return;
+    const timer = setInterval(async () => {
+      try {
+        const updated = await client.getJob(job.id);
+        setJob(updated);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Failed to poll job status");
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [job, apiBaseUrl]);
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const created = await client.createGeneration({
+        model_slug: selectedSlug,
+        text: text.trim(),
+        voice_design_prompt: voiceDesignPrompt.trim() || undefined,
+      });
+      setJob(created);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Generation request failed");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {!isEngineLoaded ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+          <div className="flex items-center gap-2">
+            <AppIcon name="AlertCircle" size={16} />
+            <span>
+              Engine <span className="font-mono">{selectedSlug}</span> is currently{" "}
+              <span className="font-mono">{activeEngine?.runtime_status ?? "unloaded"}</span>.
+              Download and load the model before generating speech.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveRoute("ai-engines")}
+            className="rounded-lg border border-amber-400/40 px-3 py-1 font-medium hover:bg-amber-500/20"
+          >
+            Open AI Engine Manager
+          </button>
+        </div>
+      ) : null}
+
+      <form
+        onSubmit={handleGenerate}
+        className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
+            Neural Speech Synthesis
+          </h2>
+          <select
+            value={selectedSlug}
+            onChange={(e) => setSelectedSlug(e.target.value)}
+            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+          >
+            {engines.map((e) => (
+              <option key={e.slug} value={e.slug}>
+                {e.name} ({e.runtime_status})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="text-xs text-[var(--ove-text-secondary)]">
+            Indonesian Text (or supported language)
+          </label>
+          <textarea
+            rows={4}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="text-xs text-[var(--ove-text-secondary)]">
+            Optional Voice Design Description (VoxCPM 2)
+          </label>
+          <input
+            type="text"
+            value={voiceDesignPrompt}
+            onChange={(e) => setVoiceDesignPrompt(e.target.value)}
+            placeholder="e.g. A warm, clear Indonesian documentary narrator"
+            className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+          />
+        </div>
+
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-xs text-[var(--ove-text-muted)]">
+            Output: 48 kHz WAV saved to local storage
+          </span>
+          <button
+            type="submit"
+            disabled={submitting || !text.trim()}
+            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+          >
+            <AppIcon name="AudioLines" size={15} />
+            {submitting ? "Submitting..." : "Generate Speech"}
+          </button>
+        </div>
+
+        {error ? <p className="text-xs text-rose-400">{error}</p> : null}
+      </form>
+
+      {job ? (
+        <div className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-[var(--ove-text-primary)]">
+              Generation Job
+            </span>
+            <StatusBadge
+              tone={
+                job.status === "completed"
+                  ? "success"
+                  : job.status === "failed"
+                    ? "error"
+                    : "warning"
+              }
+              label={`${job.status} (${job.progress_percent.toFixed(0)}%)`}
+            />
+          </div>
+
+          {job.error_message ? (
+            <p className="mt-3 text-xs text-rose-400">{job.error_message}</p>
+          ) : null}
+
+          {job.status === "completed" && job.audio_asset_id ? (
+            <div className="mt-4">
+              <audio
+                controls
+                src={client.getAudioFileUrl(job.audio_asset_id)}
+                className="w-full"
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

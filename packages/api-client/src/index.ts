@@ -2,6 +2,7 @@ import { DEFAULT_API_BASE_URL } from "@ove/configuration";
 import type {
   APIErrorResponse,
   EngineInfo,
+  GenerationJob,
   Project,
   PronunciationRule,
   SystemStatus,
@@ -43,6 +44,10 @@ export class OVEApiClient {
 
   getBaseUrl(): string {
     return this.baseUrl;
+  }
+
+  getAudioFileUrl(audioId: string): string {
+    return `${this.baseUrl}/api/v1/audio/${encodeURIComponent(audioId)}/file`;
   }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -90,6 +95,47 @@ export class OVEApiClient {
 
   listEngines(): Promise<EngineInfo[]> {
     return this.request<EngineInfo[]>("/api/v1/engines");
+  }
+
+  installEngine(slugOrId: string): Promise<{ status: string; slug: string; message: string }> {
+    return this.request(`/api/v1/engines/${encodeURIComponent(slugOrId)}/install`, {
+      method: "POST",
+    });
+  }
+
+  loadEngine(
+    slugOrId: string,
+    device: string = "auto",
+  ): Promise<{ slug: string; runtime_status: string; active_device: string; warnings: string[] }> {
+    return this.request(`/api/v1/engines/${encodeURIComponent(slugOrId)}/load`, {
+      method: "POST",
+      body: JSON.stringify({ device }),
+    });
+  }
+
+  unloadEngine(slugOrId: string): Promise<{ slug: string; runtime_status: string }> {
+    return this.request(`/api/v1/engines/${encodeURIComponent(slugOrId)}/unload`, {
+      method: "POST",
+    });
+  }
+
+  createGeneration(payload: {
+    model_slug: string;
+    text: string;
+    project_id?: string;
+    voice_design_prompt?: string;
+    cfg_value?: number;
+    inference_timesteps?: number;
+    seed?: number;
+  }): Promise<GenerationJob> {
+    return this.request<GenerationJob>("/api/v1/generations", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  getJob(jobId: string): Promise<GenerationJob> {
+    return this.request<GenerationJob>(`/api/v1/jobs/${encodeURIComponent(jobId)}`);
   }
 
   listVoices(): Promise<VoiceProfile[]> {
