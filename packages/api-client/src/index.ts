@@ -172,6 +172,23 @@ export class OVEApiClient {
     });
   }
 
+  updateVoice(
+    voiceId: string,
+    payload: {
+      name?: string;
+      description?: string;
+      language?: string;
+      category?: string;
+      model_slug?: string;
+      transcript?: string;
+    },
+  ): Promise<VoiceProfile> {
+    return this.request<VoiceProfile>(`/api/v1/voices/${encodeURIComponent(voiceId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
   deleteVoice(voiceId: string): Promise<void> {
     return this.request<void>(`/api/v1/voices/${encodeURIComponent(voiceId)}`, {
       method: "DELETE",

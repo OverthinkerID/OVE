@@ -109,9 +109,13 @@ export interface VoiceProfile {
   category: string | null;
   model_slug: string;
   compatibility_metadata: Record<string, unknown>;
+  is_model_compatible: boolean;
+  compatibility_notes: string[];
   is_archived: boolean;
   references: VoiceReferenceSummary[];
   consent: VoiceConsentSummary | null;
+  latest_preview_audio_id: string | null;
+  latest_preview_url: string | null;
   created_at: string;
   updated_at: string;
 }

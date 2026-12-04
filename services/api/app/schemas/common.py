@@ -117,11 +117,24 @@ class VoiceProfileResponse(BaseModel):
     category: str | None = None
     model_slug: str
     compatibility_metadata: dict[str, Any]
+    is_model_compatible: bool = True
+    compatibility_notes: list[str] = Field(default_factory=list)
     is_archived: bool
     references: list[VoiceReferenceSummary] = Field(default_factory=list)
     consent: VoiceConsentSummary | None = None
+    latest_preview_audio_id: str | None = None
+    latest_preview_url: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class VoiceUpdateRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=2000)
+    language: str | None = Field(default=None, min_length=2, max_length=20)
+    category: str | None = Field(default=None, max_length=100)
+    model_slug: str | None = Field(default=None, min_length=1, max_length=100)
+    transcript: str | None = None
 
 
 class VoicePreviewRequest(BaseModel):

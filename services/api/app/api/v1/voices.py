@@ -9,13 +9,17 @@ import uuid
 from pathlib import Path
 
 from database.schemas.models import (
+    AudioAsset,
     AuditLog,
+    GenerationJob,
+    ModelInstallation,
+    ModelRecord,
     VoiceConsent,
     VoiceProfile,
     VoiceReference,
     Workspace,
 )
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -29,6 +33,7 @@ from app.schemas.common import (
     VoicePreviewRequest,
     VoiceProfileResponse,
     VoiceReferenceSummary,
+    VoiceUpdateRequest,
 )
 
 _ANALYZER_PATH = Path(__file__).resolve().parents[5] / "engines" / "voice-cloning" / "analyzer.py"
@@ -43,6 +48,36 @@ analyze_audio_file = _ANALYZER.analyze_audio_file
 prepare_reference_audio = _ANALYZER.prepare_reference_audio
 
 router = APIRouter(prefix="/voices", tags=["voices"])
+
+
+def _evaluate_compatibility(db: Session, profile: VoiceProfile) -> tuple[bool, list[str]]:
+    notes: list[str] = []
+    model = db.execute(
+        select(ModelRecord).where(ModelRecord.slug == profile.model_slug)
+    ).scalar_one_or_none()
+    if model is None:
+        return False, [f"Target model '{profile.model_slug}' is not registered in this studio."]
+
+    supported_langs = list(model.supported_languages or [])
+    if supported_langs and profile.language not in supported_langs:
+        return False, [
+            f"Language '{profile.language}' is not supported by {model.name} "
+            f"(supported: {', '.join(supported_langs)})."
+        ]
+
+    install = (
+        db.execute(
+            select(ModelInstallation)
+            .where(ModelInstallation.model_id == model.id)
+            .order_by(ModelInstallation.updated_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+    if install is None or install.status != "installed":
+        notes.append(f"{model.name} is compatible but not installed yet.")
+
+    return True, notes
 
 
 def _serialize_voice(db: Session, profile: VoiceProfile) -> VoiceProfileResponse:
@@ -64,6 +99,22 @@ def _serialize_voice(db: Session, profile: VoiceProfile) -> VoiceProfileResponse
         .scalars()
         .first()
     )
+    latest_preview = (
+        db.execute(
+            select(AudioAsset)
+            .join(GenerationJob, AudioAsset.generation_job_id == GenerationJob.id)
+            .where(
+                GenerationJob.voice_profile_id == profile.id,
+                GenerationJob.status == "completed",
+            )
+            .order_by(AudioAsset.created_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+
+    is_compatible, compat_notes = _evaluate_compatibility(db, profile)
+
     return VoiceProfileResponse(
         id=profile.id,
         workspace_id=profile.workspace_id,
@@ -73,6 +124,8 @@ def _serialize_voice(db: Session, profile: VoiceProfile) -> VoiceProfileResponse
         category=profile.category,
         model_slug=profile.model_slug,
         compatibility_metadata=dict(profile.compatibility_metadata or {}),
+        is_model_compatible=is_compatible,
+        compatibility_notes=compat_notes,
         is_archived=profile.is_archived,
         references=[
             VoiceReferenceSummary(
@@ -98,22 +151,37 @@ def _serialize_voice(db: Session, profile: VoiceProfile) -> VoiceProfileResponse
             if consent
             else None
         ),
+        latest_preview_audio_id=latest_preview.id if latest_preview else None,
+        latest_preview_url=(f"/api/v1/audio/{latest_preview.id}/file" if latest_preview else None),
         created_at=profile.created_at,
         updated_at=profile.updated_at,
     )
 
 
 @router.get("", response_model=list[VoiceProfileResponse])
-def list_voices(db: Session = Depends(get_db_session)) -> list[VoiceProfileResponse]:
-    profiles = (
-        db.execute(
-            select(VoiceProfile)
-            .where(VoiceProfile.is_archived.is_(False))
-            .order_by(VoiceProfile.created_at.desc())
-        )
-        .scalars()
-        .all()
-    )
+def list_voices(
+    q: str | None = Query(default=None),
+    language: str | None = Query(default=None),
+    category: str | None = Query(default=None),
+    db: Session = Depends(get_db_session),
+) -> list[VoiceProfileResponse]:
+    stmt = select(VoiceProfile).where(VoiceProfile.is_archived.is_(False))
+    if language:
+        stmt = stmt.where(VoiceProfile.language == language)
+    if category:
+        stmt = stmt.where(VoiceProfile.category == category)
+    profiles = db.execute(stmt.order_by(VoiceProfile.created_at.desc())).scalars().all()
+
+    if q and q.strip():
+        needle = q.strip().lower()
+        profiles = [
+            p
+            for p in profiles
+            if needle in p.name.lower()
+            or needle in (p.description or "").lower()
+            or needle in (p.category or "").lower()
+        ]
+
     return [_serialize_voice(db, p) for p in profiles]
 
 
@@ -276,6 +344,55 @@ def get_voice(voice_id: str, db: Session = Depends(get_db_session)) -> VoiceProf
     ).scalar_one_or_none()
     if profile is None:
         raise NotFoundError("VoiceProfile", voice_id)
+    return _serialize_voice(db, profile)
+
+
+@router.patch("/{voice_id}", response_model=VoiceProfileResponse)
+def update_voice(
+    voice_id: str,
+    payload: VoiceUpdateRequest,
+    db: Session = Depends(get_db_session),
+) -> VoiceProfileResponse:
+    profile = db.execute(
+        select(VoiceProfile).where(VoiceProfile.id == voice_id)
+    ).scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError("VoiceProfile", voice_id)
+
+    if payload.name is not None:
+        profile.name = payload.name.strip()
+    if payload.description is not None:
+        profile.description = payload.description.strip() or None
+    if payload.language is not None:
+        profile.language = payload.language
+    if payload.category is not None:
+        profile.category = payload.category.strip() or None
+    if payload.model_slug is not None:
+        profile.model_slug = payload.model_slug
+
+    if payload.transcript is not None:
+        ref = (
+            db.execute(
+                select(VoiceReference)
+                .where(VoiceReference.voice_profile_id == profile.id)
+                .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+            )
+            .scalars()
+            .first()
+        )
+        if ref is not None:
+            ref.transcript = payload.transcript.strip() or None
+
+    db.add(
+        AuditLog(
+            action="voice_profile.updated",
+            resource_type="voice_profile",
+            resource_id=profile.id,
+            details={"fields": list(payload.model_dump(exclude_none=True).keys())},
+        )
+    )
+    db.commit()
+    db.refresh(profile)
     return _serialize_voice(db, profile)
 
 
