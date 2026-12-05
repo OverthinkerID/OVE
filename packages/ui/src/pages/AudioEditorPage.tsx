@@ -7,15 +7,18 @@ import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
 import { ReelsSelect, ReelsSlider, ReelsToggle } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function AudioEditorPage() {
   const { projects, apiBaseUrl } = useStudioStore();
+  const { showToast } = useToast();
   const [projectId, setProjectId] = useState("");
   const [assets, setAssets] = useState<AudioAssetItem[]>([]);
   const [selectedAsset, setSelectedAsset] = useState<AudioAssetItem | null>(null);
   const [selectedForMerge, setSelectedForMerge] = useState<string[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playheadSec, setPlayheadSec] = useState(0);
   const [zoomPxPerSec, setZoomPxPerSec] = useState(40);
   const [editParams, setEditParams] = useState<AudioEditPayload>({
     output_format: "wav",
@@ -68,6 +71,7 @@ export function AudioEditorPage() {
       ws.on("play", () => setIsPlaying(true));
       ws.on("pause", () => setIsPlaying(false));
       ws.on("finish", () => setIsPlaying(false));
+      ws.on("timeupdate", (t) => setPlayheadSec(t));
       wsRef.current = ws;
     } catch {
       wsRef.current = null;
@@ -76,6 +80,7 @@ export function AudioEditorPage() {
       ws?.destroy();
       wsRef.current = null;
       setIsPlaying(false);
+      setPlayheadSec(0);
     };
   }, [selectedAsset?.id, client]);
 
@@ -92,8 +97,11 @@ export function AudioEditorPage() {
       const created = await client.editAudioAsset(selectedAsset.id, editParams);
       setAssets((prev) => [created, ...prev]);
       setSelectedAsset(created);
+      showToast(`Ekspor ${created.audio_format.toUpperCase()} selesai dibuat.`, "success");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to export edited audio");
+      const msg = err instanceof Error ? err.message : "Failed to export edited audio";
+      setError(msg);
+      showToast(msg, "error");
     } finally {
       setBusy(false);
     }
@@ -113,8 +121,11 @@ export function AudioEditorPage() {
       setAssets((prev) => [merged, ...prev]);
       setSelectedAsset(merged);
       setSelectedForMerge([]);
+      showToast("Penggabungan multi-track selesai.", "success");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to merge audio assets");
+      const msg = err instanceof Error ? err.message : "Failed to merge audio assets";
+      setError(msg);
+      showToast(msg, "error");
     } finally {
       setBusy(false);
     }
@@ -168,10 +179,29 @@ export function AudioEditorPage() {
                       {selectedAsset.asset_type} ({selectedAsset.audio_format.toUpperCase()})
                     </div>
                     <div className="font-mono text-xs tabular-nums text-[var(--ove-text-muted)]">
-                      {selectedAsset.duration_seconds}s · {selectedAsset.sample_rate} Hz
+                      Playhead: {playheadSec.toFixed(2)}s / {selectedAsset.duration_seconds}s ·{" "}
+                      {selectedAsset.sample_rate} Hz
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditParams((p) => ({ ...p, trim_start_ms: Math.round(playheadSec * 1000) }))
+                      }
+                      className="rounded-xl border border-[var(--ove-border)] px-2.5 py-1.5 text-[11px] text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)]"
+                    >
+                      Mark Start ({Math.round(playheadSec * 1000)}ms)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEditParams((p) => ({ ...p, trim_end_ms: Math.round(playheadSec * 1000) }))
+                      }
+                      className="rounded-xl border border-[var(--ove-border)] px-2.5 py-1.5 text-[11px] text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)]"
+                    >
+                      Mark End ({Math.round(playheadSec * 1000)}ms)
+                    </button>
                     <button
                       type="button"
                       onClick={handleTogglePlay}

@@ -1,17 +1,25 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { AudioAnalysis, GenerationJob, VoiceProfile } from "@ove/shared-types";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
 import { ReelsAudioPlayer, ReelsToggle } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function VoiceCloningPage() {
   const { apiBaseUrl, createVoice, setActiveRoute } = useStudioStore();
+  const { showToast } = useToast();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [analysis, setAnalysis] = useState<AudioAnalysis | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordSeconds, setRecordSeconds] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState("Narration");
@@ -43,6 +51,15 @@ export function VoiceCloningPage() {
     return () => clearInterval(timer);
   }, [previewJob, client]);
 
+  useEffect(() => {
+    return () => {
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      if (recorderRef.current && recorderRef.current.state !== "inactive") {
+        recorderRef.current.stop();
+      }
+    };
+  }, []);
+
   const handleFileChange = async (file: File | null) => {
     setSelectedFile(file);
     setAnalysis(null);
@@ -55,10 +72,52 @@ export function VoiceCloningPage() {
     try {
       const result = await client.analyzeVoiceAudio(file);
       setAnalysis(result);
+      showToast("Analisis kualitas rekaman selesai.", "success");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Audio analysis failed");
+      const msg = err instanceof Error ? err.message : "Audio analysis failed";
+      setError(msg);
+      showToast(msg, "error");
     } finally {
       setAnalyzing(false);
+    }
+  };
+
+  const handleToggleRecording = async () => {
+    if (isRecording) {
+      recorderRef.current?.stop();
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      setIsRecording(false);
+      return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast("Perekam mikrofon tidak tersedia di browser ini.", "error");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const chunks: BlobPart[] = [];
+      const recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunks.push(ev.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: "audio/wav" });
+        const recordedFile = new File([blob], `mic-recording-${Date.now()}.wav`, {
+          type: "audio/wav",
+        });
+        void handleFileChange(recordedFile);
+      };
+      recorderRef.current = recorder;
+      setRecordSeconds(0);
+      setIsRecording(true);
+      recorder.start();
+      recordTimerRef.current = setInterval(() => {
+        setRecordSeconds((s) => s + 1);
+      }, 1000);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Izin mikrofon ditolak.", "error");
     }
   };
 
@@ -85,8 +144,11 @@ export function VoiceCloningPage() {
 
       const profile = await createVoice(formData);
       setCreatedProfile(profile);
+      showToast(`Profil suara "${profile.name}" disimpan.`, "success");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create voice profile");
+      const msg = err instanceof Error ? err.message : "Failed to create voice profile";
+      setError(msg);
+      showToast(msg, "error");
     } finally {
       setSubmitting(false);
     }
@@ -98,8 +160,11 @@ export function VoiceCloningPage() {
     try {
       const job = await client.previewVoice(createdProfile.id, previewText.trim());
       setPreviewJob(job);
+      showToast("Pratinjau kloning suara sedang diproses.", "info");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Preview generation failed");
+      const msg = err instanceof Error ? err.message : "Preview generation failed";
+      setError(msg);
+      showToast(msg, "error");
     }
   };
 
@@ -109,22 +174,62 @@ export function VoiceCloningPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
-              1. Upload &amp; Analyze Reference Recording
+              1. Upload, Drop, or Record Reference Audio
             </h2>
             <p className="mt-1 text-xs text-[var(--ove-text-secondary)]">
               Supported formats: WAV, FLAC, MP3 (1.5s–120s). Recordings remain strictly local.
             </p>
           </div>
-          {analyzing ? <StatusBadge tone="warning" label="Analyzing audio..." /> : null}
+          <div className="flex items-center gap-2">
+            {analyzing ? <StatusBadge tone="warning" label="Analyzing audio..." /> : null}
+            <button
+              type="button"
+              onClick={() => void handleToggleRecording()}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
+                isRecording
+                  ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                  : "border-[var(--ove-border)] bg-[var(--ove-surface-alt)] text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+              }`}
+            >
+              <AppIcon name="Mic" size={14} />
+              <span>
+                {isRecording
+                  ? `Stop Recording (${String(Math.floor(recordSeconds / 60)).padStart(2, "0")}:${String(recordSeconds % 60).padStart(2, "0")})`
+                  : "Record Microphone"}
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div className="mt-4">
+        <div
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            const dropped = e.dataTransfer.files?.[0] ?? null;
+            if (dropped) void handleFileChange(dropped);
+          }}
+          className={`mt-4 rounded-xl border border-dashed p-4 transition-colors ${
+            isDragging
+              ? "border-[var(--ove-accent)] bg-[var(--ove-accent)]/10"
+              : "border-[var(--ove-border)] bg-[var(--ove-surface-alt)]"
+          }`}
+        >
           <input
             type="file"
             accept=".wav,.flac,.mp3,audio/wav,audio/flac,audio/mpeg"
             onChange={(e) => void handleFileChange(e.target.files?.[0] ?? null)}
-            className="block w-full cursor-pointer rounded-xl border border-dashed border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-4 py-3 text-xs text-[var(--ove-text-secondary)] file:mr-4 file:rounded-md file:border-0 file:bg-[var(--ove-accent)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
+            className="block w-full cursor-pointer text-xs text-[var(--ove-text-secondary)] file:mr-4 file:rounded-lg file:border-0 file:bg-[var(--ove-accent)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
           />
+          {selectedFile ? (
+            <div className="mt-2 font-mono text-[11px] text-[var(--ove-text-muted)]">
+              Selected: {selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)
+            </div>
+          ) : null}
         </div>
 
         {analysis ? (

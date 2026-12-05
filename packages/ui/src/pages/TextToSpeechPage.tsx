@@ -9,10 +9,31 @@ import {
   ReelsToggle,
 } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
 import { useStudioStore } from "../store/useStudioStore";
+
+interface HistoryEntry {
+  id: string;
+  assetId: string;
+  snippet: string;
+  model: string;
+  createdAt: string;
+}
+
+const HISTORY_STORAGE_KEY = "ove-tts-history";
+
+function loadHistory(): HistoryEntry[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as HistoryEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 export function TextToSpeechPage() {
   const { engines, voices, apiBaseUrl, setActiveRoute } = useStudioStore();
+  const { showToast } = useToast();
   const [text, setText] = useState(
     "Di Gotham City, anggaran riset Wayne Enterprises sebesar Rp150.000 dibahas oleh JLA dan GCPD pukul 08.30 WIB.",
   );
@@ -23,6 +44,7 @@ export function TextToSpeechPage() {
   const [nlpPreview, setNlpPreview] = useState<NLPNormalizeResult | null>(null);
   const [risks, setRisks] = useState<Array<{ token: string; category: string }>>([]);
   const [job, setJob] = useState<GenerationJob | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -30,18 +52,76 @@ export function TextToSpeechPage() {
   const activeEngine = engines.find((e) => e.slug === selectedSlug);
   const isEngineLoaded = activeEngine?.runtime_status === "loaded";
 
+  // Live WebSocket progress with HTTP polling fallback
   useEffect(() => {
     if (!job || (job.status !== "queued" && job.status !== "running")) return;
-    const timer = setInterval(async () => {
-      try {
-        const updated = await client.getJob(job.id);
-        setJob(updated);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to poll job status");
-      }
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [job, client]);
+
+    let cancelled = false;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let ws: WebSocket | null = null;
+
+    const startPolling = () => {
+      if (pollTimer || cancelled) return;
+      pollTimer = setInterval(async () => {
+        try {
+          const updated = await client.getJob(job.id);
+          if (!cancelled) setJob(updated);
+        } catch (err) {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : "Failed to poll job status");
+          }
+        }
+      }, 1000);
+    };
+
+    try {
+      const wsBase = apiBaseUrl.replace(/^http/i, "ws").replace(/\/+$/, "");
+      ws = new WebSocket(`${wsBase}/ws/jobs/${job.id}`);
+      ws.onmessage = (ev) => {
+        if (cancelled) return;
+        try {
+          const payload = JSON.parse(ev.data as string) as GenerationJob;
+          setJob(payload);
+        } catch {
+          startPolling();
+        }
+      };
+      ws.onerror = () => startPolling();
+    } catch {
+      startPolling();
+    }
+
+    return () => {
+      cancelled = true;
+      if (ws) ws.close();
+      if (pollTimer) clearInterval(pollTimer);
+    };
+  }, [job?.id, job?.status, apiBaseUrl, client]);
+
+  // Persist completed synthesis into local history
+  useEffect(() => {
+    if (job?.status === "completed" && job.audio_asset_id) {
+      const assetId = job.audio_asset_id;
+      setHistory((prev) => {
+        if (prev.some((h) => h.id === job.id)) return prev;
+        const entry: HistoryEntry = {
+          id: job.id,
+          assetId,
+          snippet: text.trim().slice(0, 72),
+          model: selectedSlug,
+          createdAt: new Date().toLocaleTimeString(),
+        };
+        const next = [entry, ...prev].slice(0, 10);
+        try {
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore storage quota
+        }
+        return next;
+      });
+      showToast("Sintesis suara 48 kHz selesai.", "success");
+    }
+  }, [job?.id, job?.status, job?.audio_asset_id, selectedSlug, showToast, text]);
 
   const handlePreviewNlp = async () => {
     if (!text.trim()) return;
@@ -53,14 +133,16 @@ export function TextToSpeechPage() {
       ]);
       setNlpPreview(result);
       setRisks(riskResult.risks);
+      showToast("Analisis NLP Indonesia selesai.", "info");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to normalize text");
+      const msg = err instanceof Error ? err.message : "Failed to normalize text";
+      setError(msg);
+      showToast(msg, "error");
     }
   };
 
-  const handleGenerate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!text.trim()) return;
+  const submitGeneration = async () => {
+    if (!text.trim() || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -71,12 +153,24 @@ export function TextToSpeechPage() {
         voice_design_prompt: voiceDesignPrompt.trim() || undefined,
       });
       setJob(created);
+      showToast("Job sintesis dikirim ke backend.", "info");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Generation request failed");
+      const msg = err instanceof Error ? err.message : "Generation request failed";
+      setError(msg);
+      showToast(msg, "error");
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleGenerate = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitGeneration();
+  };
+
+  const origTokenSet = useMemo(() => {
+    return new Set(text.toLowerCase().split(/\s+/).filter(Boolean));
+  }, [text]);
 
   return (
     <div className="space-y-6">
@@ -141,14 +235,25 @@ export function TextToSpeechPage() {
         </div>
 
         <div>
-          <label className="text-xs text-[var(--ove-text-secondary)]">
-            Indonesian Text (or supported language)
-          </label>
+          <div className="flex items-center justify-between">
+            <label className="text-xs text-[var(--ove-text-secondary)]">
+              Indonesian Text (or supported language)
+            </label>
+            <span className="font-mono text-[10px] text-[var(--ove-text-muted)]">
+              ⌘/Ctrl + Enter to generate
+            </span>
+          </div>
           <textarea
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            onKeyDown={(e) => {
+              if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+                e.preventDefault();
+                void submitGeneration();
+              }
+            }}
+            className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
             required
           />
         </div>
@@ -162,19 +267,32 @@ export function TextToSpeechPage() {
           <button
             type="button"
             onClick={() => void handlePreviewNlp()}
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
           >
-            Analyze Risks &amp; Preview NLP
+            Analyze Risks &amp; Preview NLP Diff
           </button>
         </div>
 
         {nlpPreview ? (
-          <div className="space-y-2 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-xs">
+          <div className="space-y-2 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-xs">
             <div className="flex items-center justify-between text-[var(--ove-text-muted)]">
-              <span>Normalized Indonesian Output ({nlpPreview.sentences.length} sentences)</span>
+              <span>Normalized Indonesian Diff ({nlpPreview.sentences.length} sentences)</span>
               <span className="font-mono">{nlpPreview.detected_language}</span>
             </div>
-            <p className="text-sm text-[var(--ove-text-primary)]">{nlpPreview.normalized_text}</p>
+            <p className="text-sm leading-relaxed text-[var(--ove-text-primary)]">
+              {nlpPreview.normalized_text.split(/(\s+)/).map((tok, i) =>
+                /\S/.test(tok) && !origTokenSet.has(tok.toLowerCase()) ? (
+                  <span
+                    key={i}
+                    className="rounded bg-[var(--ove-accent)]/15 px-1 font-medium text-[var(--ove-accent)]"
+                  >
+                    {tok}
+                  </span>
+                ) : (
+                  <span key={i}>{tok}</span>
+                ),
+              )}
+            </p>
             {risks.length > 0 ? (
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <span className="text-[11px] text-[var(--ove-text-muted)]">Flagged tokens:</span>
@@ -200,7 +318,7 @@ export function TextToSpeechPage() {
             value={voiceDesignPrompt}
             onChange={(e) => setVoiceDesignPrompt(e.target.value)}
             placeholder="e.g. A warm, clear Indonesian documentary narrator"
-            className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
         </div>
 
@@ -211,7 +329,7 @@ export function TextToSpeechPage() {
           <button
             type="submit"
             disabled={submitting || !text.trim()}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
           >
             <AppIcon name="AudioLines" size={15} />
             {submitting ? "Submitting..." : "Generate Speech"}
@@ -251,6 +369,35 @@ export function TextToSpeechPage() {
               />
             </div>
           ) : null}
+        </div>
+      ) : null}
+
+      {history.length > 0 ? (
+        <div className="space-y-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
+              Recent Synthesis History ({history.length})
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                setHistory([]);
+                localStorage.removeItem(HISTORY_STORAGE_KEY);
+              }}
+              className="text-xs text-[var(--ove-text-muted)] hover:text-rose-400"
+            >
+              Clear History
+            </button>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {history.slice(0, 4).map((item) => (
+              <ReelsAudioPlayer
+                key={item.id}
+                src={client.getAudioFileUrl(item.assetId)}
+                label={`${item.createdAt} • ${item.snippet}`}
+              />
+            ))}
+          </div>
         </div>
       ) : null}
     </div>

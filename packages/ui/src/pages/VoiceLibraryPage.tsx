@@ -5,14 +5,19 @@ import { useMemo, useState } from "react";
 import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
 import { ReelsAudioPlayer, ReelsSelect } from "../components/ReelsControls";
+import { SkeletonGrid } from "../components/Skeleton";
 import { StatusBadge } from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function VoiceLibraryPage() {
-  const { voices, updateVoice, deleteVoice, apiBaseUrl, setActiveRoute } = useStudioStore();
+  const { voices, isLoading, updateVoice, deleteVoice, apiBaseUrl, setActiveRoute } =
+    useStudioStore();
+  const { showToast } = useToast();
   const [search, setSearch] = useState("");
   const [languageFilter, setLanguageFilter] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [editing, setEditing] = useState<VoiceProfile | null>(null);
   const [editName, setEditName] = useState("");
   const [editCategory, setEditCategory] = useState("");
@@ -56,7 +61,13 @@ export function VoiceLibraryPage() {
       description: editDescription.trim(),
       transcript: editTranscript.trim(),
     });
+    showToast(`Profil "${editName.trim()}" diperbarui.`, "success");
     setEditing(null);
+  };
+
+  const handleDelete = async (voice: VoiceProfile) => {
+    await deleteVoice(voice.id);
+    showToast(`Profil "${voice.name}" dihapus.`, "info");
   };
 
   return (
@@ -100,6 +111,31 @@ export function VoiceLibraryPage() {
             ...categories.map((cat) => ({ value: cat, label: cat })),
           ]}
         />
+
+        <div className="inline-flex rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={`rounded-lg px-2.5 py-1.5 font-medium ${
+              viewMode === "grid"
+                ? "bg-[var(--ove-surface)] text-[var(--ove-accent)]"
+                : "text-[var(--ove-text-muted)]"
+            }`}
+          >
+            Grid
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            className={`rounded-lg px-2.5 py-1.5 font-medium ${
+              viewMode === "list"
+                ? "bg-[var(--ove-surface)] text-[var(--ove-accent)]"
+                : "text-[var(--ove-text-muted)]"
+            }`}
+          >
+            List
+          </button>
+        </div>
 
         <button
           type="button"
@@ -180,7 +216,9 @@ export function VoiceLibraryPage() {
         </form>
       ) : null}
 
-      {filtered.length === 0 ? (
+      {isLoading && voices.length === 0 ? (
+        <SkeletonGrid count={3} />
+      ) : filtered.length === 0 ? (
         <EmptyState
           icon="Users"
           title="No voice profiles found"
@@ -189,7 +227,13 @@ export function VoiceLibraryPage() {
           onAction={() => setActiveRoute("voice-cloning")}
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={
+            viewMode === "grid"
+              ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              : "flex flex-col gap-3"
+          }
+        >
           {filtered.map((voice) => {
             const primaryRef = voice.references?.[0];
             return (
@@ -271,7 +315,7 @@ export function VoiceLibraryPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => void deleteVoice(voice.id)}
+                      onClick={() => void handleDelete(voice)}
                       className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-rose-400 transition-colors hover:bg-rose-500/10"
                     >
                       <AppIcon name="Trash2" size={14} />

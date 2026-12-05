@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { AppIcon, OVEMonogram } from "./components/AppIcon";
 import { StatusBadge } from "./components/StatusBadge";
+import { ToastProvider, useToast } from "./components/ToastContext";
 import { AudioEditorPage } from "./pages/AudioEditorPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EnginesPage } from "./pages/EnginesPage";
@@ -28,7 +29,13 @@ const MOBILE_SLOT_IDS = [
   "settings",
 ];
 
-export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioAppProps) {
+type TauriWindow = Window & {
+  __TAURI_INTERNALS__?: {
+    invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+  };
+};
+
+function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioAppProps) {
   const {
     apiBaseUrl,
     theme,
@@ -42,6 +49,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
     errorMessage,
   } = useStudioStore();
 
+  const { showToast } = useToast();
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
@@ -49,12 +57,27 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
   const [auditLogs, setAuditLogs] = useState<
     Array<{ id: string; action: string; resource_type: string; created_at: string }>
   >([]);
+  const [sidecarBusy, setSidecarBusy] = useState(false);
+
+  const isTauriRuntime =
+    typeof window !== "undefined" && Boolean((window as TauriWindow).__TAURI_INTERNALS__);
 
   useEffect(() => {
     if (initialApiBaseUrl) {
       setApiBaseUrl(initialApiBaseUrl);
     }
-    void refreshAll();
+    const boot = async () => {
+      const tauriInvoke = (window as TauriWindow).__TAURI_INTERNALS__?.invoke;
+      if (tauriInvoke) {
+        try {
+          await tauriInvoke("start_local_backend");
+        } catch {
+          // ignore if backend already active or python not bundled
+        }
+      }
+      await refreshAll();
+    };
+    void boot();
   }, [initialApiBaseUrl, refreshAll, setApiBaseUrl]);
 
   useEffect(() => {
@@ -70,6 +93,26 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  const handleToggleSidecar = async () => {
+    const tauriInvoke = (window as TauriWindow).__TAURI_INTERNALS__?.invoke;
+    if (!tauriInvoke) return;
+    setSidecarBusy(true);
+    try {
+      if (systemStatus?.database_connected) {
+        await tauriInvoke("stop_local_backend");
+        showToast("Backend lokal dihentikan.", "info");
+      } else {
+        await tauriInvoke("start_local_backend");
+        showToast("Backend lokal dinyalakan.", "success");
+      }
+      await refreshAll();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal mengatur sidecar backend", "error");
+    } finally {
+      setSidecarBusy(false);
+    }
+  };
 
   const openPrivacyDrawer = async () => {
     setPrivacyOpen(true);
@@ -119,7 +162,6 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
       className="min-h-screen bg-[var(--ove-bg)] text-[var(--ove-text-primary)] transition-colors"
     >
       <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col md:flex-row">
-        {/* Overthinker Studio Floating-Card Sidebar */}
         <aside
           className={`hidden shrink-0 p-3 transition-all md:flex md:flex-col ${
             railCollapsed ? "w-[88px]" : "w-72"
@@ -196,6 +238,11 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
           <div className="sticky top-0 z-30 px-4 pt-3">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)]/85 px-5 py-3 shadow-sm backdrop-blur-xl">
               <div>
+                <div className="flex items-center gap-1.5 text-[11px] text-[var(--ove-text-muted)]">
+                  <span>Overthinker Studio</span>
+                  <span>/</span>
+                  <span className="text-[var(--ove-accent)]">{currentRoute.label}</span>
+                </div>
                 <h1 className="text-base font-semibold tracking-tight text-[var(--ove-text-primary)]">
                   {currentRoute.label}
                 </h1>
@@ -203,7 +250,18 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
                   {currentRoute.description}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {isTauriRuntime ? (
+                  <button
+                    type="button"
+                    disabled={sidecarBusy}
+                    onClick={() => void handleToggleSidecar()}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-50"
+                  >
+                    <AppIcon name="Cpu" size={13} />
+                    <span>{systemStatus?.database_connected ? "Stop API" : "Start API"}</span>
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setCommandOpen(true)}
@@ -263,10 +321,9 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
                 </button>
               </div>
             ) : null}
-            {renderContent()}
+            <div key={activeRoute}>{renderContent()}</div>
           </main>
 
-          {/* Overthinker Studio Footer (Shared by Web & Desktop) */}
           <footer className="mx-6 mb-24 mt-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] px-5 py-3 text-xs text-[var(--ove-text-muted)] md:mb-6">
             <div className="flex items-center gap-2.5">
               <div className="flex h-7 items-center rounded-lg bg-[#0F172A] px-2">
@@ -290,7 +347,6 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
         </div>
       </div>
 
-      {/* Mobile 5-slot floating bottom navigation */}
       <nav
         aria-label="Mobile navigation"
         className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-[28px] border border-[var(--ove-border)] bg-[var(--ove-surface)]/95 px-2 py-2 shadow-lg backdrop-blur-xl md:hidden"
@@ -315,7 +371,6 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
         })}
       </nav>
 
-      {/* Command Palette */}
       {commandOpen && (
         <div
           onClick={() => setCommandOpen(false)}
@@ -367,7 +422,6 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
         </div>
       )}
 
-      {/* Privacy & Audit Log Drawer */}
       {privacyOpen && (
         <div
           onClick={() => setPrivacyOpen(false)}
@@ -432,5 +486,13 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
         </div>
       )}
     </div>
+  );
+}
+
+export function StudioApp(props: StudioAppProps) {
+  return (
+    <ToastProvider>
+      <StudioShell {...props} />
+    </ToastProvider>
   );
 }

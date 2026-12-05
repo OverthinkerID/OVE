@@ -956,13 +956,15 @@
 
   <div class="modal-backdrop" id="docModal" hidden>
     <div class="modal-card" id="docModalCard">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px">
         <strong id="docModalTitle">Dokumentasi</strong>
         <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" id="docModalTopBtn" type="button" style="height:32px;padding:0 12px;font-size:12px">Ke Atas</button>
           <a class="btn btn-secondary" id="docModalLink" href="#" target="_blank" rel="noreferrer" style="height:32px;padding:0 12px;font-size:12px">Buka File Asli</a>
           <button class="btn btn-secondary" id="docModalClose" type="button" style="height:32px;padding:0 12px;font-size:12px">Tutup</button>
         </div>
       </div>
+      <div class="chip-row" id="docModalToc" style="margin-bottom:10px"></div>
       <div class="md-body" id="docModalBody"></div>
     </div>
   </div>
@@ -1133,9 +1135,10 @@
       });
 
       let activeBaseUrl = localStorage.getItem("ove_cloud_api_url") || "";
-      let activeToken = "";
+      let activeToken = sessionStorage.getItem("ove_cloud_token") || "";
       const sessionHistory = [];
       if (activeBaseUrl) apiUrlInput.value = activeBaseUrl;
+      if (activeToken) apiTokenInput.value = activeToken;
 
       function buildHeaders(json = true) {
         const headers = {};
@@ -1187,6 +1190,8 @@
         activeBaseUrl = raw;
         activeToken = apiTokenInput.value.trim();
         localStorage.setItem("ove_cloud_api_url", activeBaseUrl);
+        if (activeToken) sessionStorage.setItem("ove_cloud_token", activeToken);
+        else sessionStorage.removeItem("ove_cloud_token");
         cloudStatusMessage.textContent = "Menghubungi " + activeBaseUrl + "/health ...";
 
         const t0 = performance.now();
@@ -1589,11 +1594,16 @@
       const docModal = document.getElementById("docModal");
       const docModalTitle = document.getElementById("docModalTitle");
       const docModalBody = document.getElementById("docModalBody");
+      const docModalToc = document.getElementById("docModalToc");
       const docModalLink = document.getElementById("docModalLink");
+      document.getElementById("docModalTopBtn").addEventListener("click", () => {
+        docModalBody.scrollTo({ top: 0, behavior: "smooth" });
+      });
 
       async function openDocInModal(path, title) {
         docModalTitle.textContent = title || path;
         docModalLink.href = path;
+        docModalToc.innerHTML = "";
         docModalBody.innerHTML = "<p>Memuat " + escHtml(path) + " ...</p>";
         docModal.hidden = false;
         try {
@@ -1601,6 +1611,20 @@
           if (!res.ok) throw new Error("HTTP " + res.status);
           const mdText = await res.text();
           docModalBody.innerHTML = renderMarkdownToHtml(mdText, path);
+          docModalBody.scrollTop = 0;
+          docModalBody.querySelectorAll("h1, h2").forEach((heading, idx) => {
+            const label = (heading.textContent || "").trim();
+            if (!label) return;
+            heading.id = "doc-sec-" + idx;
+            const pill = document.createElement("button");
+            pill.type = "button";
+            pill.className = "chip-btn";
+            pill.textContent = label.slice(0, 32);
+            pill.addEventListener("click", () => {
+              heading.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            docModalToc.appendChild(pill);
+          });
         } catch (err) {
           docModalBody.innerHTML = "<p>Tidak dapat memuat pratinjau: " + escHtml(err.message) + "</p>";
         }
