@@ -245,6 +245,14 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
 
+## [0.3.0] - 2026-12-05 — Final 12-Phase Architecture Complete (Integrated + Modular Studio)
+
+- **Phase 01–03 (Foundation, Voice Cloning Core & Identity Profiles):** Shared project contract (`0003_shared_project_contract.py`), Project Version History & Restore, `ModelCapabilityDeclaration` (12 fields), `quality_score` & DC-offset removal, STFT + autocorrelation speaker identity evaluator (`POST /api/v1/voices/{id}/evaluate-identity`), voice archive/unarchive, dan multi-reference audio management.
+- **Phase 04–05 (Voice Direction Core & Timeline):** `EMOTION_DESCRIPTORS`, `GET /api/v1/direction/capabilities`, `DirectionProfile` CRUD, serta `DirectionTimelineCue` + timeline validator (`POST /api/v1/direction/timeline/validate`, `PUT /api/v1/direction/profiles/{id}/timeline`).
+- **Phase 06–07 (Audio Composer Basic & Advanced):** Shared 48 kHz composition engine (`engines/audio-composer/composer.py`), `/api/v1/composer/*` CRUD + stitch + export, DSP FX chain (noise reduction, EQ, de-esser, compressor, limiter), track automation, clip crossfade/split, narration-driven music auto-ducking, loudness metering, dan `per_track` export.
+- **Phase 08–09 (Integrated Studio & Modular Studio):** `POST /api/v1/projects/{id}/integrated-compose` dengan autosave `ProjectVersion`, `IntegratedStudioPage.tsx`, mode switcher **Integrated Studio / Modular Studio**, serta `MultitrackComposerPanel.tsx` di Audio Studio.
+- **Phase 10–12 (Indonesian NLP, Quality Evaluation, Hybrid Runtime & Release):** Integrasi 7-stage `run_indonesian_nlp_pipeline` ke Script Studio (`scripts.py`), modul terpadu `engines/quality-evaluation/evaluator.py` (`POST /api/v1/system/evaluate-quality`), audit fallback hybrid runtime (`inference.fallback_to_local`, `GET /api/v1/infrastructure/runtime-status`), serta `GET /api/v1/system/release-readiness` dan sinkronisasi versi `0.3.0`.
+
 ### v0.2.0 (2026-12-05) — Indonesian NLP Engine 12-Module Upgrade, 9 Profiles &amp; 500-Sentence Evaluation
 - **Indonesian NLP 12-Module &amp; 7-Stage Pipeline:** Pemecahan arsitektur menjadi 12 modul (`text_cleaner`, `normalizer`, `number_normalizer`, `abbreviation_resolver`, `pronunciation_dict`, `g2p_id`, `context_resolver`, `foreign_resolver`, `segmentation`, `prosody_planner`, `tts_adapter`, `evaluation`), G2P native Indonesia, 9 profil konten, dan adapter kapabilitas TTS.
 - **Indonesian NLP Studio &amp; Benchmark 500 Kalimat:** Halaman UI inspeksi interaktif 7 tahap, migrasi kamus kontekstual SQLite (`0002_nlp_dictionary_fields`), integrasi ke worker `InferenceManager` (`raw_text` vs `final_tts_text`), serta dataset evaluasi 500 kalimat (`tests/fixtures/indonesian_nlp_eval_500.json`).
