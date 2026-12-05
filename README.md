@@ -235,7 +235,12 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
 
-### v0.1.0 (2026-12-05)
+### v0.1.1 (2026-12-05) — Stability, Security &amp; Audio Pipeline Fixes
+- **Backend &amp; Keamanan:** Guard WebSocket disconnect, validasi `safe_resolve_within` pada edit/merge audio, status `404` untuk profil suara hilang, dan penolakan nama kosong pada `PATCH /voices/{id}`.
+- **Indonesian NLP:** Pemisahan `dr.` vs `Dr.`, normalisasi persen (`%`), serta format jam `pukul/jam HH.MM` tanpa zona waktu.
+- **UI, Desktop &amp; Cloud:** Timeout `AbortController` + Bearer token di `OVEApiClient`, encoder PCM WAV untuk rekaman mikrofon browser, auto-polling segmen/unduhan, `beforeBuildCommand` workspace Tauri, dan pemutaran audio Cloud via Blob URL.
+
+### v0.1.0 (2026-12-05) — Initial Public Release
 - **Identitas & UI Overthinker Studio:** Monogram resmi `OVE`, 13 ikon modul SVG (`docs/assets/icons/`), palet Midnight Emerald, font `Plus Jakarta Sans` + `JetBrains Mono`, dan komponen kontrol gaya Overthinker Reels (`ReelsSelect`, `ReelsToggle`, `ReelsSlider`, `ReelsAudioPlayer`).
 - **GitHub Pages 2 Halaman:** Landing Page (`docs/index.html`) dengan **GSAP + ScrollTrigger** dan Cloud Studio Portal (`docs/studio.html`) lengkap dengan renderer Markdown, Table of Contents (TOC), WebSocket monitor, serta persistensi token sesi.
 - **Desktop Tauri 2 & Produktivitas Studio:** Ikon aplikasi macOS/Windows, workflow rilis GitHub Actions (`.github/workflows/desktop-release.yml`), auto-start & kontrol sidecar API, notifikasi toast, skeleton loader, perekam mikrofon + drag-and-drop, penanda trim playhead waveform, penguji kamus live, dan backup `.zip`.

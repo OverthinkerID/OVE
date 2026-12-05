@@ -42,14 +42,13 @@ DEFAULT_ABBREVIATIONS: dict[str, str] = {
     "dst.": "dan seterusnya",
     "tgl.": "tanggal",
     "no.": "nomor",
-    "jl.": "Jalan",
-    "jln.": "Jalan",
-    "kec.": "Kecamatan",
-    "kab.": "Kabupaten",
-    "prov.": "Provinsi",
-    "prof.": "Profesor",
-    "dr.": "Doktor",
-    "drg.": "Dokter Gigi",
+    "jl.": "jalan",
+    "jln.": "jalan",
+    "kec.": "kecamatan",
+    "kab.": "kabupaten",
+    "prov.": "provinsi",
+    "prof.": "profesor",
+    "drg.": "dokter gigi",
     "yg": "yang",
     "dgn": "dengan",
     "utk": "untuk",
@@ -279,28 +278,42 @@ def _normalize_dates(text: str, applied: list[str]) -> str:
 
 def _normalize_time(text: str, applied: list[str]) -> str:
     time_re = re.compile(
-        r"\b(?:(pukul|jam)\s+)?(\d{1,2})[:.](\d{2})\s*(WIB|WITA|WIT)\b",
+        r"\b(?:(pukul|jam)\s+)?(\d{1,2})[:.](\d{2})(?:\s*(WIB|WITA|WIT))?\b",
         re.IGNORECASE,
     )
 
     def _repl_time(match: re.Match[str]) -> str:
+        has_prefix = match.group(1) is not None
+        has_tz = match.group(4) is not None
+        if not has_prefix and not has_tz:
+            return match.group(0)
         prefix = (match.group(1) or "pukul").lower()
         hour = int(match.group(2))
         minute = int(match.group(3))
-        tz = match.group(4).upper()
+        tz = f" {match.group(4).upper()}" if has_tz else ""
         if hour > 23 or minute > 59:
             return match.group(0)
         applied.append("time_tz")
         if minute == 0:
-            return f"{prefix} {number_to_indonesian(hour)} {tz}"
+            return f"{prefix} {number_to_indonesian(hour)}{tz}"
         return (
-            f"{prefix} {number_to_indonesian(hour)} lewat {number_to_indonesian(minute)} menit {tz}"
+            f"{prefix} {number_to_indonesian(hour)} lewat {number_to_indonesian(minute)} menit{tz}"
         )
 
     return time_re.sub(_repl_time, text)
 
 
 def _normalize_numbers_and_decimals(text: str, applied: list[str]) -> str:
+    pct_re = re.compile(r"(?<!\d)(\d+)(?:[,.](\d+))?\s*%")
+
+    def _repl_pct(match: re.Match[str]) -> str:
+        applied.append("number_percent")
+        if match.group(2) is not None:
+            return f"{decimal_to_indonesian(match.group(1), match.group(2))} persen"
+        return f"{number_to_indonesian(int(match.group(1)))} persen"
+
+    text = pct_re.sub(_repl_pct, text)
+
     grouped_re = re.compile(r"(?<!\d)(\d{1,3}(?:\.\d{3})+)(?!\d)")
 
     def _repl_grouped(match: re.Match[str]) -> str:
@@ -344,6 +357,13 @@ def _apply_dictionaries(
             if regex.search(text):
                 text = regex.sub(replacement, text)
                 applied.append(f"custom:{pattern}")
+
+    if re.search(r"(?<!\w)Dr\.", text):
+        text = re.sub(r"(?<!\w)Dr\.(?!\w)", "Doktor", text)
+        applied.append("abbr:Dr.")
+    if re.search(r"(?<!\w)dr\.", text):
+        text = re.sub(r"(?<!\w)dr\.(?!\w)", "dokter", text)
+        applied.append("abbr:dr.")
 
     for abbr, expansion in DEFAULT_ABBREVIATIONS.items():
         regex = re.compile(rf"(?<!\w){re.escape(abbr)}(?!\w)", re.IGNORECASE)

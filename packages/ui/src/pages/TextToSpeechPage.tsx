@@ -151,6 +151,7 @@ export function TextToSpeechPage() {
         text: text.trim(),
         voice_profile_id: voiceProfileId || undefined,
         voice_design_prompt: voiceDesignPrompt.trim() || undefined,
+        normalize_indonesian: normalizeIndonesian,
       });
       setJob(created);
       showToast("Job sintesis dikirim ke backend.", "info");
@@ -390,7 +391,7 @@ export function TextToSpeechPage() {
             </button>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            {history.slice(0, 4).map((item) => (
+            {history.map((item) => (
               <ReelsAudioPlayer
                 key={item.id}
                 src={client.getAudioFileUrl(item.assetId)}

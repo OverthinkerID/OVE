@@ -370,7 +370,14 @@ def update_voice(
         raise NotFoundError("VoiceProfile", voice_id)
 
     if payload.name is not None:
-        profile.name = payload.name.strip()
+        cleaned = payload.name.strip()
+        if not cleaned:
+            raise OVEError(
+                code="VALIDATION_ERROR",
+                message="Voice profile name cannot be empty.",
+                status_code=422,
+            )
+        profile.name = cleaned
     if payload.description is not None:
         profile.description = payload.description.strip() or None
     if payload.language is not None:

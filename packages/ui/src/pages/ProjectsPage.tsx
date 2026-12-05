@@ -1,6 +1,6 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { Project, ScriptDetail, ScriptMergeResult } from "@ove/shared-types";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
@@ -85,6 +85,18 @@ export function ProjectsPage() {
     const updated = await client.getScript(activeScript.id);
     setActiveScript(updated);
   };
+
+  useEffect(() => {
+    if (!activeScript) return;
+    const hasInFlight = activeScript.segments.some(
+      (s) => s.status === "queued" || s.status === "running",
+    );
+    if (!hasInFlight) return;
+    const timer = setInterval(() => {
+      void client.getScript(activeScript.id).then(setActiveScript).catch(() => {});
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [activeScript, client]);
 
   const handleGenerateAll = async () => {
     if (!activeScript) return;

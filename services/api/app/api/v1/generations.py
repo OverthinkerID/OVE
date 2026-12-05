@@ -5,7 +5,13 @@ import sys
 import uuid
 from pathlib import Path
 
-from database.schemas.models import AudioAsset, GenerationJob, PronunciationRule
+from database.schemas.models import (
+    AudioAsset,
+    GenerationJob,
+    Project,
+    PronunciationRule,
+    VoiceProfile,
+)
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 from sqlalchemy import select
@@ -77,6 +83,11 @@ def create_generation(
     db: Session = Depends(get_db_session),
 ) -> JobStatusResponse:
     if payload.voice_profile_id:
+        voice = db.execute(
+            select(VoiceProfile).where(VoiceProfile.id == payload.voice_profile_id)
+        ).scalar_one_or_none()
+        if voice is None:
+            raise NotFoundError("VoiceProfile", payload.voice_profile_id)
         _ensure_voice_consent_authorized(db, payload.voice_profile_id)
     manager = request.app.state.inference_manager
     try:
@@ -243,9 +254,10 @@ def edit_and_export_audio(
         target_dir = storage_paths.exports
     out_path = target_dir / f"edited_{new_id}.{ext}"
 
+    resolved_source = safe_resolve_within(storage_paths.root, source.storage_path)
     try:
         meta = _EDITOR.process_and_export_audio(
-            source_path=Path(source.storage_path),
+            source_path=resolved_source,
             output_path=out_path,
             output_format=ext,
             trim_start_ms=payload.trim_start_ms,
@@ -286,19 +298,25 @@ def merge_audio(
     request: Request,
     db: Session = Depends(get_db_session),
 ) -> AudioAssetResponse:
+    storage_paths = request.app.state.storage_paths
+    if payload.project_id:
+        proj = db.execute(
+            select(Project).where(Project.id == payload.project_id)
+        ).scalar_one_or_none()
+        if proj is None:
+            raise NotFoundError("Project", payload.project_id)
     input_paths: list[Path] = []
     for asset_id in payload.asset_ids:
         asset = db.execute(select(AudioAsset).where(AudioAsset.id == asset_id)).scalar_one_or_none()
         if asset is None:
             raise NotFoundError("AudioAsset", asset_id)
-        p = Path(asset.storage_path)
+        p = safe_resolve_within(storage_paths.root, asset.storage_path)
         if not p.exists():
             raise NotFoundError("AudioFile", asset_id)
         input_paths.append(p)
 
     new_id = str(uuid.uuid4())
     ext = payload.output_format.lower().strip()
-    storage_paths = request.app.state.storage_paths
     if payload.project_id:
         target_dir = storage_paths.projects / payload.project_id / "audio"
     else:

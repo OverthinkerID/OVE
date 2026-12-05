@@ -43,9 +43,9 @@ export function AudioEditorPage() {
       try {
         const list = await client.listAudioAssets(projectId || undefined);
         setAssets(list);
-        if (list.length > 0 && !selectedAsset) {
-          setSelectedAsset(list[0]);
-        }
+        setSelectedAsset((prev) =>
+          prev && list.some((item) => item.id === prev.id) ? prev : (list[0] ?? null),
+        );
       } catch {
         // offline in unit tests
       }

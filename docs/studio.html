@@ -1242,16 +1242,38 @@
         activeBaseUrl = "";
         activeToken = "";
         localStorage.removeItem("ove_cloud_api_url");
+        sessionStorage.removeItem("ove_cloud_token");
         apiUrlInput.value = "";
         apiTokenInput.value = "";
         audioResultWrap.hidden = true;
         setDisconnected("Koneksi diputus. Hubungkan server OVE FastAPI untuk menjalankan sintesis cloud.");
       });
 
-      function onAudioReady(assetId, snippet) {
-        const audioUrl = activeBaseUrl + "/api/v1/audio/" + assetId + "/file";
+      let activeAudioBlobUrl = null;
+      async function setPlayerSource(audioUrl) {
+        if (activeAudioBlobUrl) {
+          URL.revokeObjectURL(activeAudioBlobUrl);
+          activeAudioBlobUrl = null;
+        }
+        if (activeToken) {
+          try {
+            const res = await fetch(audioUrl, { headers: buildHeaders(false) });
+            if (res.ok) {
+              const blob = await res.blob();
+              activeAudioBlobUrl = URL.createObjectURL(blob);
+              audioPlayer.src = activeAudioBlobUrl;
+              reelsDownloadBtn.href = activeAudioBlobUrl;
+              return;
+            }
+          } catch (_) {}
+        }
         audioPlayer.src = audioUrl;
         reelsDownloadBtn.href = audioUrl;
+      }
+
+      function onAudioReady(assetId, snippet) {
+        const audioUrl = activeBaseUrl + "/api/v1/audio/" + assetId + "/file";
+        void setPlayerSource(audioUrl);
         audioResultWrap.hidden = false;
         jobProgressBar.style.width = "100%";
         cloudStatusMessage.textContent = "Sintesis selesai. Audio 48 kHz siap diputar.";

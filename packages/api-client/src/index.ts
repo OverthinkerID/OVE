@@ -45,13 +45,19 @@ export class OVEApiError extends Error {
 
 export class OVEApiClient {
   private baseUrl: string;
+  private authToken: string | null = null;
 
-  constructor(baseUrl: string = DEFAULT_API_BASE_URL) {
+  constructor(baseUrl: string = DEFAULT_API_BASE_URL, authToken: string | null = null) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
+    this.authToken = authToken;
   }
 
   setBaseUrl(baseUrl: string): void {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  setAuthToken(token: string | null): void {
+    this.authToken = token;
   }
 
   getBaseUrl(): string {
@@ -66,15 +72,20 @@ export class OVEApiClient {
     return `${this.baseUrl}/api/v1/voices/${encodeURIComponent(voiceId)}/reference`;
   }
 
-  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+  private async request<T>(path: string, init?: RequestInit, timeoutMs = 30000): Promise<T> {
     const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
-    const response = await fetch(`${this.baseUrl}${path}`, {
-      ...init,
-      headers: {
-        ...(isFormData ? {} : { "Content-Type": "application/json" }),
-        ...(init?.headers ?? {}),
-      },
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const response = await fetch(`${this.baseUrl}${path}`, {
+        ...init,
+        signal: init?.signal ?? controller?.signal,
+        headers: {
+          ...(isFormData ? {} : { "Content-Type": "application/json" }),
+          ...(this.authToken ? { Authorization: `Bearer ${this.authToken}` } : {}),
+          ...(init?.headers ?? {}),
+        },
+      });
 
     if (!response.ok) {
       let parsed: APIErrorResponse | null = null;
@@ -99,11 +110,14 @@ export class OVEApiClient {
       );
     }
 
-    if (response.status === 204) {
-      return undefined as T;
-    }
+      if (response.status === 204) {
+        return undefined as T;
+      }
 
-    return (await response.json()) as T;
+      return (await response.json()) as T;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   getSystemStatus(): Promise<SystemStatus> {
@@ -145,6 +159,7 @@ export class OVEApiClient {
     cfg_value?: number;
     inference_timesteps?: number;
     seed?: number;
+    normalize_indonesian?: boolean;
     execution_route?: "local" | "cloud" | "auto";
   }): Promise<GenerationJob> {
     return this.request<GenerationJob>("/api/v1/generations", {

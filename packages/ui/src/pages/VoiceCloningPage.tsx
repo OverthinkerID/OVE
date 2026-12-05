@@ -40,16 +40,44 @@ export function VoiceCloningPage() {
 
   useEffect(() => {
     if (!previewJob || (previewJob.status !== "queued" && previewJob.status !== "running")) return;
-    const timer = setInterval(async () => {
-      try {
-        const updated = await client.getJob(previewJob.id);
-        setPreviewJob(updated);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to poll preview job");
-      }
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [previewJob, client]);
+    let cancelled = false;
+    let pollTimer: ReturnType<typeof setInterval> | null = null;
+    let ws: WebSocket | null = null;
+
+    const startPolling = () => {
+      if (pollTimer || cancelled) return;
+      pollTimer = setInterval(async () => {
+        try {
+          const updated = await client.getJob(previewJob.id);
+          if (!cancelled) setPreviewJob(updated);
+        } catch (err) {
+          if (!cancelled) setError(err instanceof Error ? err.message : "Failed to poll preview job");
+        }
+      }, 1000);
+    };
+
+    try {
+      const wsBase = apiBaseUrl.replace(/^http/i, "ws").replace(/\/+$/, "");
+      ws = new WebSocket(`${wsBase}/ws/jobs/${previewJob.id}`);
+      ws.onmessage = (ev) => {
+        if (cancelled) return;
+        try {
+          setPreviewJob(JSON.parse(ev.data as string) as GenerationJob);
+        } catch {
+          startPolling();
+        }
+      };
+      ws.onerror = () => startPolling();
+    } catch {
+      startPolling();
+    }
+
+    return () => {
+      cancelled = true;
+      ws?.close();
+      if (pollTimer) clearInterval(pollTimer);
+    };
+  }, [previewJob?.id, previewJob?.status, apiBaseUrl, client]);
 
   useEffect(() => {
     return () => {
@@ -101,13 +129,42 @@ export function VoiceCloningPage() {
       recorder.ondataavailable = (ev) => {
         if (ev.data.size > 0) chunks.push(ev.data);
       };
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks, { type: "audio/wav" });
-        const recordedFile = new File([blob], `mic-recording-${Date.now()}.wav`, {
-          type: "audio/wav",
-        });
-        void handleFileChange(recordedFile);
+        const rawBlob = new Blob(chunks);
+        try {
+          const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          const audioCtx = new AudioCtx();
+          const decoded = await audioCtx.decodeAudioData(await rawBlob.arrayBuffer());
+          const samples = decoded.getChannelData(0);
+          const buf = new ArrayBuffer(44 + samples.length * 2);
+          const view = new DataView(buf);
+          const writeStr = (off: number, s: string) => {
+            for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+          };
+          writeStr(0, "RIFF");
+          view.setUint32(4, 36 + samples.length * 2, true);
+          writeStr(8, "WAVEfmt ");
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, decoded.sampleRate, true);
+          view.setUint32(28, decoded.sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, "data");
+          view.setUint32(40, samples.length * 2, true);
+          for (let i = 0; i < samples.length; i++) {
+            const s = Math.max(-1, Math.min(1, samples[i]));
+            view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          }
+          await audioCtx.close();
+          const wavFile = new File([buf], `mic-recording-${Date.now()}.wav`, { type: "audio/wav" });
+          void handleFileChange(wavFile);
+        } catch {
+          const fallbackFile = new File([rawBlob], `mic-recording-${Date.now()}.webm`, { type: rawBlob.type || "audio/webm" });
+          void handleFileChange(fallbackFile);
+        }
       };
       recorderRef.current = recorder;
       setRecordSeconds(0);

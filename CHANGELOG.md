@@ -2,7 +2,24 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
-## [0.1.0] - 2026-12-05
+## [0.1.1] - 2026-12-05 — Stability, Security & Audio Pipeline Fixes
+
+### Fixed
+- **Backend FastAPI & Storage (`services/api/`):**
+  - Mencegah `RuntimeError` penutupan WebSocket ganda pada `/ws/jobs/{job_id}` (`main.py`).
+  - Memvalidasi `source.storage_path`, aset merge, dan keberadaan `project_id` melalui `safe_resolve_within` (`generations.py`).
+  - Mengembalikan `404 NOT_FOUND` (bukan `403`) bila `voice_profile_id` tidak ditemukan saat generasi, serta menolak nama profil kosong pada `PATCH /voices/{id}` (`voices.py`).
+- **Indonesian NLP Engine (`engines/indonesian-nlp/normalizer.py`):**
+  - Memisahkan gelar `dr.` (*dokter*) vs `Dr.` (*Doktor*), menormalisasi singkatan lokasi (`jl.`, `kec.`, `kab.`, `prov.`) dalam huruf kecil di tengah kalimat, menambahkan konversi angka persen (`%`), serta mendukung format jam `pukul/jam HH.MM` tanpa akhiran zona waktu.
+- **API Client & Studio UI (`packages/api-client/` & `packages/ui/`):**
+  - Menambahkan timeout `AbortController`, dukungan `Authorization: Bearer`, dan field `normalize_indonesian` pada `OVEApiClient`.
+  - Menghubungkan `normalize_indonesian` dan menampilkan penuh 10 entri riwayat TTS (`TextToSpeechPage`).
+  - Menambahkan encoder 16-bit PCM WAV di browser untuk rekaman mikrofon dan progres WebSocket pada preview kloning (`VoiceCloningPage`).
+  - Menambahkan auto-polling segmen proyek (`ProjectsPage`), polling unduhan model (`EnginesPage`), sinkronisasi filter aset (`AudioEditorPage`), dan pembersihan warning `act(...)` di `App.test.tsx`.
+- **Desktop Tauri 2 & Cloud Portal (`apps/desktop/` & `docs/studio.html`):**
+  - Memastikan `beforeBuildCommand` Tauri membangun seluruh paket workspace (`build:desktop`) serta mendukung pemutaran audio terautentikasi Bearer token via `Blob` URL di Cloud Studio.
+
+## [0.1.0] - 2026-12-05 — Initial Public Release
 
 ### Added
 - **Overthinker Studio Brand & Icon System:** Official `OVE` SVG monogram (`docs/assets/ove-logo.svg`, `docs/assets/ove-icon.svg`), standalone variant, and 13 custom module SVG icons (`docs/assets/icons/*.svg`) documented in [`docs/assets/BRAND_AND_ICONS.md`](docs/assets/BRAND_AND_ICONS.md).

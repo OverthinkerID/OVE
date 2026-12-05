@@ -120,7 +120,10 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         except WebSocketDisconnect:
             return
         finally:
-            await websocket.close()
+            try:
+                await websocket.close()
+            except RuntimeError:
+                pass
 
     return app
 

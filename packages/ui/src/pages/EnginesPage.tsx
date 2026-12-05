@@ -1,16 +1,27 @@
 import { OVEApiClient } from "@ove/api-client";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
 import { StatusBadge } from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function EnginesPage() {
   const { engines, apiBaseUrl, refreshAll } = useStudioStore();
+  const { showToast } = useToast();
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const client = new OVEApiClient(apiBaseUrl);
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
+  const hasDownloading = engines.some((e) => e.installation_status === "downloading");
+
+  useEffect(() => {
+    if (!hasDownloading) return;
+    const timer = setInterval(() => {
+      void refreshAll();
+    }, 2500);
+    return () => clearInterval(timer);
+  }, [hasDownloading, refreshAll]);
 
   const handleInstall = async (slug: string) => {
     setBusySlug(slug);
@@ -18,8 +29,11 @@ export function EnginesPage() {
     try {
       await client.installEngine(slug);
       await refreshAll();
+      showToast(`Unduhan engine ${slug} dimulai.`, "info");
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to start model download");
+      const msg = err instanceof Error ? err.message : "Failed to start model download";
+      setActionError(msg);
+      showToast(msg, "error");
     } finally {
       setBusySlug(null);
     }
@@ -31,8 +45,11 @@ export function EnginesPage() {
     try {
       await client.loadEngine(slug, "auto");
       await refreshAll();
+      showToast(`Model ${slug} aktif dan siap digunakan.`, "success");
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to load model");
+      const msg = err instanceof Error ? err.message : "Failed to load model";
+      setActionError(msg);
+      showToast(msg, "error");
     } finally {
       setBusySlug(null);
     }
@@ -44,8 +61,11 @@ export function EnginesPage() {
     try {
       await client.unloadEngine(slug);
       await refreshAll();
+      showToast(`Model ${slug} dilepas dari memori.`, "info");
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to unload model");
+      const msg = err instanceof Error ? err.message : "Failed to unload model";
+      setActionError(msg);
+      showToast(msg, "error");
     } finally {
       setBusySlug(null);
     }
@@ -144,7 +164,7 @@ export function EnginesPage() {
                       type="button"
                       disabled={isBusy || isDownloading}
                       onClick={() => void handleInstall(engine.slug)}
-                      className="rounded-lg bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+                      className="rounded-xl bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
                     >
                       {isDownloading ? "Downloading..." : "Download & Verify"}
                     </button>
@@ -153,7 +173,7 @@ export function EnginesPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleUnload(engine.slug)}
-                      className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] transition-colors hover:border-rose-400 disabled:opacity-50"
+                      className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] transition-colors hover:border-rose-400 disabled:opacity-50"
                     >
                       {isBusy ? "Unloading..." : "Unload Model"}
                     </button>
@@ -162,7 +182,7 @@ export function EnginesPage() {
                       type="button"
                       disabled={isBusy}
                       onClick={() => void handleLoad(engine.slug)}
-                      className="rounded-lg bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+                      className="rounded-xl bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
                     >
                       {isBusy ? "Loading..." : "Load Model"}
                     </button>
