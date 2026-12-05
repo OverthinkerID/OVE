@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.1.7" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.1.8" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.8 (2026-12-05) — Project Archive/Delete, Silence Padding, Dictionary Import &amp; NLP Math/Currency
+- **Proyek &amp; Studio:** Tombol **Archive / Activate** &amp; **Delete** pada kartu proyek di `ProjectsPage`, input **Leading / Trailing Silence (ms)** di Audio Studio, serta tombol **Import JSON** kamus pelafalan di Settings.
+- **Indonesian NLP:** Pembersihan akhiran `,-` pada nominal Rupiah (`Rp150.000,-`) dan dukungan operator `×` (*kali*) serta `÷` (*bagi*).
 
 ### v0.1.7 (2026-12-05) — Job Cancel/Retry UI, Dictionary &amp; Preset Export, TTS Estimator &amp; NLP Fractions
 - **Job Queue &amp; Studio:** Tombol **Cancel** &amp; **Retry** pada drawer **Synthesis Job Queue**, tombol **Export JSON** untuk kamus pelafalan dan preset arah suara, tombol **Reset** Voice Direction, tampilan **Backups** &amp; **Database** di Engine Manager, serta penghitung karakter &amp; estimasi durasi di Text-to-Speech.

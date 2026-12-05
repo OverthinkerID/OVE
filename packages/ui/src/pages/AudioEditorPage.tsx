@@ -356,6 +356,38 @@ export function AudioEditorPage() {
                     ]}
                   />
                 </div>
+                <div>
+                  <label className="text-xs text-[var(--ove-text-secondary)]">
+                    Leading Silence (ms)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    step={50}
+                    value={editParams.leading_silence_ms}
+                    onChange={(e) =>
+                      setEditParams({ ...editParams, leading_silence_ms: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-[var(--ove-text-secondary)]">
+                    Trailing Silence (ms)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={10000}
+                    step={50}
+                    value={editParams.trailing_silence_ms}
+                    onChange={(e) =>
+                      setEditParams({ ...editParams, trailing_silence_ms: Number(e.target.value) })
+                    }
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                  />
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">

@@ -294,3 +294,20 @@ def test_v017_fractions_and_basic_math_normalization(tmp_path: Path) -> None:
         assert "satu per dua liter" in norm
         assert "tiga per empat kilogram" in norm
         assert "dua tambah tiga sama dengan lima" in norm
+
+
+def test_v018_rupiah_dash_and_multiply_divide_operators(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=str(tmp_path / "OVE-Data")))
+    with TestClient(app) as client:
+        nlp = client.post(
+            "/api/v1/nlp/normalize",
+            json={
+                "text": "Biaya Rp150.000,- untuk 4 × 5 ÷ 2 unit.",
+                "language": "id-ID",
+            },
+        )
+        assert nlp.status_code == 200
+        norm = nlp.json()["normalized_text"]
+        assert "seratus lima puluh ribu rupiah" in norm
+        assert ",-" not in norm
+        assert "empat kali lima bagi dua" in norm

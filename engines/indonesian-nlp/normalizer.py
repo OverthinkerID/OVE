@@ -221,7 +221,7 @@ def _normalize_currency(text: str, applied: list[str]) -> str:
 
     text = rp_scale_re.sub(_repl_scale, text)
 
-    rp_re = re.compile(r"\bRp\.?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?(?!\d)")
+    rp_re = re.compile(r"\bRp\.?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?(?:,-)?(?!\d)")
 
     def _repl_rp(match: re.Match[str]) -> str:
         whole = int(match.group(1).replace(".", ""))
@@ -476,11 +476,18 @@ def _normalize_fractions_and_math(text: str, applied: list[str]) -> str:
 
     text = frac_re.sub(_repl_frac, text)
 
-    math_re = re.compile(r"(?<=\d)\s*([+=])\s*(?=\d)")
+    math_re = re.compile(r"(?<=\d)\s*([+=×÷])\s*(?=\d)")
 
     def _repl_math(match: re.Match[str]) -> str:
         applied.append("math_operator")
-        return " tambah " if match.group(1) == "+" else " sama dengan "
+        op = match.group(1)
+        if op == "+":
+            return " tambah "
+        if op == "=":
+            return " sama dengan "
+        if op == "×":
+            return " kali "
+        return " bagi "
 
     return math_re.sub(_repl_math, text)
 

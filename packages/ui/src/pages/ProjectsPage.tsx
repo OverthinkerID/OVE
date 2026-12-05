@@ -467,13 +467,36 @@ export function ProjectsPage() {
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-[var(--ove-border)] pt-3 text-xs text-[var(--ove-text-muted)]">
                 <span>{project.language}</span>
-                <button
-                  type="button"
-                  onClick={() => void openProject(project)}
-                  className="font-medium text-[var(--ove-accent)] hover:underline"
-                >
-                  Open Script Studio
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const nextStatus = project.status === "archived" ? "active" : "archived";
+                      await client.updateProject(project.id, { status: nextStatus });
+                      await useStudioStore.getState().refreshAll();
+                    }}
+                    className="text-[var(--ove-text-secondary)] hover:text-[var(--ove-accent)]"
+                  >
+                    {project.status === "archived" ? "Activate" : "Archive"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await client.deleteProject(project.id);
+                      await useStudioStore.getState().refreshAll();
+                    }}
+                    className="text-rose-400 hover:underline"
+                  >
+                    Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void openProject(project)}
+                    className="font-medium text-[var(--ove-accent)] hover:underline"
+                  >
+                    Open Script Studio
+                  </button>
+                </div>
               </div>
             </div>
           ))}

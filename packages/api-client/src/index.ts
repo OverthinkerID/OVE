@@ -249,6 +249,22 @@ export class OVEApiClient {
     });
   }
 
+  updateProject(
+    projectId: string,
+    payload: { title?: string; description?: string; status?: string },
+  ): Promise<Project> {
+    return this.request<Project>(`/api/v1/projects/${encodeURIComponent(projectId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  deleteProject(projectId: string): Promise<void> {
+    return this.request<void>(`/api/v1/projects/${encodeURIComponent(projectId)}`, {
+      method: "DELETE",
+    });
+  }
+
   createScript(
     projectId: string,
     payload: {

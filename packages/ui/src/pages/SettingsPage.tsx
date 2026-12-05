@@ -366,6 +366,41 @@ export function SettingsPage() {
             >
               Export JSON
             </button>
+            <label className="cursor-pointer rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]">
+              Import JSON
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const parsed = JSON.parse(await file.text()) as Array<{
+                      pattern: string;
+                      replacement: string;
+                      rule_type?: string;
+                      language?: string;
+                      is_enabled?: boolean;
+                      notes?: string;
+                    }>;
+                    const res = await client.importPronunciationRules(parsed);
+                    await refreshAll();
+                    showToast(
+                      `Kamus JSON diimpor (${res.imported} baru, ${res.updated} diperbarui).`,
+                      "success",
+                    );
+                  } catch (err) {
+                    showToast(
+                      err instanceof Error ? err.message : "Format JSON kamus tidak valid",
+                      "error",
+                    );
+                  } finally {
+                    e.target.value = "";
+                  }
+                }}
+              />
+            </label>
             <input
               type="text"
               value={dictSearch}

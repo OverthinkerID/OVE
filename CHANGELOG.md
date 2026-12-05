@@ -2,6 +2,13 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.8] - 2026-12-05 — Project Archive/Delete, Silence Padding, Dictionary Import & NLP Math/Currency
+
+### Added
+- **Project Lifecycle UI (`ProjectsPage.tsx`, `api-client`):** Menambahkan method `updateProject()` & `deleteProject()` serta tombol **Archive / Activate** dan **Delete** pada setiap kartu proyek.
+- **Audio Silence Padding & Dictionary Import (`AudioEditorPage.tsx`, `SettingsPage.tsx`):** Menambahkan kontrol input **Leading Silence (ms)** dan **Trailing Silence (ms)** pada editor non-destruktif, serta tombol **Import JSON** untuk mengimpor berkas kamus pelafalan.
+- **Indonesian NLP Currency & Math (`engines/indonesian-nlp/normalizer.py`):** Membersihkan akhiran `,-` pada nominal Rupiah (`Rp150.000,-`) dan menambahkan dukungan operator matematika `×` (*kali*) dan `÷` (*bagi*).
+
 ## [0.1.7] - 2026-12-05 — Job Cancel/Retry UI, Dictionary & Preset Export, TTS Estimator & NLP Fractions
 
 ### Added
