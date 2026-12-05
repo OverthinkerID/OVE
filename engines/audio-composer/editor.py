@@ -34,7 +34,7 @@ def process_and_export_audio(
     data, sr = sf.read(str(source_path), dtype="float32", always_2d=False)
     mono = np.asarray(data, dtype=np.float32)
     if mono.ndim == 2:
-        mono = np.mean(mono, axis=1, dtype=np.float32)
+        mono = np.asarray(np.mean(mono, axis=1, dtype=np.float32), dtype=np.float32)
 
     if sr != target_sample_rate:
         gcd = math.gcd(target_sample_rate, sr)

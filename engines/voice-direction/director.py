@@ -180,7 +180,7 @@ def apply_post_processing(
 ) -> np.ndarray:
     arr = np.asarray(audio, dtype=np.float32)
     if arr.ndim > 1:
-        arr = np.mean(arr, axis=1, dtype=np.float32)
+        arr = np.asarray(np.mean(arr, axis=1, dtype=np.float32), dtype=np.float32)
 
     if arr.size == 0:
         return arr

@@ -27,7 +27,7 @@ def merge_wav_files(
         data, sr = sf.read(str(path), dtype="float32", always_2d=False)
         mono = np.asarray(data, dtype=np.float32)
         if mono.ndim == 2:
-            mono = np.mean(mono, axis=1, dtype=np.float32)
+            mono = np.asarray(np.mean(mono, axis=1, dtype=np.float32), dtype=np.float32)
         if sr != target_sample_rate:
             gcd = math.gcd(target_sample_rate, sr)
             mono = resample_poly(mono, target_sample_rate // gcd, sr // gcd).astype(np.float32)
