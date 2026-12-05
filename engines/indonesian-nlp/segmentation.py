@@ -21,6 +21,10 @@ class BreathSegment:
     phrase_groups: list[str] = field(default_factory=list)
     breath_chunks: list[str] = field(default_factory=list)
     char_count: int = 0
+    previous_segment_id: str | None = None
+    next_segment_id: str | None = None
+    clause_boundaries: list[str] = field(default_factory=list)
+    segmentation_mode: str = "semantic"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -67,6 +71,37 @@ def split_phrase_groups(sentence: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
+def _group_protected_units(phrase: str) -> list[str]:
+    """Group multi-word proper names and title+name phrases so they are not split mid-name."""
+    tokens = phrase.split()
+    units: list[str] = []
+    i = 0
+    title_re = re.compile(r"^(?:Dr|Prof|Ir|H|Hj|Bpk|Ibu|Tn|Ny|S\.H|M\.H)\.?$", re.IGNORECASE)
+    cap_re = re.compile(r"^[A-Z][a-zA-Z'-]+,?$")
+
+    while i < len(tokens):
+        if title_re.match(tokens[i]) and i + 1 < len(tokens):
+            group = [tokens[i], tokens[i + 1]]
+            j = i + 2
+            while j < len(tokens) and cap_re.match(tokens[j]):
+                group.append(tokens[j])
+                j += 1
+            units.append(" ".join(group))
+            i = j
+        elif cap_re.match(tokens[i]) and i + 1 < len(tokens) and cap_re.match(tokens[i + 1]):
+            group = [tokens[i]]
+            j = i + 1
+            while j < len(tokens) and cap_re.match(tokens[j]):
+                group.append(tokens[j])
+                j += 1
+            units.append(" ".join(group))
+            i = j
+        else:
+            units.append(tokens[i])
+            i += 1
+    return units
+
+
 def split_breath_friendly(sentence: str, max_chars: int = 220) -> list[str]:
     """Breaks long sentences into breath-friendly chunks without dropping any words."""
     clean = sentence.strip()
@@ -88,17 +123,17 @@ def split_breath_friendly(sentence: str, max_chars: int = 220) -> list[str]:
             if len(phrase) <= max_chars:
                 current = phrase
             else:
-                # Word-level fallback if a single phrase exceeds max_chars
-                words = phrase.split()
+                # Word/name-unit fallback if a single phrase exceeds max_chars
+                units = _group_protected_units(phrase)
                 buf = ""
-                for w in words:
-                    w_cand = f"{buf} {w}".strip() if buf else w
+                for unit in units:
+                    w_cand = f"{buf} {unit}".strip() if buf else unit
                     if len(w_cand) <= max_chars:
                         buf = w_cand
                     else:
                         if buf:
                             chunks.append(buf)
-                        buf = w
+                        buf = unit
                 current = buf
     if current:
         chunks.append(current)
@@ -110,26 +145,43 @@ def plan_long_form_segments(
     *,
     max_chars_per_breath: int = 220,
     id_prefix: str = "seg",
+    mode: str = "semantic",
 ) -> list[BreathSegment]:
+    effective_mode = mode if mode in ("sentence", "semantic") else "semantic"
     paragraphs = segment_paragraphs(text)
-    results: list[BreathSegment] = []
+    drafts: list[tuple[str, int, int, str, list[str], list[str]]] = []
     counter = 0
 
     for p_idx, para in enumerate(paragraphs):
         sentences = segment_sentences(para)
         for s_idx, sent in enumerate(sentences):
             counter += 1
+            seg_id = f"{id_prefix}-{counter:04d}"
             phrases = split_phrase_groups(sent)
-            breath_chunks = split_breath_friendly(sent, max_chars=max_chars_per_breath)
-            results.append(
-                BreathSegment(
-                    segment_id=f"{id_prefix}-{counter:04d}",
-                    paragraph_index=p_idx,
-                    sentence_index=s_idx,
-                    original_text=sent,
-                    phrase_groups=phrases,
-                    breath_chunks=breath_chunks,
-                    char_count=len(sent),
-                )
+            breath_chunks = (
+                [sent]
+                if effective_mode == "sentence"
+                else split_breath_friendly(sent, max_chars=max_chars_per_breath)
             )
+            drafts.append((seg_id, p_idx, s_idx, sent, phrases, breath_chunks))
+
+    results: list[BreathSegment] = []
+    for idx, (seg_id, p_idx, s_idx, sent, phrases, breath_chunks) in enumerate(drafts):
+        prev_id = drafts[idx - 1][0] if idx > 0 else None
+        next_id = drafts[idx + 1][0] if idx + 1 < len(drafts) else None
+        results.append(
+            BreathSegment(
+                segment_id=seg_id,
+                paragraph_index=p_idx,
+                sentence_index=s_idx,
+                original_text=sent,
+                phrase_groups=phrases,
+                breath_chunks=breath_chunks,
+                char_count=len(sent),
+                previous_segment_id=prev_id,
+                next_segment_id=next_id,
+                clause_boundaries=phrases,
+                segmentation_mode=effective_mode,
+            )
+        )
     return results

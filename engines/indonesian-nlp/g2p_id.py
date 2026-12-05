@@ -163,6 +163,29 @@ _PEPET_PREFIXES = (
 )
 
 _VOWELS = set("aiueo")
+_DIPHTHONG_MAP: dict[str, str] = {
+    "ai": "aɪ̯",
+    "au": "aʊ̯",
+    "oi": "ɔɪ̯",
+    "ei": "eɪ̯",
+}
+_NON_DIPHTHONG_HIATUS_WORDS: set[str] = {
+    "air",
+    "lain",
+    "main",
+    "kain",
+    "sains",
+    "mau",
+    "bau",
+    "daun",
+    "laut",
+    "jauh",
+    "tahun",
+    "poin",
+    "koin",
+    "egois",
+    "heroik",
+}
 
 
 @dataclass(frozen=True)
@@ -172,6 +195,7 @@ class G2PWordResult:
     ipa: str
     e_vowel_type: str
     has_glottal_stop: bool
+    diphthongs: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -188,13 +212,16 @@ class G2PResult:
         return asdict(self)
 
 
-def _tokenize_graphemes(word: str) -> list[str]:
-    """Tokenizes Indonesian word preserving ng, ny, sy, kh digraphs as single units."""
+def _tokenize_graphemes(word: str, *, allow_diphthong: bool = True) -> list[str]:
+    """Tokenizes Indonesian word preserving ng, ny, sy, kh digraphs and trailing diphthongs."""
     w = word.lower()
     units: list[str] = []
     i = 0
     while i < len(w):
         if i + 1 < len(w) and w[i : i + 2] in ("ng", "ny", "sy", "kh"):
+            units.append(w[i : i + 2])
+            i += 2
+        elif allow_diphthong and i + 2 == len(w) and w[i : i + 2] in _DIPHTHONG_MAP:
             units.append(w[i : i + 2])
             i += 2
         else:
@@ -204,12 +231,13 @@ def _tokenize_graphemes(word: str) -> list[str]:
 
 
 def syllabify_indonesian(word: str) -> list[str]:
-    """Splits an Indonesian word into syllables respecting digraphs (ng, ny, sy, kh)."""
+    """Splits an Indonesian word into syllables respecting digraphs and diphthongs."""
     clean = re.sub(r"[^a-zA-Z]", "", word).lower()
     if not clean:
         return []
-    units = _tokenize_graphemes(clean)
-    vowel_positions = [idx for idx, u in enumerate(units) if u in _VOWELS]
+    allow_diph = clean not in _NON_DIPHTHONG_HIATUS_WORDS
+    units = _tokenize_graphemes(clean, allow_diphthong=allow_diph)
+    vowel_positions = [idx for idx, u in enumerate(units) if u in _VOWELS or u in _DIPHTHONG_MAP]
     if len(vowel_positions) <= 1:
         return [clean]
 
@@ -262,18 +290,24 @@ def word_to_phonemes(word: str) -> G2PWordResult:
             has_glottal_stop=False,
         )
 
+    allow_diph = clean not in _NON_DIPHTHONG_HIATUS_WORDS
     syllables = syllabify_indonesian(clean)
     has_glottal = clean.endswith("k") and len(clean) >= 3 and clean not in _FINAL_K_KEEP_WORDS
 
     ipa_syllables: list[str] = []
     e_types: set[str] = set()
+    found_diphthongs: list[str] = []
 
     for s_idx, syl in enumerate(syllables):
-        units = _tokenize_graphemes(syl)
+        is_last_syl = s_idx == len(syllables) - 1
+        units = _tokenize_graphemes(syl, allow_diphthong=(allow_diph and is_last_syl))
         out_units: list[str] = []
         for u_idx, u in enumerate(units):
-            is_final_unit = s_idx == len(syllables) - 1 and u_idx == len(units) - 1
-            if u == "ng":
+            is_final_unit = is_last_syl and u_idx == len(units) - 1
+            if u in _DIPHTHONG_MAP:
+                found_diphthongs.append(u)
+                out_units.append(_DIPHTHONG_MAP[u])
+            elif u == "ng":
                 out_units.append("ŋ")
             elif u == "ny":
                 out_units.append("ɲ")
@@ -310,6 +344,7 @@ def word_to_phonemes(word: str) -> G2PWordResult:
         ipa=".".join(ipa_syllables),
         e_vowel_type=e_type,
         has_glottal_stop=has_glottal,
+        diphthongs=found_diphthongs,
     )
 
 
