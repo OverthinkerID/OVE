@@ -245,7 +245,7 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
 
-## [0.3.0] - 2026-12-05 — Final 12-Phase Architecture Complete (Integrated + Modular Studio)
+## v0.3.0 (2026-12-05) — Final 12-Phase Architecture Complete (Integrated + Modular Studio)
 
 - **Phase 01–03 (Foundation, Voice Cloning Core & Identity Profiles):** Shared project contract (`0003_shared_project_contract.py`), Project Version History & Restore, `ModelCapabilityDeclaration` (12 fields), `quality_score` & DC-offset removal, STFT + autocorrelation speaker identity evaluator (`POST /api/v1/voices/{id}/evaluate-identity`), voice archive/unarchive, dan multi-reference audio management.
 - **Phase 04–05 (Voice Direction Core & Timeline):** `EMOTION_DESCRIPTORS`, `GET /api/v1/direction/capabilities`, `DirectionProfile` CRUD, serta `DirectionTimelineCue` + timeline validator (`POST /api/v1/direction/timeline/validate`, `PUT /api/v1/direction/profiles/{id}/timeline`).
