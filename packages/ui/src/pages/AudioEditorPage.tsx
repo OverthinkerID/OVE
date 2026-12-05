@@ -34,6 +34,9 @@ export function AudioEditorPage() {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bgmFile, setBgmFile] = useState<File | null>(null);
+  const [bgmGainDb, setBgmGainDb] = useState(-14);
+  const [duckingDb, setDuckingDb] = useState(-8);
 
   const waveformRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
@@ -367,6 +370,83 @@ export function AudioEditorPage() {
                   className="rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
                 >
                   {busy ? "Processing..." : "Create Edited Export"}
+                </button>
+              </div>
+            </form>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!selectedAsset || !bgmFile) return;
+                setBusy(true);
+                setError(null);
+                try {
+                  const fd = new FormData();
+                  fd.append("bgm_file", bgmFile);
+                  fd.append("bgm_gain_db", String(bgmGainDb));
+                  fd.append("ducking_db", String(duckingDb));
+                  fd.append("output_format", editParams.output_format);
+                  const mixed = await client.mixAudioWithBgm(selectedAsset.id, fd);
+                  setAssets((prev) => [mixed, ...prev]);
+                  setCompareSourceId(selectedAsset.id);
+                  setSelectedAsset(mixed);
+                  showToast("Mixing BGM Auto-Ducking selesai.", "success");
+                } catch (err) {
+                  const msg = err instanceof Error ? err.message : "Failed to mix BGM";
+                  setError(msg);
+                  showToast(msg, "error");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5"
+            >
+              <div>
+                <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
+                  Mix Background Music (Auto-Ducking)
+                </h3>
+                <p className="mt-1 text-xs text-[var(--ove-text-secondary)]">
+                  Automatically lowers BGM volume while voice narration is active.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="text-xs text-[var(--ove-text-secondary)]">
+                    BGM Audio (.wav/.mp3/.flac)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".wav,.mp3,.flac"
+                    onChange={(e) => setBgmFile(e.target.files?.[0] ?? null)}
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1.5 text-xs text-[var(--ove-text-primary)]"
+                  />
+                </div>
+                <ReelsSlider
+                  label="BGM Gain"
+                  value={bgmGainDb}
+                  min={-30}
+                  max={0}
+                  step={1}
+                  unit=" dB"
+                  onChange={setBgmGainDb}
+                />
+                <ReelsSlider
+                  label="Ducking Depth"
+                  value={duckingDb}
+                  min={-20}
+                  max={0}
+                  step={1}
+                  unit=" dB"
+                  onChange={setDuckingDb}
+                />
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={busy || !selectedAsset || !bgmFile}
+                  className="rounded-xl border border-[var(--ove-accent)] bg-[var(--ove-accent)]/15 px-4 py-2 text-xs font-medium text-[var(--ove-accent)] hover:bg-[var(--ove-accent)] hover:text-white disabled:opacity-50"
+                >
+                  {busy ? "Mixing..." : "Mix Narration + BGM"}
                 </button>
               </div>
             </form>

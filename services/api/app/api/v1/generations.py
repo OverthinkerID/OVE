@@ -12,15 +12,15 @@ from database.schemas.models import (
     PronunciationRule,
     VoiceProfile,
 )
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
-from app.api.v1.voices import _ensure_voice_consent_authorized
+from app.api.v1.voices import _ensure_voice_consent_authorized, _read_upload_chunked
 from app.core.errors import ConflictError, NotFoundError, OVEError
-from app.core.security import safe_resolve_within
+from app.core.security import safe_resolve_within, sanitize_filename
 from app.schemas.common import (
     AudioAssetResponse,
     AudioEditRequest,
@@ -128,6 +128,40 @@ def create_generation(
         error_message=job.error_message,
         created_at=job.created_at,
     )
+
+
+@generations_router.get("/jobs", response_model=list[JobStatusResponse])
+def list_jobs(
+    limit: int = Query(default=25, ge=1, le=100),
+    db: Session = Depends(get_db_session),
+) -> list[JobStatusResponse]:
+    jobs = (
+        db.execute(select(GenerationJob).order_by(GenerationJob.created_at.desc()).limit(limit))
+        .scalars()
+        .all()
+    )
+    results: list[JobStatusResponse] = []
+    for job in jobs:
+        asset = (
+            db.execute(select(AudioAsset).where(AudioAsset.generation_job_id == job.id))
+            .scalars()
+            .first()
+        )
+        results.append(
+            JobStatusResponse(
+                id=job.id,
+                project_id=job.project_id,
+                voice_profile_id=job.voice_profile_id,
+                model_slug=job.model_slug,
+                execution_route=job.execution_route,
+                status=job.status,
+                progress_percent=job.progress_percent,
+                audio_asset_id=asset.id if asset else None,
+                error_message=job.error_message,
+                created_at=job.created_at,
+            )
+        )
+    return results
 
 
 @generations_router.get("/jobs/{job_id}", response_model=JobStatusResponse)
@@ -356,6 +390,76 @@ def merge_audio(
     db.commit()
     db.refresh(merged_asset)
     return _serialize_asset(merged_asset)
+
+
+@audio_router.post("/{audio_id}/mix-bgm", response_model=AudioAssetResponse, status_code=201)
+async def mix_audio_with_bgm(
+    audio_id: str,
+    request: Request,
+    bgm_file: UploadFile = File(...),
+    bgm_gain_db: float = Form(default=-14.0),
+    ducking_db: float = Form(default=-8.0),
+    output_format: str = Form(default="wav"),
+    db: Session = Depends(get_db_session),
+) -> AudioAssetResponse:
+    source = db.execute(select(AudioAsset).where(AudioAsset.id == audio_id)).scalar_one_or_none()
+    if source is None:
+        raise NotFoundError("AudioAsset", audio_id)
+
+    storage_paths = request.app.state.storage_paths
+    resolved_source = safe_resolve_within(storage_paths.root, source.storage_path)
+    if not resolved_source.exists():
+        raise NotFoundError("AudioFile", audio_id)
+
+    filename = sanitize_filename(bgm_file.filename, fallback="bgm.wav")
+    suffix = Path(filename).suffix.lower() or ".wav"
+    raw_bgm = await _read_upload_chunked(
+        bgm_file, request.app.state.settings.max_upload_bytes, filename
+    )
+
+    new_id = str(uuid.uuid4())
+    ext = output_format.lower().strip()
+    target_dir = (
+        storage_paths.projects / source.project_id / "audio"
+        if source.project_id
+        else storage_paths.exports
+    )
+    temp_bgm = storage_paths.cache / f"bgm_{new_id}{suffix}"
+    out_path = target_dir / f"bgm_mix_{new_id}.{ext}"
+
+    try:
+        temp_bgm.parent.mkdir(parents=True, exist_ok=True)
+        temp_bgm.write_bytes(raw_bgm)
+        meta = _EDITOR.mix_narration_with_bgm(
+            narration_path=resolved_source,
+            bgm_path=temp_bgm,
+            output_path=out_path,
+            bgm_gain_db=bgm_gain_db,
+            ducking_db=ducking_db,
+            output_format=ext,
+        )
+    except ValueError as exc:
+        raise OVEError(code="INVALID_MIX_PARAMS", message=str(exc), status_code=422) from exc
+    finally:
+        if temp_bgm.exists():
+            temp_bgm.unlink(missing_ok=True)
+
+    mixed_asset = AudioAsset(
+        id=new_id,
+        project_id=source.project_id,
+        generation_job_id=source.generation_job_id,
+        asset_type="bgm_mix_export",
+        storage_path=str(out_path),
+        audio_format=str(meta["audio_format"]),
+        sample_rate=int(meta["sample_rate"]),
+        channels=1,
+        duration_seconds=float(meta["duration_seconds"]),
+        size_bytes=int(meta["size_bytes"]),
+    )
+    db.add(mixed_asset)
+    db.commit()
+    db.refresh(mixed_asset)
+    return _serialize_asset(mixed_asset)
 
 
 @pronunciation_router.get("", response_model=list[PronunciationRuleResponse])

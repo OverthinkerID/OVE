@@ -341,6 +341,95 @@ def _normalize_numbers_and_decimals(text: str, applied: list[str]) -> str:
     return int_re.sub(_repl_int, text)
 
 
+_UNIT_MAP = {
+    "km/jam": "kilometer per jam",
+    "m/detik": "meter per detik",
+    "m²": "meter persegi",
+    "m2": "meter persegi",
+    "cm²": "sentimeter persegi",
+    "km²": "kilometer persegi",
+    "kg": "kilogram",
+    "gr": "gram",
+    "mg": "miligram",
+    "km": "kilometer",
+    "cm": "sentimeter",
+    "mm": "milimeter",
+    "ml": "mililiter",
+}
+
+_ROMAN_VALUES = {
+    "I": 1,
+    "V": 5,
+    "X": 10,
+    "L": 50,
+    "C": 100,
+    "D": 500,
+    "M": 1000,
+}
+
+
+def _roman_to_int(roman: str) -> int | None:
+    s = roman.upper()
+    if not s or any(ch not in _ROMAN_VALUES for ch in s):
+        return None
+    total = 0
+    prev = 0
+    for ch in reversed(s):
+        val = _ROMAN_VALUES[ch]
+        if val < prev:
+            total -= val
+        else:
+            total += val
+        prev = val
+    return total if 1 <= total <= 3999 else None
+
+
+def _normalize_units(text: str, applied: list[str]) -> str:
+    temp_re = re.compile(r"(?<!\d)(\d+)(?:[,.](\d+))?\s*°\s*([CF])\b", re.IGNORECASE)
+
+    def _repl_temp(match: re.Match[str]) -> str:
+        applied.append("unit_temperature")
+        num = (
+            decimal_to_indonesian(match.group(1), match.group(2))
+            if match.group(2) is not None
+            else number_to_indonesian(int(match.group(1)))
+        )
+        scale = "celsius" if match.group(3).upper() == "C" else "fahrenheit"
+        return f"{num} derajat {scale}"
+
+    text = temp_re.sub(_repl_temp, text)
+
+    unit_pattern = "|".join(re.escape(k) for k in sorted(_UNIT_MAP, key=len, reverse=True))
+    unit_re = re.compile(rf"(?<!\d)(\d+)(?:[,.](\d+))?\s*({unit_pattern})(?!\w)", re.IGNORECASE)
+
+    def _repl_unit(match: re.Match[str]) -> str:
+        applied.append("unit_measurement")
+        num = (
+            decimal_to_indonesian(match.group(1), match.group(2))
+            if match.group(2) is not None
+            else number_to_indonesian(int(match.group(1)))
+        )
+        unit_word = _UNIT_MAP.get(match.group(3).lower(), match.group(3))
+        return f"{num} {unit_word}"
+
+    return unit_re.sub(_repl_unit, text)
+
+
+def _normalize_roman_numerals(text: str, applied: list[str]) -> str:
+    roman_re = re.compile(
+        r"\b(Bab|Bagian|Abad|Pasal|Kelas|Jilid|Seri|Volume|Tahap)\s+([IVXLCDM]{1,8})\b"
+    )
+
+    def _repl_roman(match: re.Match[str]) -> str:
+        val = _roman_to_int(match.group(2))
+        if val is None:
+            return match.group(0)
+        applied.append("roman_numeral")
+        return f"{match.group(1)} {number_to_indonesian(val)}"
+
+    return roman_re.sub(_repl_roman, text)
+
+
 def _apply_dictionaries(
     text: str,
     custom_rules: list[dict[str, str]] | None,
@@ -420,10 +509,16 @@ def segment_sentences(text: str) -> list[str]:
 
 def validate_indonesian_text(text: str) -> tuple[str, list[str]]:
     warnings: list[str] = []
-    if not text.strip():
+    stripped = text.strip()
+    if not stripped:
         return "unknown", ["Input text is empty."]
     if re.search(r"[#@{}[\]|\\]", text):
         warnings.append("Text contains special symbols (#, @, {}, []) that may affect speech.")
+    if len(stripped) > 350:
+        warnings.append(
+            "Teks melebihi 350 karakter; disarankan dibagi ke beberapa segmen "
+            "agar prosodi tetap stabil."
+        )
     return "id-ID", warnings
 
 
@@ -457,6 +552,8 @@ def normalize_indonesian_text(
     working = _normalize_currency(working, applied)
     working = _normalize_dates(working, applied)
     working = _normalize_time(working, applied)
+    working = _normalize_units(working, applied)
+    working = _normalize_roman_numerals(working, applied)
     working = _normalize_numbers_and_decimals(working, applied)
     working = _apply_dictionaries(working, custom_rules, applied)
 

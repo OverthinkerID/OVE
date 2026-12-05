@@ -41,6 +41,7 @@ export function TextToSpeechPage() {
   const [voiceDesignPrompt, setVoiceDesignPrompt] = useState("");
   const [selectedSlug, setSelectedSlug] = useState("voxcpm-2");
   const [normalizeIndonesian, setNormalizeIndonesian] = useState(true);
+  const [seedInput, setSeedInput] = useState("");
   const [nlpPreview, setNlpPreview] = useState<NLPNormalizeResult | null>(null);
   const [risks, setRisks] = useState<Array<{ token: string; category: string }>>([]);
   const [job, setJob] = useState<GenerationJob | null>(null);
@@ -151,6 +152,7 @@ export function TextToSpeechPage() {
         text: text.trim(),
         voice_profile_id: voiceProfileId || undefined,
         voice_design_prompt: voiceDesignPrompt.trim() || undefined,
+        seed: seedInput.trim() ? Number(seedInput) : undefined,
         normalize_indonesian: normalizeIndonesian,
       });
       setJob(created);
@@ -310,17 +312,42 @@ export function TextToSpeechPage() {
           </div>
         ) : null}
 
-        <div>
-          <label className="text-xs text-[var(--ove-text-secondary)]">
-            Optional Style / Voice Design Description (VoxCPM 2)
-          </label>
-          <input
-            type="text"
-            value={voiceDesignPrompt}
-            onChange={(e) => setVoiceDesignPrompt(e.target.value)}
-            placeholder="e.g. A warm, clear Indonesian documentary narrator"
-            className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
-          />
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="sm:col-span-2">
+            <label className="text-xs text-[var(--ove-text-secondary)]">
+              Optional Style / Voice Design Description (VoxCPM 2)
+            </label>
+            <input
+              type="text"
+              value={voiceDesignPrompt}
+              onChange={(e) => setVoiceDesignPrompt(e.target.value)}
+              placeholder="e.g. A warm, clear Indonesian documentary narrator"
+              className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs text-[var(--ove-text-secondary)]">
+              Seed (Optional, Reproducible)
+            </label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                type="number"
+                min={0}
+                value={seedInput}
+                onChange={(e) => setSeedInput(e.target.value)}
+                placeholder="Auto"
+                className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 font-mono text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setSeedInput(String(Math.floor(Math.random() * 999999) + 1))}
+                className="shrink-0 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)]"
+                title="Generate random seed"
+              >
+                Random
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="flex items-center justify-between pt-2">

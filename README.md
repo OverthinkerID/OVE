@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.1.4" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.1.5" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.5 (2026-12-05) — BGM Auto-Ducking Studio, Job Queue, Seed Control &amp; Indonesian NLP Units
+- **Audio Studio &amp; Job Queue:** Endpoint `POST /api/v1/audio/{audio_id}/mix-bgm` + panel **Mix Background Music (Auto-Ducking)** di Audio Studio, `GET /api/v1/jobs` + drawer **Jobs**, serta ekspor audit log `.json`.
+- **TTS &amp; NLP Indonesia:** Input **Seed** opsional + tombol *Random*, impor paket kamus Tech/IT 1-klik, normalisasi satuan (`°C`, `km/jam`, `m²`, `kg`), angka Romawi kontekstual (`Bab IV`, `Abad XXI`), dan peringatan teks &gt;350 karakter.
 
 ### v0.1.4 (2026-12-05) — Official Tech Badges, Auto-Ducking BGM Mixer &amp; Windows MSI Icon Fix
 - **README &amp; Desktop Bundle:** Menambahkan 9 badge SVG berikon resmi (`React 18`, `TypeScript`, `Tauri 2`, `FastAPI`, `PyTorch`, `SQLite`, `MIT License`, `id-ID First`, `v0.1.4`) di bawah logo `README.md`, serta menambahkan array `bundle.icon` di `tauri.conf.json` agar bundler WiX MSI Windows menemukan `icon.ico`.

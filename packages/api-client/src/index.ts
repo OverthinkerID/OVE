@@ -464,4 +464,31 @@ export class OVEApiClient {
   clearCache(): Promise<{ removed_files: number; reclaimed_bytes: number }> {
     return this.request("/api/v1/system/cache", { method: "DELETE" });
   }
+
+  listJobs(limit: number = 25): Promise<GenerationJob[]> {
+    return this.request<GenerationJob[]>(`/api/v1/jobs?limit=${limit}`);
+  }
+
+  mixAudioWithBgm(audioId: string, formData: FormData): Promise<AudioAssetItem> {
+    return this.request<AudioAssetItem>(
+      `/api/v1/audio/${encodeURIComponent(audioId)}/mix-bgm`,
+      { method: "POST", body: formData },
+    );
+  }
+
+  importPronunciationRules(
+    items: Array<{
+      pattern: string;
+      replacement: string;
+      rule_type?: string;
+      language?: string;
+      is_enabled?: boolean;
+      notes?: string;
+    }>,
+  ): Promise<{ imported: number; updated: number }> {
+    return this.request("/api/v1/pronunciation/import", {
+      method: "POST",
+      body: JSON.stringify(items),
+    });
+  }
 }

@@ -188,3 +188,66 @@ def test_pronunciation_import_export_risk_analyzer_backup_telemetry_and_ws(
         cleared = client.delete("/api/v1/system/cache")
         assert cleared.status_code == 200
         assert "removed_files" in cleared.json()
+
+
+def test_v015_units_roman_length_warning_jobs_and_mix_bgm(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=str(tmp_path / "OVE-Data")))
+    with TestClient(app) as client:
+        nlp_units = client.post(
+            "/api/v1/nlp/normalize",
+            json={
+                "text": "Pada Bab IV Abad XXI, suhu 25°C dan kecepatan 150 km/jam di ruang 10 m².",
+                "language": "id-ID",
+            },
+        )
+        assert nlp_units.status_code == 200
+        norm = nlp_units.json()["normalized_text"]
+        assert "Bab empat" in norm
+        assert "Abad dua puluh satu" in norm
+        assert "dua puluh lima derajat celsius" in norm
+        assert "seratus lima puluh kilometer per jam" in norm
+        assert "sepuluh meter persegi" in norm
+
+        long_text = "Ini adalah kalimat narasi yang sangat panjang. " * 10
+        nlp_long = client.post(
+            "/api/v1/nlp/normalize",
+            json={"text": long_text, "language": "id-ID"},
+        )
+        assert nlp_long.status_code == 200
+        assert any("350" in w for w in nlp_long.json()["warnings"])
+
+        jobs = client.get("/api/v1/jobs")
+        assert jobs.status_code == 200
+        assert isinstance(jobs.json(), list)
+
+        wav = _wav_bytes(duration_sec=1.5)
+        missing_mix = client.post(
+            "/api/v1/audio/nonexistent-id/mix-bgm",
+            files={"bgm_file": ("bgm.wav", wav, "audio/wav")},
+        )
+        assert missing_mix.status_code == 404
+
+        # Verify mix_narration_with_bgm engine directly on real WAV files
+        import importlib.util
+
+        editor_path = (
+            Path(__file__).resolve().parents[3] / "engines" / "audio-composer" / "editor.py"
+        )
+        spec = importlib.util.spec_from_file_location("ove_audio_editor_test", editor_path)
+        assert spec is not None and spec.loader is not None
+        editor_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(editor_mod)
+
+        narr_path = tmp_path / "narr.wav"
+        bgm_path = tmp_path / "bgm.wav"
+        out_path = tmp_path / "mixed.wav"
+        narr_path.write_bytes(wav)
+        bgm_path.write_bytes(_wav_bytes(duration_sec=0.5))
+        meta = editor_mod.mix_narration_with_bgm(
+            narration_path=narr_path,
+            bgm_path=bgm_path,
+            output_path=out_path,
+        )
+        assert out_path.exists()
+        assert meta["audio_format"] == "wav"
+        assert meta["sample_rate"] == 48000

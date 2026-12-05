@@ -54,6 +54,10 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [jobsOpen, setJobsOpen] = useState(false);
+  const [recentJobs, setRecentJobs] = useState<
+    Array<{ id: string; model_slug: string; status: string; progress_percent: number; created_at: string }>
+  >([]);
   const [auditLogs, setAuditLogs] = useState<
     Array<{ id: string; action: string; resource_type: string; created_at: string }>
   >([]);
@@ -118,11 +122,33 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
     setPrivacyOpen(true);
     try {
       const apiClient = new OVEApiClient(apiBaseUrl);
-      const rows = await apiClient.listAuditLogs(15);
+      const rows = await apiClient.listAuditLogs(25);
       setAuditLogs(rows);
     } catch {
       setAuditLogs([]);
     }
+  };
+
+  const openJobsDrawer = async () => {
+    setJobsOpen(true);
+    try {
+      const apiClient = new OVEApiClient(apiBaseUrl);
+      const rows = await apiClient.listJobs(20);
+      setRecentJobs(rows);
+    } catch {
+      setRecentJobs([]);
+    }
+  };
+
+  const handleExportAuditLogs = () => {
+    const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ove-audit-logs-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Audit log JSON diekspor.", "success");
   };
 
   const currentRoute = STUDIO_ROUTES.find((r) => r.id === activeRoute) ?? STUDIO_ROUTES[0];
@@ -272,6 +298,15 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
                   <kbd className="rounded bg-[var(--ove-surface)] px-1 font-mono text-[10px]">
                     ⌘K
                   </kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void openJobsDrawer()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1.5 text-xs font-medium text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)]"
+                  title="Inspect Recent Synthesis Jobs"
+                >
+                  <AppIcon name="Activity" size={13} />
+                  <span>Jobs</span>
                 </button>
                 <button
                   type="button"
@@ -457,8 +492,19 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
                   {systemStatus?.storage_root ?? "OVE-Data"}
                 </div>
               </div>
-              <div className="pt-2 text-xs font-medium text-[var(--ove-text-primary)]">
-                Recent Audit Events
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-xs font-medium text-[var(--ove-text-primary)]">
+                  Recent Audit Events
+                </span>
+                <button
+                  type="button"
+                  disabled={auditLogs.length === 0}
+                  onClick={handleExportAuditLogs}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1 text-[11px] font-medium text-[var(--ove-accent)] hover:border-[var(--ove-accent)] disabled:opacity-40"
+                >
+                  <AppIcon name="Download" size={12} />
+                  <span>Export JSON</span>
+                </button>
               </div>
               <div className="max-h-[60vh] space-y-2 overflow-y-auto">
                 {auditLogs.length === 0 ? (
@@ -481,6 +527,66 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
                   ))
                 )}
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {jobsOpen && (
+        <div
+          onClick={() => setJobsOpen(false)}
+          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-md flex-col border-l border-[var(--ove-border)] bg-[var(--ove-surface)] p-5 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--ove-border)] pb-3">
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--ove-text-primary)]">
+                <AppIcon name="Activity" size={16} />
+                <span>Synthesis Job Queue</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setJobsOpen(false)}
+                aria-label="Close job queue drawer"
+                className="rounded-lg p-1 text-[var(--ove-text-muted)] hover:bg-[var(--ove-surface-alt)]"
+              >
+                <AppIcon name="X" size={16} />
+              </button>
+            </div>
+            <div className="mt-4 flex-1 space-y-2 overflow-y-auto text-xs">
+              {recentJobs.length === 0 ? (
+                <div className="rounded-xl border border-[var(--ove-border)] p-3 text-[var(--ove-text-muted)]">
+                  No synthesis jobs recorded yet.
+                </div>
+              ) : (
+                recentJobs.map((job) => (
+                  <div
+                    key={job.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3"
+                  >
+                    <div>
+                      <div className="font-mono text-[11px] font-medium text-[var(--ove-text-primary)]">
+                        {job.model_slug}
+                      </div>
+                      <div className="text-[11px] text-[var(--ove-text-muted)]">
+                        {new Date(job.created_at).toLocaleString()}
+                      </div>
+                    </div>
+                    <StatusBadge
+                      tone={
+                        job.status === "completed"
+                          ? "success"
+                          : job.status === "failed"
+                            ? "error"
+                            : "warning"
+                      }
+                      label={`${job.status} (${job.progress_percent.toFixed(0)}%)`}
+                    />
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

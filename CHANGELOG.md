@@ -2,6 +2,14 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.5] - 2026-12-05 — BGM Auto-Ducking Studio, Job Queue, Seed Control & Indonesian NLP Units
+
+### Added
+- **Mix Background Music (Auto-Ducking) API & UI (`generations.py`, `AudioEditorPage.tsx`, `api-client`):** Menambahkan endpoint `POST /api/v1/audio/{audio_id}/mix-bgm` beserta panel pengunggah BGM dan kontrol slider *BGM Gain* & *Ducking Depth* di Audio Studio.
+- **Synthesis Job Queue & Audit Log Export (`generations.py`, `App.tsx`, `api-client`):** Menambahkan endpoint `GET /api/v1/jobs`, drawer **Jobs** di bilah atas Studio, serta tombol **Export JSON** di drawer Privacy & Audit Trail.
+- **Deterministic Seed & Tech/IT Dictionary Pack (`TextToSpeechPage.tsx`, `SettingsPage.tsx`):** Menambahkan input *Seed* opsional + tombol *Random* pada halaman Text-to-Speech, serta tombol 1-klik **Import Tech/IT Pack** (10 akronim/istilah teknis) di Pengaturan Kamus.
+- **Indonesian NLP Units, Roman Numerals & Length Guard (`engines/indonesian-nlp/normalizer.py`):** Menambahkan normalisasi suhu (`°C`/`°F`), satuan kecepatan/luas/massa/panjang (`km/jam`, `m²`, `kg`, `ml`, dll.), angka Romawi kontekstual (`Bab IV`, `Abad XXI`), dan peringatan otomatis untuk segmen teks >350 karakter.
+
 ## [0.1.4] - 2026-12-05 — Official Tech Badges, Auto-Ducking BGM Mixer & Windows MSI Icon Fix
 
 ### Added

@@ -131,6 +131,30 @@ export function SettingsPage() {
     }
   };
 
+  const handleImportTechPack = async () => {
+    try {
+      const res = await client.importPronunciationRules([
+        { pattern: "LLM", replacement: "el el em", rule_type: "acronym", language: "id-ID" },
+        { pattern: "GPU", replacement: "ji pi yu", rule_type: "acronym", language: "id-ID" },
+        { pattern: "CPU", replacement: "si pi yu", rule_type: "acronym", language: "id-ID" },
+        { pattern: "VRAM", replacement: "vi ram", rule_type: "acronym", language: "id-ID" },
+        { pattern: "UI", replacement: "yu ai", rule_type: "acronym", language: "id-ID" },
+        { pattern: "UX", replacement: "yu eks", rule_type: "acronym", language: "id-ID" },
+        { pattern: "CLI", replacement: "si el ai", rule_type: "acronym", language: "id-ID" },
+        { pattern: "SDK", replacement: "es de ka", rule_type: "acronym", language: "id-ID" },
+        { pattern: "JSON", replacement: "jei son", rule_type: "acronym", language: "id-ID" },
+        { pattern: "SQLite", replacement: "es kyu lait", rule_type: "custom", language: "id-ID" },
+      ]);
+      await refreshAll();
+      showToast(
+        `Paket Kamus Tech/IT diimpor (${res.imported} baru, ${res.updated} diperbarui).`,
+        "success",
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal mengimpor paket kamus", "error");
+    }
+  };
+
   const filteredRules = useMemo(() => {
     const q = dictSearch.trim().toLowerCase();
     if (!q) return pronunciationRules;
@@ -315,16 +339,25 @@ export function SettingsPage() {
           <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
             Indonesian Pronunciation Dictionary (Persistent)
           </h2>
-          <input
-            type="text"
-            value={dictSearch}
-            onChange={(e) => {
-              setDictSearch(e.target.value);
-              setDictPage(1);
-            }}
-            placeholder="Cari aturan..."
-            className="w-56 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleImportTechPack()}
+              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-accent)] hover:border-[var(--ove-accent)]"
+            >
+              Import Tech/IT Pack
+            </button>
+            <input
+              type="text"
+              value={dictSearch}
+              onChange={(e) => {
+                setDictSearch(e.target.value);
+                setDictPage(1);
+              }}
+              placeholder="Cari aturan..."
+              className="w-56 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+            />
+          </div>
         </div>
 
         <form onSubmit={handleAddRule} className="grid gap-2 sm:grid-cols-4">
