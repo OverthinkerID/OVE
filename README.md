@@ -84,6 +84,7 @@ Seluruh dokumentasi desain, API, model, dan pengembangan terhubung langsung di b
 | <img src="docs/assets/icons/benchmark.svg" width="18" align="absmiddle" /> [`docs/models/BENCHMARK_AND_FINETUNING.md`](docs/models/BENCHMARK_AND_FINETUNING.md) | Suite benchmark Bahasa Indonesia dan persiapan dataset *fine-tuning* |
 | <img src="docs/assets/icons/indonesian-nlp.svg" width="18" align="absmiddle" /> [`docs/development/INDONESIAN_NLP_GUIDE.md`](docs/development/INDONESIAN_NLP_GUIDE.md) | Panduan normalisasi angka, mata uang, tanggal, waktu, dan kamus pelafalan |
 | <img src="docs/assets/icons/terminal.svg" width="18" align="absmiddle" /> [`docs/development/DEVELOPMENT.md`](docs/development/DEVELOPMENT.md) | Panduan setup environment lokal dan perintah QA/verifikasi |
+| <img src="docs/assets/ove-icon.svg" width="18" align="absmiddle" /> [`docs/assets/BRAND_AND_ICONS.md`](docs/assets/BRAND_AND_ICONS.md) | Identitas logo `OVE`, filosofi monogram, spesifikasi warna, dan katalog ikon SVG |
 
 ---
 

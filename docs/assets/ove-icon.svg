@@ -1,23 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="ove-icon-title ove-icon-desc">
-  <title id="ove-icon-title">Overthinker Voice Engine Icon</title>
-  <desc id="ove-icon-desc">Geometric acoustic waveform emblem inside a rounded navy square representing neural voice synthesis</desc>
+  <title id="ove-icon-title">Overthinker Voice Engine Official OVE Icon</title>
+  <desc id="ove-icon-desc">Official compact OVE monogram icon combining a 5-bar symmetric acoustic O ring with voice-wave V and equalizer E</desc>
   <defs>
     <style>
       .ove-bg { fill: #0F172A; }
-      .ove-ring { fill: none; stroke: #1E293B; stroke-width: 2; }
-      .ove-wave { fill: none; stroke: #10B981; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-      .ove-wave-sub { fill: none; stroke: #34D399; stroke-width: 3.5; stroke-linecap: round; }
+      .ove-ring { fill: none; stroke: #1E293B; stroke-width: 1.5; }
+      .ove-o { fill: none; stroke: #10B981; stroke-width: 2.2; }
+      .ove-w { fill: none; stroke: #10B981; stroke-width: 1.6; stroke-linecap: round; }
+      .ove-ws { fill: none; stroke: #34D399; stroke-width: 1.4; stroke-linecap: round; }
+      .ove-v { fill: none; stroke: #10B981; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-vi { fill: none; stroke: #34D399; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-e { fill: none; stroke: #10B981; stroke-width: 2.1; stroke-linecap: round; }
+      .ove-es { fill: none; stroke: #34D399; stroke-width: 1.7; stroke-linecap: round; }
       .ove-node { fill: #F59E0B; }
     </style>
   </defs>
-  <g id="logo-icon">
-    <rect class="ove-bg" x="2" y="2" width="60" height="60" rx="16" />
-    <rect class="ove-ring" x="5" y="5" width="54" height="54" rx="13" />
-    <line class="ove-wave-sub" x1="17" y1="26" x2="17" y2="38" />
-    <line class="ove-wave" x1="25" y1="19" x2="25" y2="45" />
-    <line class="ove-wave" x1="33" y1="14" x2="33" y2="50" />
-    <line class="ove-wave" x1="41" y1="21" x2="41" y2="43" />
-    <line class="ove-wave-sub" x1="49" y1="27" x2="49" y2="37" />
-    <circle class="ove-node" cx="33" cy="14" r="2.75" />
-  </g>
+  <rect class="ove-bg" x="2" y="2" width="60" height="60" rx="14" />
+  <rect class="ove-ring" x="4" y="4" width="56" height="56" rx="12" />
+
+  <!-- O: 5-bar symmetric acoustic ring -->
+  <circle class="ove-o" cx="17" cy="32" r="8.5" />
+  <line class="ove-ws" x1="12.5" y1="30" x2="12.5" y2="34" />
+  <line class="ove-w" x1="14.75" y1="28" x2="14.75" y2="36" />
+  <line class="ove-w" x1="17" y1="26.5" x2="17" y2="37.5" />
+  <line class="ove-w" x1="19.25" y1="28" x2="19.25" y2="36" />
+  <line class="ove-ws" x1="21.5" y1="30" x2="21.5" y2="34" />
+  <circle class="ove-node" cx="17" cy="26.5" r="1.25" />
+
+  <!-- V: Dual-wave acoustic valley -->
+  <path class="ove-v" d="M28.5 24.5 L34.5 39.5 L40.5 24.5" />
+  <path class="ove-vi" d="M31.5 24.5 L34.5 33 L37.5 24.5" />
+  <circle class="ove-node" cx="34.5" cy="39.5" r="1.35" />
+
+  <!-- E: Emerald equalizer bars -->
+  <line class="ove-e" x1="45" y1="24.5" x2="45" y2="39.5" />
+  <line class="ove-e" x1="45" y1="24.5" x2="53.5" y2="24.5" />
+  <line class="ove-es" x1="45" y1="32" x2="52" y2="32" />
+  <circle class="ove-node" cx="54.5" cy="32" r="1.25" />
+  <line class="ove-e" x1="45" y1="39.5" x2="53.5" y2="39.5" />
 </svg>

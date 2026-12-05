@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="ove-standalone-title ove-standalone-desc">
+  <title id="ove-standalone-title">Overthinker Voice Engine Standalone O Icon</title>
+  <desc id="ove-standalone-desc">Minimal standalone 5-bar symmetric acoustic waveform emblem without VE monogram for small favicons</desc>
+  <defs>
+    <style>
+      .ove-bg { fill: #0F172A; }
+      .ove-ring { fill: none; stroke: #1E293B; stroke-width: 1.5; }
+      .ove-o { fill: none; stroke: #10B981; stroke-width: 3.6; }
+      .ove-w { fill: none; stroke: #10B981; stroke-width: 3.0; stroke-linecap: round; }
+      .ove-ws { fill: none; stroke: #34D399; stroke-width: 2.5; stroke-linecap: round; }
+      .ove-node { fill: #F59E0B; }
+    </style>
+  </defs>
+  <rect class="ove-bg" x="2" y="2" width="60" height="60" rx="16" />
+  <rect class="ove-ring" x="4.5" y="4.5" width="55" height="55" rx="13.5" />
+  <circle class="ove-o" cx="32" cy="32" r="20" />
+  <line class="ove-ws" x1="21" y1="27" x2="21" y2="37" />
+  <line class="ove-w" x1="26.5" y1="22" x2="26.5" y2="42" />
+  <line class="ove-w" x1="32" y1="18" x2="32" y2="46" />
+  <line class="ove-w" x1="37.5" y1="22" x2="37.5" y2="42" />
+  <line class="ove-ws" x1="43" y1="27" x2="43" y2="37" />
+  <circle class="ove-node" cx="32" cy="18" r="2.5" />
+</svg>
