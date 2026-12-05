@@ -19,6 +19,7 @@ export function ProjectsPage() {
   const [activeScript, setActiveScript] = useState<ScriptDetail | null>(null);
   const [scriptTitle, setScriptTitle] = useState("Naskah Utama");
   const [rawText, setRawText] = useState("");
+  const [importFormat, setImportFormat] = useState<"plain" | "markdown" | "csv">("plain");
   const [voiceId, setVoiceId] = useState("");
   const [mergedResult, setMergedResult] = useState<ScriptMergeResult | null>(null);
 
@@ -58,11 +59,18 @@ export function ProjectsPage() {
     if (!activeProject || !rawText.trim()) return;
     setError(null);
     try {
-      const created = await client.createScript(activeProject.id, {
-        title: scriptTitle.trim() || "Naskah",
-        raw_text: rawText.trim(),
-        voice_profile_id: voiceId || undefined,
-      });
+      const created =
+        importFormat === "plain"
+          ? await client.createScript(activeProject.id, {
+              title: scriptTitle.trim() || "Naskah",
+              raw_text: rawText.trim(),
+              voice_profile_id: voiceId || undefined,
+            })
+          : await client.importScript(activeProject.id, {
+              title: scriptTitle.trim() || "Naskah Impor",
+              content: rawText.trim(),
+              source_format: importFormat,
+            });
       setScripts((prev) => [created, ...prev]);
       setActiveScript(created);
       setRawText("");
@@ -166,6 +174,20 @@ export function ProjectsPage() {
               >
                 Merge Narration
               </button>
+              <a
+                href={client.getScriptSubtitleUrl(activeScript.id, "srt")}
+                download
+                className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+              >
+                Export SRT
+              </a>
+              <a
+                href={client.getScriptSubtitleUrl(activeScript.id, "vtt")}
+                download
+                className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+              >
+                Export VTT
+              </a>
             </div>
           ) : null}
         </div>
@@ -205,6 +227,15 @@ export function ProjectsPage() {
               required
             />
             <select
+              value={importFormat}
+              onChange={(e) => setImportFormat(e.target.value as "plain" | "markdown" | "csv")}
+              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+            >
+              <option value="plain">Plain Narration</option>
+              <option value="markdown">Markdown (# Scene)</option>
+              <option value="csv">CSV (scene,text)</option>
+            </select>
+            <select
               value={voiceId}
               onChange={(e) => setVoiceId(e.target.value)}
               className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
@@ -221,7 +252,7 @@ export function ProjectsPage() {
             rows={4}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            placeholder="Paste long-form Indonesian narration here (paragraphs become scenes; sentences are semantically chunked)..."
+            placeholder="Paste Indonesian narration, Markdown (# Scene), or CSV (scene,text)..."
             className="w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)]"
             required
           />

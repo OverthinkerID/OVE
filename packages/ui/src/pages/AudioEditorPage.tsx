@@ -15,6 +15,7 @@ export function AudioEditorPage() {
   const [selectedAsset, setSelectedAsset] = useState<AudioAssetItem | null>(null);
   const [selectedForMerge, setSelectedForMerge] = useState<string[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [zoomPxPerSec, setZoomPxPerSec] = useState(40);
   const [editParams, setEditParams] = useState<AudioEditPayload>({
     output_format: "wav",
     trim_start_ms: 0,
@@ -194,6 +195,22 @@ export function AudioEditorPage() {
                   ref={waveformRef}
                   className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3"
                 />
+                <div className="flex items-center justify-between gap-3 text-xs text-[var(--ove-text-secondary)]">
+                  <span>Timeline Zoom ({zoomPxPerSec} px/s)</span>
+                  <input
+                    type="range"
+                    min={20}
+                    max={200}
+                    step={10}
+                    value={zoomPxPerSec}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setZoomPxPerSec(val);
+                      wsRef.current?.zoom(val);
+                    }}
+                    className="w-40 accent-[var(--ove-accent)]"
+                  />
+                </div>
               </div>
             ) : null}
 
@@ -301,7 +318,7 @@ export function AudioEditorPage() {
                     }
                     className="h-4 w-4 accent-[var(--ove-accent)]"
                   />
-                  Loudness normalize (-18 dBFS RMS, peak limited)
+                  Loudness normalize (-16 dBFS RMS, peak limited)
                 </label>
                 <button
                   type="submit"

@@ -16,6 +16,7 @@ export function VoiceCloningPage() {
   const [category, setCategory] = useState("Narration");
   const [speakerName, setSpeakerName] = useState("");
   const [transcript, setTranscript] = useState("");
+  const [enhanceAudio, setEnhanceAudio] = useState(false);
   const [authorized, setAuthorized] = useState(false);
 
   const [createdProfile, setCreatedProfile] = useState<VoiceProfile | null>(null);
@@ -76,6 +77,7 @@ export function VoiceCloningPage() {
       formData.append("speaker_name", speakerName.trim() || name.trim());
       formData.append("consent_status", "authorized");
       formData.append("consent_scope", "local_synthesis");
+      formData.append("enhance", enhanceAudio ? "true" : "false");
       if (transcript.trim()) {
         formData.append("transcript", transcript.trim());
       }
@@ -171,7 +173,11 @@ export function VoiceCloningPage() {
                   <div key={w}>{w}</div>
                 ))}
               </div>
-            ) : null}
+            ) : (
+              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-2.5 text-xs text-emerald-300">
+                Recording quality optimal for cloning (SNR &gt;= 15 dB, clean peak levels).
+              </div>
+            )}
           </div>
         ) : null}
       </div>
@@ -221,6 +227,18 @@ export function VoiceCloningPage() {
             className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
         </div>
+
+        <label className="flex items-start gap-2.5 text-xs text-[var(--ove-text-secondary)]">
+          <input
+            type="checkbox"
+            checked={enhanceAudio}
+            onChange={(e) => setEnhanceAudio(e.target.checked)}
+            className="mt-0.5 h-4 w-4 accent-[var(--ove-accent)]"
+          />
+          <span>
+            Apply Pre-Cloning Enhancer (80 Hz high-pass rumble filter &amp; gentle noise gate)
+          </span>
+        </label>
 
         <label className="flex items-start gap-2.5 text-xs text-[var(--ove-text-secondary)]">
           <input

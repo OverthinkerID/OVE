@@ -16,6 +16,7 @@ export function TextToSpeechPage() {
   const [selectedSlug, setSelectedSlug] = useState("voxcpm-2");
   const [normalizeIndonesian, setNormalizeIndonesian] = useState(true);
   const [nlpPreview, setNlpPreview] = useState<NLPNormalizeResult | null>(null);
+  const [risks, setRisks] = useState<Array<{ token: string; category: string }>>([]);
   const [job, setJob] = useState<GenerationJob | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -41,8 +42,12 @@ export function TextToSpeechPage() {
     if (!text.trim()) return;
     setError(null);
     try {
-      const result = await client.normalizeIndonesianText(text.trim());
+      const [result, riskResult] = await Promise.all([
+        client.normalizeIndonesianText(text.trim()),
+        client.analyzePronunciationRisks(text.trim()),
+      ]);
       setNlpPreview(result);
+      setRisks(riskResult.risks);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to normalize text");
     }
@@ -153,7 +158,7 @@ export function TextToSpeechPage() {
             onClick={() => void handlePreviewNlp()}
             className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
           >
-            Preview Normalized Text
+            Analyze Risks &amp; Preview NLP
           </button>
         </div>
 
@@ -164,6 +169,19 @@ export function TextToSpeechPage() {
               <span className="font-mono">{nlpPreview.detected_language}</span>
             </div>
             <p className="text-sm text-[var(--ove-text-primary)]">{nlpPreview.normalized_text}</p>
+            {risks.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="text-[11px] text-[var(--ove-text-muted)]">Flagged tokens:</span>
+                {risks.map((r, idx) => (
+                  <span
+                    key={`${r.token}-${idx}`}
+                    className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-300"
+                  >
+                    {r.token} ({r.category})
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
 

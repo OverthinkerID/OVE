@@ -10,7 +10,7 @@
       --bg-page: #F1F5F9;
       --bg-surface: #FFFFFF;
       --bg-muted: #F8FAFC;
-      --bg-glass: rgba(255, 255, 255, 0.84);
+      --bg-glass: rgba(255, 255, 255, 0.86);
       --text-primary: #0F172A;
       --text-secondary: #334155;
       --text-muted: #64748B;
@@ -18,7 +18,7 @@
       --accent-primary: #10B981;
       --accent-primary-hover: #059669;
       --accent-amber: #D97706;
-      --accent-surface: rgba(16, 185, 129, 0.10);
+      --accent-surface: rgba(16, 185, 129, 0.12);
       --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
       --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.08);
     }
@@ -27,7 +27,7 @@
       --bg-page: #0B132B;
       --bg-surface: #0F172A;
       --bg-muted: #162038;
-      --bg-glass: rgba(15, 23, 42, 0.84);
+      --bg-glass: rgba(15, 23, 42, 0.86);
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
       --text-muted: #94A3B8;
@@ -60,7 +60,7 @@
     .container {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 0 24px 72px;
+      padding: 0 24px 96px;
     }
 
     .header-wrap {
@@ -97,27 +97,14 @@
     .brand-icon {
       width: 34px;
       height: 34px;
-      border-radius: 9999px;
+      border-radius: 10px;
       display: block;
     }
 
-    .brand-name {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
+    .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
 
-    .brand-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-link {
       padding: 6px 12px;
       border-radius: 8px;
@@ -127,17 +114,9 @@
       text-decoration: none;
       transition: background-color 150ms ease, color 150ms ease;
     }
+    .nav-link:hover { background: var(--accent-surface); color: var(--text-primary); }
 
-    .nav-link:hover {
-      background: var(--accent-surface);
-      color: var(--text-primary);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .status-pill {
       display: inline-flex;
@@ -152,16 +131,8 @@
       color: var(--text-secondary);
     }
 
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--accent-amber);
-    }
-
-    .status-dot.connected {
-      background: var(--accent-primary);
-    }
+    .status-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--accent-amber); }
+    .status-dot.connected { background: var(--accent-primary); }
 
     .btn-icon {
       display: inline-flex;
@@ -174,15 +145,11 @@
       background: var(--bg-muted);
       color: var(--text-primary);
       cursor: pointer;
-      transition: border-color 150ms ease, background-color 150ms ease;
     }
-
-    .btn-icon:hover {
-      border-color: var(--accent-primary);
-    }
+    .btn-icon:hover { border-color: var(--accent-primary); }
 
     .hero {
-      padding: 36px 0 28px;
+      padding: 28px 0 24px;
       display: grid;
       grid-template-columns: 1.25fr 0.75fr;
       gap: 24px;
@@ -210,74 +177,25 @@
       margin-bottom: 12px;
     }
 
-    h1 {
-      margin: 0 0 12px;
-      font-size: 32px;
-      line-height: 1.2;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
+    h1 { margin: 0 0 12px; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 20px; color: var(--text-secondary); font-size: 14px; max-width: 68ch; }
 
-    .lead {
-      margin: 0 0 20px;
-      color: var(--text-secondary);
-      font-size: 15px;
-      max-width: 68ch;
-    }
-
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-top: auto;
-    }
-
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: auto; }
     .kpi-box {
       background: var(--bg-muted);
       border: 1px solid var(--border-hairline);
       border-radius: 12px;
       padding: 12px 14px;
     }
+    .kpi-value { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-    .kpi-value {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
+    .section-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+    .section-desc { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; }
 
-    .kpi-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      margin: 0 0 6px;
-    }
-
-    .section-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin: 0 0 16px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-
-    label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
 
     input, textarea, select {
       width: 100%;
@@ -289,25 +207,23 @@
       font-family: inherit;
       font-size: 13px;
       outline: none;
-      transition: border-color 150ms ease;
     }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent-primary); }
+    textarea { resize: vertical; min-height: 88px; }
 
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent-primary);
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
     }
+    .chip-btn:hover { border-color: var(--accent-primary); color: var(--text-primary); }
 
-    textarea {
-      resize: vertical;
-      min-height: 92px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: auto;
-    }
-
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; }
     .btn {
       display: inline-flex;
       align-items: center;
@@ -321,34 +237,12 @@
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
-      transition: background-color 150ms ease, border-color 150ms ease;
     }
+    .btn-primary { background: var(--accent-primary); color: #052E16; }
+    .btn-primary:hover { background: var(--accent-primary-hover); }
+    .btn-secondary { background: var(--bg-muted); color: var(--text-primary); border-color: var(--border-hairline); }
 
-    .btn-primary {
-      background: var(--accent-primary);
-      color: #052E16;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-muted);
-      color: var(--text-primary);
-      border-color: var(--border-hairline);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent-primary);
-    }
-
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-bottom: 28px;
-    }
+    .workspace-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
 
     .output-box {
       background: var(--bg-muted);
@@ -361,6 +255,13 @@
       margin-bottom: 14px;
       white-space: pre-wrap;
     }
+    .diff-token {
+      background: var(--accent-surface);
+      color: var(--accent-primary);
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
 
     .notice-bar {
       padding: 10px 14px;
@@ -369,29 +270,57 @@
       border: 1px solid rgba(16, 185, 129, 0.25);
       color: var(--text-secondary);
       font-size: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .section-header {
-      margin: 32px 0 16px;
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-primary);
+      transition: width 200ms ease;
+    }
+
+    canvas.wave-canvas {
+      width: 100%;
+      height: 56px;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hairline);
+      margin-top: 8px;
+      display: block;
+    }
+
+    .history-list {
+      margin-top: 12px;
       display: flex;
-      align-items: baseline;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .history-item {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-muted);
+      font-size: 12px;
     }
 
-    .section-header h2 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
+    .section-header { margin: 28px 0 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .section-header h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 
     .doc-card {
       background: var(--bg-surface);
@@ -403,48 +332,52 @@
       height: 100%;
       text-decoration: none;
       color: var(--text-primary);
-      transition: border-color 150ms ease, transform 150ms ease;
+      cursor: pointer;
+      text-align: left;
+    }
+    .doc-card:hover { border-color: var(--accent-primary); }
+    .doc-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .doc-icon { width: 24px; height: 24px; flex-shrink: 0; }
+    .doc-title { font-size: 14px; font-weight: 600; }
+    .doc-desc { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; }
+    .doc-meta { margin-top: auto; font-size: 12px; color: var(--accent-primary); }
+
+    audio { width: 100%; margin-top: 6px; height: 36px; }
+
+    .mobile-sticky-bar {
+      display: none;
+      position: fixed;
+      inset: auto 12px 12px 12px;
+      z-index: 35;
+      padding: 8px;
+      border-radius: 16px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+      gap: 8px;
     }
 
-    .doc-card:hover {
-      border-color: var(--accent-primary);
-      transform: translateY(-1px);
-    }
-
-    .doc-card-head {
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
+      justify-content: center;
+      padding: 16px;
     }
-
-    .doc-icon {
-      width: 24px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .doc-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .doc-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin: 0 0 14px;
-    }
-
-    .doc-meta {
-      margin-top: auto;
-      font-size: 12px;
-      color: var(--accent-primary);
-    }
-
-    audio {
+    .modal-backdrop[hidden] { display: none; }
+    .modal-card {
       width: 100%;
-      margin-top: 8px;
-      height: 36px;
+      max-width: 720px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 22px;
     }
 
     @media (max-width: 1024px) {
@@ -454,9 +387,10 @@
 
     @media (max-width: 640px) {
       .nav-links { display: none; }
-      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .kpi-row, .field-row-2 { grid-template-columns: 1fr 1fr; }
       .grid-3 { grid-template-columns: 1fr; }
       .container, .header-wrap { padding-left: 16px; padding-right: 16px; }
+      .mobile-sticky-bar { display: grid; grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -476,6 +410,10 @@
         <a class="nav-link" href="#docs">Dokumentasi</a>
       </nav>
       <div class="header-actions">
+        <div class="status-pill" id="gpuPill" hidden>
+          <span class="mono" id="gpuLabel">CPU</span>
+          <span class="mono" id="latencyLabel">0ms</span>
+        </div>
         <div class="status-pill" id="connectionPill">
           <span class="status-dot" id="connectionDot"></span>
           <span id="connectionLabel">Local / Disconnected</span>
@@ -502,22 +440,10 @@
           Antarmuka web statis untuk menghubungkan browser Anda ke server GPU FastAPI + PyTorch milik Anda sendiri (RunPod, Vast.ai, VPS GPU, atau tunnel HTTPS lokal), sekaligus menguji normalisasi teks Bahasa Indonesia secara langsung.
         </p>
         <div class="kpi-row">
-          <div class="kpi-box">
-            <div class="kpi-value mono">48 kHz</div>
-            <div class="kpi-label">VoxCPM 2 Native</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-value mono">id-ID</div>
-            <div class="kpi-label">NLP Normalizer</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-value mono">12 Styles</div>
-            <div class="kpi-label">Voice Direction</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-value mono">31 Tests</div>
-            <div class="kpi-label">Verified Release</div>
-          </div>
+          <div class="kpi-box"><div class="kpi-value mono">48 kHz</div><div class="kpi-label">VoxCPM 2 Native</div></div>
+          <div class="kpi-box"><div class="kpi-value mono">id-ID</div><div class="kpi-label">NLP Normalizer</div></div>
+          <div class="kpi-box"><div class="kpi-value mono">12 Styles</div><div class="kpi-label">Voice Direction</div></div>
+          <div class="kpi-box"><div class="kpi-value mono">34 Tests</div><div class="kpi-label">Verified Release</div></div>
         </div>
       </div>
 
@@ -527,7 +453,7 @@
           Koneksi Cloud GPU Backend
         </h2>
         <p class="section-desc">
-          GitHub Pages menyajikan UI statis. Masukkan URL server OVE FastAPI Anda (HTTPS) untuk mengaktifkan sintesis suara dan akses profil suara jarak jauh.
+          Masukkan URL server OVE FastAPI Anda (HTTPS) untuk mengaktifkan sintesis suara jarak jauh dan pemuatan profil suara.
         </p>
         <div class="field-group">
           <label for="apiUrlInput">URL Endpoint OVE Backend</label>
@@ -536,6 +462,11 @@
         <div class="field-group">
           <label for="apiTokenInput">Bearer Token (Opsional)</label>
           <input id="apiTokenInput" type="password" placeholder="Token otorisasi server" />
+        </div>
+        <div id="corsHelper" class="notice-bar" hidden>
+          <div><strong>Tips Diagnostik CORS:</strong> Pastikan server FastAPI mengizinkan origin halaman ini:</div>
+          <div class="mono" id="corsOriginText" style="margin-top:4px;font-size:11px"></div>
+          <button class="chip-btn" id="copyCorsBtn" type="button" style="margin-top:6px">Salin Konfigurasi CORS</button>
         </div>
         <div class="btn-row">
           <button class="btn btn-primary" id="connectBtn" type="button">Hubungkan &amp; Uji Server</button>
@@ -551,16 +482,40 @@
           Cloud Synthesis Console
         </h2>
         <p class="section-desc">
-          Mengirim permintaan sintesis nyata ke <span class="mono">POST /api/v1/generations</span> pada backend yang terhubung. Tidak ada audio tiruan apabila server belum terhubung.
+          Mengirim permintaan sintesis nyata ke <span class="mono">POST /api/v1/generations</span> dan memantau progres via WebSocket.
         </p>
         <div class="notice-bar" id="cloudStatusMessage">
           Belum terhubung ke server backend. Hubungkan URL FastAPI OVE di panel atas untuk memuat daftar suara dan menjalankan sintesis.
         </div>
+        <div class="progress-track" id="jobProgressWrap" hidden>
+          <div class="progress-fill" id="jobProgressBar"></div>
+        </div>
+        <div class="field-row-2">
+          <div class="field-group">
+            <label for="voiceSelect">Profil Suara</label>
+            <select id="voiceSelect" disabled>
+              <option value="">Default VoxCPM 2</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="styleSelect">Gaya Narasi</label>
+            <select id="styleSelect">
+              <option value="documentary">Documentary</option>
+              <option value="storytelling">Storytelling</option>
+              <option value="news">News Anchor</option>
+              <option value="conversational">Conversational</option>
+              <option value="cinematic">Cinematic</option>
+            </select>
+          </div>
+        </div>
         <div class="field-group">
-          <label for="voiceSelect">Profil Suara (Dari Backend Terhubung)</label>
-          <select id="voiceSelect" disabled>
-            <option value="">Default VoxCPM 2 (Tanpa Voice Profile)</option>
-          </select>
+          <label for="cfgSlider">Expression CFG: <span class="mono" id="cfgValueLabel">2.0</span></label>
+          <input id="cfgSlider" type="range" min="1.0" max="3.5" step="0.1" value="2.0" />
+        </div>
+        <div class="chip-row" aria-label="Contoh naskah TTS">
+          <button class="chip-btn" type="button" data-target="tts" data-sample="Selamat datang di Overthinker Voice Engine. Total anggaran hari ini Rp150.000 pada pukul 08.30 WIB.">Berita</button>
+          <button class="chip-btn" type="button" data-target="tts" data-sample="Di balik kabut pegunungan Nusantara, tersimpan kisah perjalanan panjang para perintis.">Dokumenter</button>
+          <button class="chip-btn" type="button" data-target="tts" data-sample="Pembayaran sebesar Rp2.500.000 jatuh tempo tgl. 25 Desember pukul 14.00 WITA.">Nominal &amp; Jam</button>
         </div>
         <div class="field-group">
           <label for="ttsInput">Teks Bahasa Indonesia</label>
@@ -568,8 +523,13 @@
         </div>
         <div id="audioResultWrap" hidden>
           <audio id="audioPlayer" controls></audio>
+          <canvas id="waveCanvas" class="wave-canvas" width="560" height="56"></canvas>
         </div>
-        <div class="btn-row">
+        <div id="historyWrap" hidden>
+          <label style="display:block;margin-top:10px">Riwayat Sintesis Sesi</label>
+          <div class="history-list" id="historyList"></div>
+        </div>
+        <div class="btn-row" style="margin-top:12px">
           <button class="btn btn-primary" id="synthesizeBtn" type="button">Sintesis Suara</button>
         </div>
       </div>
@@ -580,14 +540,18 @@
           Indonesian NLP Normalizer Sandbox
         </h2>
         <p class="section-desc">
-          Berjalan langsung di browser untuk menguji normalisasi mata uang (<span class="mono">Rp</span>), angka, penanda waktu (<span class="mono">WIB/WITA/WIT</span>), dan singkatan Bahasa Indonesia.
+          Menyorot perubahan teks (<span class="mono">Rp</span>, angka, <span class="mono">WIB/WITA/WIT</span>, dan singkatan) secara langsung.
         </p>
+        <div class="chip-row" aria-label="Contoh naskah NLP">
+          <button class="chip-btn" type="button" data-target="nlp" data-sample="Pada tgl. 17 Agustus 2026 pukul 08.30 WIB, tagihan sebesar Rp150.000 telah dibayar oleh tim DPR dll.">Lengkap</button>
+          <button class="chip-btn" type="button" data-target="nlp" data-sample="Hubungi 081234567890 atau Jl. Merdeka no. 12 sebelum pukul 17.45 WIT.">Guard HP &amp; Waktu</button>
+        </div>
         <div class="field-group">
           <label for="nlpInput">Teks Masukan</label>
           <textarea id="nlpInput">Pada tgl. 17 Agustus 2026 pukul 08.30 WIB, tagihan sebesar Rp150.000 telah dibayar oleh tim DPR dll.</textarea>
         </div>
         <div class="field-group">
-          <label>Hasil Normalisasi</label>
+          <label>Hasil Normalisasi (Diff Highlight)</label>
           <div class="output-box" id="nlpOutput">Klik tombol Normalisasi Teks untuk melihat hasil.</div>
         </div>
         <div class="btn-row">
@@ -602,71 +566,85 @@
         <span class="mono" style="font-size:12px;color:var(--text-muted)">docs/ • v0.1.0</span>
       </div>
       <div class="grid-3">
-        <a class="doc-card" href="architecture/ARCHITECTURE.md">
+        <button class="doc-card" type="button" data-doc="architecture/ARCHITECTURE.md" data-title="Architecture Guide">
           <div class="doc-card-head">
             <img class="doc-icon" src="assets/icons/architecture.svg" alt="" />
             <div class="doc-title">Architecture Guide</div>
           </div>
           <p class="doc-desc">Orkestrasi model-independent, penyimpanan local-first, dan skema 15 tabel SQLite.</p>
           <div class="doc-meta mono">architecture/ARCHITECTURE.md</div>
-        </a>
+        </button>
 
-        <a class="doc-card" href="api/API_REFERENCE.md">
+        <button class="doc-card" type="button" data-doc="api/API_REFERENCE.md" data-title="API Reference (/api/v1)">
           <div class="doc-card-head">
             <img class="doc-icon" src="assets/icons/api.svg" alt="" />
             <div class="doc-title">API Reference (/api/v1)</div>
           </div>
           <p class="doc-desc">Kontrak endpoint lengkap Fase 01–12 untuk voice cloning, NLP, direction, dan audio studio.</p>
           <div class="doc-meta mono">api/API_REFERENCE.md</div>
-        </a>
+        </button>
 
-        <a class="doc-card" href="models/MODEL_INSTALLATION.md">
+        <button class="doc-card" type="button" data-doc="models/MODEL_INSTALLATION.md" data-title="Model Installation">
           <div class="doc-card-head">
             <img class="doc-icon" src="assets/icons/model-engine.svg" alt="" />
             <div class="doc-title">Model Installation</div>
           </div>
           <p class="doc-desc">Panduan instalasi baseline model VoxCPM 2 (Apache-2.0, 48 kHz) dan syarat hardware.</p>
           <div class="doc-meta mono">models/MODEL_INSTALLATION.md</div>
-        </a>
+        </button>
 
-        <a class="doc-card" href="development/INDONESIAN_NLP_GUIDE.md">
+        <button class="doc-card" type="button" data-doc="development/INDONESIAN_NLP_GUIDE.md" data-title="Indonesian NLP Guide">
           <div class="doc-card-head">
             <img class="doc-icon" src="assets/icons/indonesian-nlp.svg" alt="" />
             <div class="doc-title">Indonesian NLP Guide</div>
           </div>
           <p class="doc-desc">Aturan normalisasi angka, mata uang, tanggal, waktu, context-aware guards, dan kamus kustom.</p>
           <div class="doc-meta mono">development/INDONESIAN_NLP_GUIDE.md</div>
-        </a>
+        </button>
 
-        <a class="doc-card" href="models/BENCHMARK_AND_FINETUNING.md">
+        <button class="doc-card" type="button" data-doc="models/BENCHMARK_AND_FINETUNING.md" data-title="Benchmark & Fine-Tuning">
           <div class="doc-card-head">
             <img class="doc-icon" src="assets/icons/benchmark.svg" alt="" />
             <div class="doc-title">Benchmark &amp; Fine-Tuning</div>
           </div>
           <p class="doc-desc">Korpus evaluasi Bahasa Indonesia, pengukuran RTF/SNR, dan persiapan dataset bebas kebocoran.</p>
           <div class="doc-meta mono">models/BENCHMARK_AND_FINETUNING.md</div>
-        </a>
+        </button>
 
-        <a class="doc-card" href="development/DEVELOPMENT.md">
+        <button class="doc-card" type="button" data-doc="assets/BRAND_AND_ICONS.md" data-title="Brand Identity & Icons">
           <div class="doc-card-head">
-            <img class="doc-icon" src="assets/icons/terminal.svg" alt="" />
-            <div class="doc-title">Development &amp; QA</div>
+            <img class="doc-icon" src="assets/ove-icon.svg" alt="" />
+            <div class="doc-title">Brand Identity &amp; Icons</div>
           </div>
-          <p class="doc-desc">Setup lingkungan pengembangan lokal, Tauri 2 desktop, dan gerbang verifikasi rilis.</p>
-          <div class="doc-meta mono">development/DEVELOPMENT.md</div>
-        </a>
+          <p class="doc-desc">Filosofi monogram OVE, spesifikasi warna resmi, dan katalog 13 ikon modul SVG.</p>
+          <div class="doc-meta mono">assets/BRAND_AND_ICONS.md</div>
+        </button>
       </div>
     </section>
   </main>
 
+  <div class="mobile-sticky-bar">
+    <button class="btn btn-primary" id="mobileSynthBtn" type="button">Sintesis Suara</button>
+    <button class="btn btn-secondary" id="mobileNormBtn" type="button">Normalisasi</button>
+  </div>
+
+  <div class="modal-backdrop" id="docModal" hidden>
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+        <strong id="docModalTitle">Dokumentasi</strong>
+        <div style="display:flex;gap:8px">
+          <a class="btn btn-secondary" id="docModalLink" href="#" target="_blank" rel="noreferrer" style="height:32px;padding:0 12px;font-size:12px">Buka File Asli</a>
+          <button class="btn btn-secondary" id="docModalClose" type="button" style="height:32px;padding:0 12px;font-size:12px">Tutup</button>
+        </div>
+      </div>
+      <pre class="output-box mono" id="docModalBody" style="max-height:58vh;overflow:auto;font-size:12px"></pre>
+    </div>
+  </div>
+
   <script>
     (function () {
       const root = document.documentElement;
-      const savedTheme = localStorage.getItem("ove_pages_theme");
-      if (savedTheme === "light") {
-        root.classList.remove("dark");
-      }
-
+      if (localStorage.getItem("ove_pages_theme") === "light") root.classList.remove("dark");
       document.getElementById("themeToggle").addEventListener("click", () => {
         root.classList.toggle("dark");
         localStorage.setItem("ove_pages_theme", root.classList.contains("dark") ? "dark" : "light");
@@ -676,16 +654,47 @@
       const apiTokenInput = document.getElementById("apiTokenInput");
       const connectionDot = document.getElementById("connectionDot");
       const connectionLabel = document.getElementById("connectionLabel");
+      const gpuPill = document.getElementById("gpuPill");
+      const gpuLabel = document.getElementById("gpuLabel");
+      const latencyLabel = document.getElementById("latencyLabel");
+      const corsHelper = document.getElementById("corsHelper");
+      const corsOriginText = document.getElementById("corsOriginText");
       const cloudStatusMessage = document.getElementById("cloudStatusMessage");
       const voiceSelect = document.getElementById("voiceSelect");
+      const styleSelect = document.getElementById("styleSelect");
+      const cfgSlider = document.getElementById("cfgSlider");
+      const cfgValueLabel = document.getElementById("cfgValueLabel");
+      const jobProgressWrap = document.getElementById("jobProgressWrap");
+      const jobProgressBar = document.getElementById("jobProgressBar");
       const audioResultWrap = document.getElementById("audioResultWrap");
       const audioPlayer = document.getElementById("audioPlayer");
+      const waveCanvas = document.getElementById("waveCanvas");
+      const historyWrap = document.getElementById("historyWrap");
+      const historyList = document.getElementById("historyList");
+
+      const corsEnvValue = "OVE_CORS_ORIGINS=" + window.location.origin;
+      corsOriginText.textContent = corsEnvValue;
+
+      cfgSlider.addEventListener("input", () => { cfgValueLabel.textContent = cfgSlider.value; });
+
+      document.querySelectorAll(".chip-btn[data-sample]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target === "tts" ? "ttsInput" : "nlpInput";
+          document.getElementById(targetId).value = btn.dataset.sample;
+        });
+      });
+
+      document.getElementById("copyCorsBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(corsEnvValue);
+          cloudStatusMessage.textContent = "Konfigurasi CORS disalin ke clipboard.";
+        } catch (_) {}
+      });
 
       let activeBaseUrl = localStorage.getItem("ove_cloud_api_url") || "";
       let activeToken = "";
-      if (activeBaseUrl) {
-        apiUrlInput.value = activeBaseUrl;
-      }
+      const sessionHistory = [];
+      if (activeBaseUrl) apiUrlInput.value = activeBaseUrl;
 
       function buildHeaders(json = true) {
         const headers = {};
@@ -694,11 +703,67 @@
         return headers;
       }
 
-      function setDisconnected(msg) {
+      function setDisconnected(msg, showCors = false) {
         connectionDot.classList.remove("connected");
         connectionLabel.textContent = "Disconnected";
+        gpuPill.hidden = true;
         voiceSelect.disabled = true;
+        corsHelper.hidden = !showCors;
         cloudStatusMessage.textContent = msg;
+      }
+
+      async function drawWaveformFromUrl(url) {
+        const ctx = waveCanvas.getContext("2d");
+        ctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+        try {
+          const res = await fetch(url, { headers: buildHeaders(false) });
+          const buf = await res.arrayBuffer();
+          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const decoded = await audioCtx.decodeAudioData(buf);
+          const data = decoded.getChannelData(0);
+          const bars = 80;
+          const step = Math.max(1, Math.floor(data.length / bars));
+          const mid = waveCanvas.height / 2;
+          ctx.fillStyle = "#10B981";
+          for (let i = 0; i < bars; i++) {
+            let peak = 0;
+            for (let j = 0; j < step; j++) {
+              const v = Math.abs(data[i * step + j] || 0);
+              if (v > peak) peak = v;
+            }
+            const h = Math.max(4, peak * (waveCanvas.height - 10));
+            ctx.fillRect(i * 7 + 2, mid - h / 2, 4, h);
+          }
+          await audioCtx.close();
+        } catch (_) {
+          ctx.fillStyle = "#34D399";
+          ctx.fillRect(12, 26, waveCanvas.width - 24, 4);
+        }
+      }
+
+      function renderHistory() {
+        if (sessionHistory.length === 0) return;
+        historyWrap.hidden = false;
+        historyList.innerHTML = "";
+        for (const item of sessionHistory) {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          const label = document.createElement("span");
+          label.textContent = item.time + " • " + item.snippet;
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "chip-btn";
+          playBtn.textContent = "Putar";
+          playBtn.addEventListener("click", () => {
+            audioPlayer.src = item.url;
+            audioResultWrap.hidden = false;
+            void drawWaveformFromUrl(item.url);
+            void audioPlayer.play();
+          });
+          row.appendChild(label);
+          row.appendChild(playBtn);
+          historyList.appendChild(row);
+        }
       }
 
       async function connectBackend() {
@@ -712,16 +777,29 @@
         localStorage.setItem("ove_cloud_api_url", activeBaseUrl);
         cloudStatusMessage.textContent = "Menghubungi " + activeBaseUrl + "/health ...";
 
+        const t0 = performance.now();
         try {
           const healthRes = await fetch(activeBaseUrl + "/health", { headers: buildHeaders(false) });
           if (!healthRes.ok) throw new Error("HTTP " + healthRes.status);
           const healthData = await healthRes.json();
+          const latency = Math.round(performance.now() - t0);
 
           connectionDot.classList.add("connected");
           connectionLabel.textContent = "Connected (" + (healthData.version || "OVE") + ")";
+          corsHelper.hidden = true;
+          latencyLabel.textContent = latency + "ms";
+          gpuPill.hidden = false;
+
+          try {
+            const sysRes = await fetch(activeBaseUrl + "/api/v1/system/status", { headers: buildHeaders(false) });
+            if (sysRes.ok) {
+              const sys = await sysRes.json();
+              gpuLabel.textContent = sys.hardware.gpu_name || sys.hardware.gpu_backend || "CPU";
+            }
+          } catch (_) {}
 
           const voicesRes = await fetch(activeBaseUrl + "/api/v1/voices", { headers: buildHeaders(false) });
-          voiceSelect.innerHTML = '<option value="">Default VoxCPM 2 (Tanpa Voice Profile)</option>';
+          voiceSelect.innerHTML = '<option value="">Default VoxCPM 2</option>';
           if (voicesRes.ok) {
             const voices = await voicesRes.json();
             for (const v of voices) {
@@ -731,12 +809,10 @@
               voiceSelect.appendChild(opt);
             }
             cloudStatusMessage.textContent = "Terhubung ke " + activeBaseUrl + ". " + voices.length + " profil suara dimuat.";
-          } else {
-            cloudStatusMessage.textContent = "Terhubung ke " + activeBaseUrl + ".";
           }
           voiceSelect.disabled = false;
         } catch (err) {
-          setDisconnected("Gagal terhubung ke " + activeBaseUrl + ": " + err.message);
+          setDisconnected("Gagal terhubung ke " + activeBaseUrl + ": " + err.message, true);
         }
       }
 
@@ -751,7 +827,22 @@
         setDisconnected("Koneksi diputus. Hubungkan server OVE FastAPI untuk menjalankan sintesis cloud.");
       });
 
-      document.getElementById("synthesizeBtn").addEventListener("click", async () => {
+      function onAudioReady(assetId, snippet) {
+        const audioUrl = activeBaseUrl + "/api/v1/audio/" + assetId + "/file";
+        audioPlayer.src = audioUrl;
+        audioResultWrap.hidden = false;
+        jobProgressBar.style.width = "100%";
+        cloudStatusMessage.textContent = "Sintesis selesai. Audio 48 kHz siap diputar.";
+        sessionHistory.unshift({
+          time: new Date().toLocaleTimeString(),
+          snippet: snippet.slice(0, 42) + (snippet.length > 42 ? "..." : ""),
+          url: audioUrl
+        });
+        renderHistory();
+        void drawWaveformFromUrl(audioUrl);
+      }
+
+      async function synthesizeSpeech() {
         if (!activeBaseUrl || !connectionDot.classList.contains("connected")) {
           cloudStatusMessage.textContent = "Sintesis dibatalkan: hubungkan URL backend OVE FastAPI yang aktif terlebih dahulu.";
           return;
@@ -759,6 +850,8 @@
         const text = document.getElementById("ttsInput").value.trim();
         if (!text) return;
 
+        jobProgressWrap.hidden = false;
+        jobProgressBar.style.width = "10%";
         cloudStatusMessage.textContent = "Mengirim job sintesis ke backend...";
         try {
           const res = await fetch(activeBaseUrl + "/api/v1/generations", {
@@ -768,32 +861,60 @@
               model_slug: "voxcpm-2",
               voice_profile_id: voiceSelect.value || null,
               text: text,
-              normalize_indonesian: true
+              normalize_indonesian: true,
+              cfg_value: parseFloat(cfgSlider.value),
+              direction_settings: { style: styleSelect.value, pace: 1.0, intensity: 0.5, pause_ms: 200 }
             })
           });
           const job = await res.json();
           if (!res.ok) throw new Error((job.error && job.error.message) || ("HTTP " + res.status));
 
-          cloudStatusMessage.textContent = "Job dibuat (" + job.id + "), menunggu hasil audio...";
-          for (let i = 0; i < 60; i++) {
-            await new Promise((r) => setTimeout(r, 500));
-            const pollRes = await fetch(activeBaseUrl + "/api/v1/jobs/" + job.id, { headers: buildHeaders(false) });
-            const poll = await pollRes.json();
-            if (poll.status === "completed" && poll.audio_asset_id) {
-              audioPlayer.src = activeBaseUrl + "/api/v1/audio/" + poll.audio_asset_id + "/file";
-              audioResultWrap.hidden = false;
-              cloudStatusMessage.textContent = "Sintesis selesai. Audio 48 kHz siap diputar.";
-              return;
-            }
-            if (poll.status === "failed") {
-              throw new Error(poll.error_message || "Sintesis gagal di backend.");
+          cloudStatusMessage.textContent = "Memantau job " + job.id + "...";
+          const wsUrl = activeBaseUrl.replace(/^http/, "ws") + "/ws/jobs/" + job.id;
+          let wsHandled = false;
+          try {
+            await new Promise((resolve, reject) => {
+              const ws = new WebSocket(wsUrl);
+              ws.onmessage = (ev) => {
+                const msg = JSON.parse(ev.data);
+                if (typeof msg.progress_percent === "number") {
+                  jobProgressBar.style.width = Math.max(15, msg.progress_percent) + "%";
+                }
+                if (msg.status === "completed" && msg.audio_asset_id) {
+                  wsHandled = true;
+                  ws.close();
+                  onAudioReady(msg.audio_asset_id, text);
+                  resolve();
+                } else if (msg.status === "failed") {
+                  wsHandled = true;
+                  ws.close();
+                  reject(new Error(msg.error_message || "Sintesis gagal di backend."));
+                }
+              };
+              ws.onerror = () => reject(new Error("WS fallback"));
+            });
+          } catch (_) {
+            if (!wsHandled) {
+              for (let i = 0; i < 60; i++) {
+                await new Promise((r) => setTimeout(r, 500));
+                const pollRes = await fetch(activeBaseUrl + "/api/v1/jobs/" + job.id, { headers: buildHeaders(false) });
+                const poll = await pollRes.json();
+                jobProgressBar.style.width = Math.max(20, poll.progress_percent || 0) + "%";
+                if (poll.status === "completed" && poll.audio_asset_id) {
+                  onAudioReady(poll.audio_asset_id, text);
+                  return;
+                }
+                if (poll.status === "failed") throw new Error(poll.error_message || "Sintesis gagal.");
+              }
             }
           }
-          cloudStatusMessage.textContent = "Job masih berjalan di backend (" + job.id + ").";
         } catch (err) {
           cloudStatusMessage.textContent = "Gagal menjalankan sintesis: " + err.message;
         }
-      });
+      }
+
+      document.getElementById("synthesizeBtn").addEventListener("click", synthesizeSpeech);
+      document.getElementById("mobileSynthBtn").addEventListener("click", synthesizeSpeech);
 
       const UNITS = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
       function numToWords(n) {
@@ -833,9 +954,24 @@
         return out;
       }
 
-      document.getElementById("normalizeBtn").addEventListener("click", async () => {
-        const input = document.getElementById("nlpInput").value;
+      function renderDiffOutput(original, normalized) {
+        const origWords = new Set(original.toLowerCase().split(/\s+/));
         const outputEl = document.getElementById("nlpOutput");
+        outputEl.innerHTML = "";
+        for (const word of normalized.split(/(\s+)/)) {
+          if (/\S/.test(word) && !origWords.has(word.toLowerCase())) {
+            const span = document.createElement("span");
+            span.className = "diff-token";
+            span.textContent = word;
+            outputEl.appendChild(span);
+          } else {
+            outputEl.appendChild(document.createTextNode(word));
+          }
+        }
+      }
+
+      async function runNormalize() {
+        const input = document.getElementById("nlpInput").value;
         if (activeBaseUrl && connectionDot.classList.contains("connected")) {
           try {
             const res = await fetch(activeBaseUrl + "/api/v1/nlp/normalize", {
@@ -845,12 +981,36 @@
             });
             if (res.ok) {
               const data = await res.json();
-              outputEl.textContent = data.normalized_text;
+              renderDiffOutput(input, data.normalized_text);
               return;
             }
           } catch (_) {}
         }
-        outputEl.textContent = normalizeIndonesianClient(input);
+        renderDiffOutput(input, normalizeIndonesianClient(input));
+      }
+
+      document.getElementById("normalizeBtn").addEventListener("click", runNormalize);
+      document.getElementById("mobileNormBtn").addEventListener("click", runNormalize);
+
+      const docModal = document.getElementById("docModal");
+      const docModalTitle = document.getElementById("docModalTitle");
+      const docModalBody = document.getElementById("docModalBody");
+      const docModalLink = document.getElementById("docModalLink");
+      document.getElementById("docModalClose").addEventListener("click", () => { docModal.hidden = true; });
+      document.querySelectorAll(".doc-card[data-doc]").forEach((card) => {
+        card.addEventListener("click", async () => {
+          const path = card.dataset.doc;
+          docModalTitle.textContent = card.dataset.title;
+          docModalLink.href = path;
+          docModalBody.textContent = "Memuat " + path + " ...";
+          docModal.hidden = false;
+          try {
+            const res = await fetch(path);
+            docModalBody.textContent = res.ok ? await res.text() : "Gagal memuat " + path;
+          } catch (err) {
+            docModalBody.textContent = "Tidak dapat memuat pratinjau: " + err.message;
+          }
+        });
       });
     })();
   </script>
