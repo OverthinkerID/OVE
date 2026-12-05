@@ -20,6 +20,19 @@ DELIVERY_STYLES: dict[str, str] = {
     "whispering": "quiet, breathy whispering delivery",
 }
 
+EMOTION_DESCRIPTORS: dict[str, str] = {
+    "neutral": "",
+    "calm": "steady, composed, reassuring emotional tone",
+    "happy": "bright, warm, cheerful emotional tone",
+    "sad": "soft, subdued, melancholic emotional tone",
+    "angry": "intense, sharp, forceful emotional tone",
+    "fearful": "tense, trembling, anxious emotional tone",
+    "empathetic": "gentle, caring, compassionate emotional tone",
+    "suspenseful": "tense, hushed, suspenseful emotional tone",
+    "enthusiastic": "energetic, upbeat, lively emotional tone",
+    "authoritative": "confident, commanding, authoritative emotional tone",
+}
+
 MODEL_DIRECTION_CAPABILITIES: dict[str, dict[str, Any]] = {
     "voxcpm-2": {
         "native_styles": [
@@ -36,8 +49,21 @@ MODEL_DIRECTION_CAPABILITIES: dict[str, dict[str, Any]] = {
             "dramatic",
         ],
         "unsupported_styles": ["whispering"],
+        "native_emotions": [
+            "neutral",
+            "calm",
+            "happy",
+            "sad",
+            "angry",
+            "fearful",
+            "empathetic",
+            "suspenseful",
+            "enthusiastic",
+            "authoritative",
+        ],
         "native_controls": [
             "delivery_style_prompt",
+            "emotion_prompt",
             "expression_intensity_cfg",
             "paragraph_direction",
         ],
@@ -46,6 +72,7 @@ MODEL_DIRECTION_CAPABILITIES: dict[str, dict[str, Any]] = {
     "fish-speech": {
         "native_styles": list(DELIVERY_STYLES.keys()),
         "unsupported_styles": [],
+        "native_emotions": list(EMOTION_DESCRIPTORS.keys()),
         "native_controls": ["emotion_marker", "delivery_style_prompt"],
         "post_processing_controls": ["speaking_pace", "pause_duration_ms"],
     },
@@ -56,6 +83,7 @@ MODEL_DIRECTION_CAPABILITIES: dict[str, dict[str, Any]] = {
 class DirectionPlan:
     model_slug: str
     style: str
+    emotion: str
     pace: float
     intensity: float
     pause_ms: int
@@ -77,7 +105,8 @@ def resolve_direction_plan(
 ) -> DirectionPlan:
     cfg = settings or {}
     style = str(cfg.get("style", "documentary")).lower()
-    pace = float(cfg.get("pace", 1.0))
+    emotion = str(cfg.get("emotion", "neutral")).lower()
+    pace = float(cfg.get("speaking_rate", cfg.get("pace", 1.0)))
     pace = max(0.75, min(1.35, pace))
     intensity = float(cfg.get("intensity", 0.5))
     intensity = max(0.0, min(1.0, intensity))
@@ -91,6 +120,7 @@ def resolve_direction_plan(
         {
             "native_styles": [],
             "unsupported_styles": list(DELIVERY_STYLES.keys()),
+            "native_emotions": [],
             "native_controls": [],
             "post_processing_controls": ["speaking_pace", "pause_duration_ms"],
         },
@@ -109,6 +139,17 @@ def resolve_direction_plan(
         unsupported.append(f"Style '{style}' is not natively supported by '{model_slug}'.")
     else:
         unsupported.append(f"Unknown delivery style '{style}'.")
+
+    if emotion != "neutral":
+        if emotion in caps.get("native_emotions", []):
+            emo_desc = EMOTION_DESCRIPTORS.get(emotion, "")
+            if emo_desc:
+                native_prompt_parts.append(emo_desc)
+            native_applied.append(f"emotion:{emotion}")
+        elif emotion in EMOTION_DESCRIPTORS:
+            unsupported.append(f"Emotion '{emotion}' is not natively supported by '{model_slug}'.")
+        else:
+            unsupported.append(f"Unknown emotion '{emotion}'.")
 
     if paragraph_direction and "paragraph_direction" in caps.get("native_controls", []):
         native_prompt_parts.append(paragraph_direction)
@@ -132,6 +173,7 @@ def resolve_direction_plan(
     return DirectionPlan(
         model_slug=model_slug,
         style=style,
+        emotion=emotion,
         pace=pace,
         intensity=intensity,
         pause_ms=pause_ms,

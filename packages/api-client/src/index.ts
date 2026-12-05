@@ -6,6 +6,7 @@ import type {
   AudioEditPayload,
   CloudTestResult,
   DirectionPlan,
+  DirectionProfile,
   DirectionSettings,
   EngineInfo,
   GenerationJob,
@@ -668,6 +669,64 @@ export class OVEApiClient {
     return this.request("/api/v1/nlp/inspect", {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  }
+
+  getDirectionCapabilities(): Promise<{
+    styles: string[];
+    emotions: string[];
+    models: Record<string, unknown>;
+  }> {
+    return this.request("/api/v1/direction/capabilities");
+  }
+
+  listDirectionProfiles(projectId?: string): Promise<DirectionProfile[]> {
+    const query = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
+    return this.request<DirectionProfile[]>(`/api/v1/direction/profiles${query}`);
+  }
+
+  createDirectionProfile(payload: {
+    project_id?: string;
+    name: string;
+    style?: string;
+    emotion?: string;
+    speaking_rate?: number;
+    intensity?: number;
+    pause_ms?: number;
+    emphasis?: string;
+    timeline_cues?: Record<string, unknown>[];
+  }): Promise<DirectionProfile> {
+    return this.request<DirectionProfile>("/api/v1/direction/profiles", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  updateDirectionProfile(
+    profileId: string,
+    payload: Partial<{
+      name: string;
+      style: string;
+      emotion: string;
+      speaking_rate: number;
+      intensity: number;
+      pause_ms: number;
+      emphasis: string;
+      timeline_cues: Record<string, unknown>[];
+    }>,
+  ): Promise<DirectionProfile> {
+    return this.request<DirectionProfile>(
+      `/api/v1/direction/profiles/${encodeURIComponent(profileId)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  deleteDirectionProfile(profileId: string): Promise<void> {
+    return this.request<void>(`/api/v1/direction/profiles/${encodeURIComponent(profileId)}`, {
+      method: "DELETE",
     });
   }
 }

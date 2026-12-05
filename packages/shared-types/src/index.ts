@@ -171,6 +171,7 @@ export interface NLPNormalizeResult {
 
 export interface DirectionSettings {
   style: string;
+  emotion?: string;
   pace: number;
   intensity: number;
   pause_ms: number;
@@ -181,6 +182,7 @@ export interface DirectionSettings {
 export interface DirectionPlan {
   model_slug: string;
   style: string;
+  emotion?: string;
   pace: number;
   intensity: number;
   pause_ms: number;

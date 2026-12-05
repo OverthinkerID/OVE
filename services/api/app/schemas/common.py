@@ -250,6 +250,7 @@ class NLPNormalizeResponse(BaseModel):
 
 class DirectionSettings(BaseModel):
     style: str = Field(default="documentary")
+    emotion: str = Field(default="neutral")
     pace: float = Field(default=1.0, ge=0.75, le=1.35)
     intensity: float = Field(default=0.5, ge=0.0, le=1.0)
     pause_ms: int = Field(default=250, ge=0, le=2000)
@@ -265,6 +266,7 @@ class DirectionValidateRequest(BaseModel):
 class DirectionPlanResponse(BaseModel):
     model_slug: str
     style: str
+    emotion: str = "neutral"
     pace: float
     intensity: float
     pause_ms: int
@@ -275,6 +277,29 @@ class DirectionPlanResponse(BaseModel):
     native_applied: list[str]
     post_processing_applied: list[str]
     unsupported_controls: list[str]
+
+
+class DirectionProfileCreateRequest(BaseModel):
+    project_id: str | None = None
+    name: str = Field(..., min_length=1, max_length=150)
+    style: str = Field(default="documentary", max_length=80)
+    emotion: str = Field(default="neutral", max_length=80)
+    speaking_rate: float = Field(default=1.0, ge=0.75, le=1.35)
+    intensity: float = Field(default=0.5, ge=0.0, le=1.0)
+    pause_ms: int = Field(default=250, ge=0, le=2000)
+    emphasis: str = Field(default="moderate", max_length=40)
+    timeline_cues: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class DirectionProfileUpdateRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=150)
+    style: str | None = Field(default=None, max_length=80)
+    emotion: str | None = Field(default=None, max_length=80)
+    speaking_rate: float | None = Field(default=None, ge=0.75, le=1.35)
+    intensity: float | None = Field(default=None, ge=0.0, le=1.0)
+    pause_ms: int | None = Field(default=None, ge=0, le=2000)
+    emphasis: str | None = Field(default=None, max_length=40)
+    timeline_cues: list[dict[str, Any]] | None = None
 
 
 class VoicePresetCreateRequest(BaseModel):
