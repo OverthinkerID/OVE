@@ -13,7 +13,8 @@
   <a href="#-struktur-monorepo">Struktur Monorepo</a> •
   <a href="#-instalasi--menjalankan">Instalasi</a> •
   <a href="#-verifikasi--pengujian">Verifikasi</a> •
-  <a href="#-keamanan--privasi">Keamanan &amp; Privasi</a>
+  <a href="#-keamanan--privasi">Keamanan &amp; Privasi</a> •
+  <a href="#-changelog">Changelog</a>
 </p>
 
 </div>
@@ -229,6 +230,18 @@ Cakupan verifikasi:
 - **Validasi Endpoint Cloud & Audit Trail:** Endpoint cloud remote wajib menggunakan `https://`, token tidak pernah dicatat di log atau dikembalikan ke API, dan setiap peristiwa sensitif tercatat di tabel `audit_logs` (`/api/v1/system/audit-logs`).
 
 Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRIBUTING.md`](CONTRIBUTING.md) untuk detail lengkap.
+
+---
+
+<h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.0 (2026-12-05)
+- **Identitas & UI Overthinker Studio:** Monogram resmi `OVE`, 13 ikon modul SVG (`docs/assets/icons/`), palet Midnight Emerald, font `Plus Jakarta Sans` + `JetBrains Mono`, dan komponen kontrol gaya Overthinker Reels (`ReelsSelect`, `ReelsToggle`, `ReelsSlider`, `ReelsAudioPlayer`).
+- **GitHub Pages 2 Halaman:** Landing Page (`docs/index.html`) dengan **GSAP + ScrollTrigger** dan Cloud Studio Portal (`docs/studio.html`) lengkap dengan renderer Markdown, Table of Contents (TOC), WebSocket monitor, serta persistensi token sesi.
+- **Desktop Tauri 2 & Produktivitas Studio:** Ikon aplikasi macOS/Windows, workflow rilis GitHub Actions (`.github/workflows/desktop-release.yml`), auto-start & kontrol sidecar API, notifikasi toast, skeleton loader, perekam mikrofon + drag-and-drop, penanda trim playhead waveform, penguji kamus live, dan backup `.zip`.
+- **Platform Inti Fase 01–12:** VoxCPM 2 (`48 kHz`), Voice Cloning + Consent Governance, Indonesian NLP (`id-ID`), Voice Direction DSP (`12` gaya), Long-Form Narration Studio, Audio Editor (`WAV`/`FLAC`/`MP3`), dan Hybrid Local-First + Cloud GPU.
+
+Catatan perubahan lengkap tersedia di [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
