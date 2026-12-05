@@ -45,6 +45,15 @@ if "ove_id_normalizer" not in sys.modules:
     _NSPEC.loader.exec_module(_NMOD)
 _NORM = sys.modules["ove_id_normalizer"]
 
+_PIPELINE_PATH = Path(__file__).resolve().parents[5] / "engines" / "indonesian-nlp" / "pipeline.py"
+if "ove_id_pipeline" not in sys.modules:
+    _PSPEC = importlib.util.spec_from_file_location("ove_id_pipeline", _PIPELINE_PATH)
+    assert _PSPEC is not None and _PSPEC.loader is not None
+    _PMOD = importlib.util.module_from_spec(_PSPEC)
+    sys.modules["ove_id_pipeline"] = _PMOD
+    _PSPEC.loader.exec_module(_PMOD)
+_PIPE = sys.modules["ove_id_pipeline"]
+
 _MERGER_PATH = Path(__file__).resolve().parents[5] / "engines" / "audio-composer" / "merger.py"
 if "ove_audio_merger" not in sys.modules:
     _MSPEC = importlib.util.spec_from_file_location("ove_audio_merger", _MERGER_PATH)
@@ -57,20 +66,33 @@ _MERGER = sys.modules["ove_audio_merger"]
 scripts_router = APIRouter(tags=["scripts"])
 
 
-def _load_custom_rules(db: Session, language: str = "id-ID") -> list[dict[str, str]]:
+def _load_custom_rules(
+    db: Session, language: str = "id-ID", project_id: str | None = None
+) -> list[dict[str, str]]:
     rules = (
         db.execute(
             select(PronunciationRule).where(
                 PronunciationRule.is_enabled.is_(True),
                 PronunciationRule.language == language,
+                PronunciationRule.verification_status == "verified",
             )
         )
         .scalars()
         .all()
     )
     return [
-        {"pattern": r.pattern, "replacement": r.replacement, "rule_type": r.rule_type}
+        {
+            "pattern": r.pattern,
+            "replacement": r.replacement,
+            "rule_type": r.rule_type,
+            "language": r.language,
+            "category": r.category,
+            "source": r.source,
+            "verification_status": r.verification_status,
+            "project_id": r.project_id or "",
+        }
         for r in rules
+        if r.project_id is None or (project_id is not None and r.project_id == project_id)
     ]
 
 
@@ -161,13 +183,15 @@ def create_script(
     if project is None:
         raise NotFoundError("Project", project_id)
 
-    custom_rules = _load_custom_rules(db, language=project.language)
-    full_norm = _NORM.normalize_indonesian_text(payload.raw_text, custom_rules=custom_rules)
+    custom_rules = _load_custom_rules(db, language=project.language, project_id=project.id)
+    full_pipe = _PIPE.run_indonesian_nlp_pipeline(
+        payload.raw_text, custom_rules=custom_rules, project_id=project.id
+    )
     script = Script(
         project_id=project.id,
         title=payload.title.strip(),
         raw_text=payload.raw_text.strip(),
-        normalized_text=full_norm.normalized_text,
+        normalized_text=full_pipe.final_tts_text,
         version=1,
     )
     db.add(script)
@@ -181,9 +205,9 @@ def create_script(
         sentences = _NORM.segment_sentences(para)
         chunks = _semantic_chunk_sentences(sentences, max_chars=payload.max_chars_per_segment)
         for seg_idx, chunk_text in enumerate(chunks):
-            norm_chunk = _NORM.normalize_indonesian_text(
-                chunk_text, custom_rules=custom_rules
-            ).normalized_text
+            seg_pipe = _PIPE.run_indonesian_nlp_pipeline(
+                chunk_text, custom_rules=custom_rules, project_id=project.id
+            )
             db.add(
                 ScriptSegment(
                     script_id=script.id,
@@ -191,7 +215,7 @@ def create_script(
                     segment_index=seg_idx,
                     voice_profile_id=voice_id,
                     text=chunk_text,
-                    normalized_text=norm_chunk,
+                    normalized_text=seg_pipe.final_tts_text,
                     direction_settings=direction_dict,
                     status="pending",
                 )
@@ -216,7 +240,7 @@ def import_script(
     if project is None:
         raise NotFoundError("Project", project_id)
 
-    custom_rules = _load_custom_rules(db, language=project.language)
+    custom_rules = _load_custom_rules(db, language=project.language, project_id=project.id)
     default_voice = payload.voice_profile_id or project.default_voice_profile_id
 
     parsed_items: list[tuple[int, int, str, str | None]] = []
@@ -248,21 +272,23 @@ def import_script(
         raise ConflictError("No valid script lines found in imported content.")
 
     combined_raw = "\n".join(item[2] for item in parsed_items)
-    full_norm = _NORM.normalize_indonesian_text(combined_raw, custom_rules=custom_rules)
+    full_pipe = _PIPE.run_indonesian_nlp_pipeline(
+        combined_raw, custom_rules=custom_rules, project_id=project.id
+    )
     script = Script(
         project_id=project.id,
         title=payload.title.strip(),
         raw_text=combined_raw,
-        normalized_text=full_norm.normalized_text,
+        normalized_text=full_pipe.final_tts_text,
         version=1,
     )
     db.add(script)
     db.flush()
 
     for scene_i, seg_i, text_val, v_id in parsed_items:
-        norm_text = _NORM.normalize_indonesian_text(
-            text_val, custom_rules=custom_rules
-        ).normalized_text
+        seg_pipe = _PIPE.run_indonesian_nlp_pipeline(
+            text_val, custom_rules=custom_rules, project_id=project.id
+        )
         db.add(
             ScriptSegment(
                 script_id=script.id,
@@ -270,7 +296,7 @@ def import_script(
                 segment_index=seg_i,
                 voice_profile_id=v_id,
                 text=text_val,
-                normalized_text=norm_text,
+                normalized_text=seg_pipe.final_tts_text,
                 direction_settings={},
                 status="pending",
             )
@@ -372,11 +398,11 @@ def update_segment(
     project = db.execute(select(Project).where(Project.id == script.project_id)).scalar_one()
 
     if payload.text is not None and payload.text.strip() != seg.text:
-        custom_rules = _load_custom_rules(db, language=project.language)
+        custom_rules = _load_custom_rules(db, language=project.language, project_id=project.id)
         seg.text = payload.text.strip()
-        seg.normalized_text = _NORM.normalize_indonesian_text(
-            seg.text, custom_rules=custom_rules
-        ).normalized_text
+        seg.normalized_text = _PIPE.run_indonesian_nlp_pipeline(
+            seg.text, custom_rules=custom_rules, project_id=project.id
+        ).final_tts_text
         seg.status = "pending"
     if payload.voice_profile_id is not None:
         seg.voice_profile_id = payload.voice_profile_id or None
