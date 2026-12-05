@@ -2,6 +2,15 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.4] - 2026-12-05 — Official Tech Badges, Auto-Ducking BGM Mixer & Windows MSI Icon Fix
+
+### Added
+- **Official SVG Tech Badges (`docs/assets/badges/`, `README.md`):** Menambahkan 9 badge SVG lokal berikon resmi (`React 18`, `TypeScript`, `Tauri 2`, `FastAPI`, `PyTorch`, `SQLite`, `MIT License`, `id-ID First`, `v0.1.4`) di bawah logo `README.md`.
+- **Auto-Ducking Background Music Mixer (`engines/audio-composer/editor.py`):** Menambahkan `mix_narration_with_bgm` dengan deteksi amplop RMS ucapan agar musik latar otomatis mengecil saat narator berbicara.
+
+### Fixed
+- **Windows WiX MSI Bundler Icon (`apps/desktop/src-tauri/tauri.conf.json`):** Menambahkan daftar `bundle.icon` eksplisit (`icons/32x32.png`, `icons/128x128.png`, `icons/128x128@2x.png`, `icons/icon.icns`, `icons/icon.ico`) untuk memperbaiki error `Couldn't find a .ico icon` saat bundling `.msi`.
+
 ## [0.1.3] - 2026-12-05 — Storage Manager, Audio Metadata & Full Desktop Bundling
 
 ### Added

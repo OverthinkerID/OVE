@@ -172,3 +172,19 @@ def test_pronunciation_import_export_risk_analyzer_backup_telemetry_and_ws(
         assert "Doktor Fate" in norm
         assert "pukul delapan lewat tiga puluh menit" in norm
         assert "satu kuadriliun" in norm
+
+        # Verify inline pause cue, storage telemetry, and cache clear
+        pause_res = client.post(
+            "/api/v1/nlp/normalize",
+            json={"text": "Halo [jedah=400ms] selamat datang.", "language": "id-ID"},
+        )
+        assert pause_res.status_code == 200
+        assert "inline_pause" in pause_res.json()["applied_rules"]
+
+        storage = client.get("/api/v1/system/storage")
+        assert storage.status_code == 200
+        assert "database_bytes" in storage.json()
+
+        cleared = client.delete("/api/v1/system/cache")
+        assert cleared.status_code == 200
+        assert "removed_files" in cleared.json()

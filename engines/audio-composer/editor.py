@@ -143,3 +143,71 @@ def process_and_export_audio(
         "duration_seconds": round(duration_seconds, 3),
         "size_bytes": output_path.stat().st_size,
     }
+
+
+def mix_narration_with_bgm(
+    narration_path: Path,
+    bgm_path: Path,
+    output_path: Path,
+    bgm_gain_db: float = -14.0,
+    ducking_db: float = -8.0,
+    output_format: str = "wav",
+    target_sample_rate: int = 48000,
+) -> dict[str, int | float | str]:
+    """Mix voice narration with background music using RMS envelope auto-ducking."""
+    fmt = output_format.lower().strip()
+    if fmt not in SUPPORTED_EXPORT_FORMATS:
+        raise ValueError(f"Unsupported export format '{fmt}'. Use WAV, FLAC, or MP3.")
+
+    def _load_mono(path: Path) -> np.ndarray:
+        raw, sr = sf.read(str(path), dtype="float32", always_2d=False)
+        arr = np.asarray(raw, dtype=np.float32)
+        if arr.ndim == 2:
+            arr = np.asarray(np.mean(arr, axis=1, dtype=np.float32), dtype=np.float32)
+        if sr != target_sample_rate:
+            gcd = math.gcd(target_sample_rate, sr)
+            arr = resample_poly(arr, target_sample_rate // gcd, sr // gcd).astype(np.float32)
+        return arr
+
+    voice = _load_mono(narration_path)
+    bgm = _load_mono(bgm_path)
+    if voice.size == 0:
+        raise ValueError("Narration audio is empty.")
+    if bgm.size == 0:
+        raise ValueError("Background music audio is empty.")
+
+    if bgm.shape[0] < voice.shape[0]:
+        reps = math.ceil(voice.shape[0] / bgm.shape[0])
+        bgm = np.tile(bgm, reps)
+    bgm = bgm[: voice.shape[0]].copy()
+
+    # Smooth RMS speech activity envelope (50ms window)
+    win = max(1, int(target_sample_rate * 0.05))
+    pad = np.pad(np.abs(voice), (win // 2, win - 1 - win // 2))
+    env = np.convolve(pad, np.ones(win, dtype=np.float32) / float(win), mode="valid")
+    speech_active = np.clip((env - 0.015) / 0.05, 0.0, 1.0)
+
+    base_bgm_gain = 10.0 ** (bgm_gain_db / 20.0)
+    duck_factor = 10.0 ** (ducking_db / 20.0)
+    bgm_envelope = base_bgm_gain * (1.0 - speech_active * (1.0 - duck_factor))
+
+    mixed = (voice + bgm * bgm_envelope).astype(np.float32)
+    peak = float(np.max(np.abs(mixed))) if mixed.size > 0 else 0.0
+    if peak > 0.95:
+        mixed = (mixed * (0.95 / peak)).astype(np.float32)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if fmt == "wav":
+        sf.write(str(output_path), mixed, target_sample_rate, format="WAV", subtype="PCM_16")
+    elif fmt == "flac":
+        sf.write(str(output_path), mixed, target_sample_rate, format="FLAC")
+    else:
+        sf.write(str(output_path), mixed, target_sample_rate, format="MP3")
+
+    duration_seconds = float(mixed.shape[0]) / float(target_sample_rate)
+    return {
+        "audio_format": fmt,
+        "sample_rate": target_sample_rate,
+        "duration_seconds": round(duration_seconds, 3),
+        "size_bytes": output_path.stat().st_size,
+    }

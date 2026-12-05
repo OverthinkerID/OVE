@@ -1,12 +1,20 @@
 <div align="center">
 
-<img src="docs/assets/ove-icon.png" alt="Overthinker Voice Engine (OVE) Icon" width="84" />
-<br />
-<img src="docs/assets/ove-logo.svg" alt="Overthinker Voice Engine (OVE) Logo" width="420" />
+<img src="docs/assets/ove-logo.svg" alt="Overthinker Voice Engine (OVE) Logo" width="440" />
 
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
-**`MIT License`** • **`v0.1.3`** • **`id-ID First`** • **`Tauri 2 (Windows & macOS)`** • **`React + TypeScript`** • **`FastAPI + PyTorch`** • **`Local-First SQLite`**
+<p>
+  <img src="docs/assets/badges/version.svg" alt="Release v0.1.4" height="28" />
+  <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
+  <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
+  <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
+  <img src="docs/assets/badges/react.svg" alt="React 18" height="28" />
+  <img src="docs/assets/badges/typescript.svg" alt="TypeScript" height="28" />
+  <img src="docs/assets/badges/fastapi.svg" alt="FastAPI" height="28" />
+  <img src="docs/assets/badges/pytorch.svg" alt="PyTorch" height="28" />
+  <img src="docs/assets/badges/sqlite.svg" alt="SQLite" height="28" />
+</p>
 
 <p>
   <a href="#-fitur-utama">Fitur Utama</a> •
@@ -236,6 +244,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.4 (2026-12-05) — Official Tech Badges, Auto-Ducking BGM Mixer &amp; Windows MSI Icon Fix
+- **README &amp; Desktop Bundle:** Menambahkan 9 badge SVG berikon resmi (`React 18`, `TypeScript`, `Tauri 2`, `FastAPI`, `PyTorch`, `SQLite`, `MIT License`, `id-ID First`, `v0.1.4`) di bawah logo `README.md`, serta menambahkan array `bundle.icon` di `tauri.conf.json` agar bundler WiX MSI Windows menemukan `icon.ico`.
+- **Audio Composer:** Menambahkan fungsi *Background Music Auto-Ducking* (`mix_narration_with_bgm`) dan endpoint `POST /api/v1/audio/{audio_id}/mix-bgm` untuk mencampur narasi dengan musik latar.
 
 ### v0.1.3 (2026-12-05) — Storage Manager, Audio Metadata &amp; Full Desktop Bundling
 - **Ikon &amp; Versi:** Menampilkan ikon resmi `docs/assets/ove-icon.png` di header README serta menyinkronkan versi **`v0.1.3`** di seluruh monorepo (`package.json`, `pyproject.toml`, `config.py`, `tauri.conf.json`).
