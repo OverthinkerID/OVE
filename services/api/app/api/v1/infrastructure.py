@@ -3,8 +3,9 @@ from __future__ import annotations
 import time
 
 import httpx
-from database.schemas.models import AuditLog
+from database.schemas.models import AuditLog, GenerationJob
 from fastapi import APIRouter, Depends, Request
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
@@ -13,6 +14,7 @@ from app.schemas.common import (
     CloudTestResponse,
     HybridConfigResponse,
     HybridConfigUpdateRequest,
+    RuntimeStatusResponse,
 )
 
 router = APIRouter(prefix="/infrastructure", tags=["infrastructure"])
@@ -79,7 +81,8 @@ def update_hybrid_config(
 
 @router.post("/cloud/test", response_model=CloudTestResponse)
 def test_cloud_connection(request: Request) -> CloudTestResponse:
-    cfg = request.app.state.inference_manager.hybrid_config
+    manager = request.app.state.inference_manager
+    cfg = manager.hybrid_config
     if cfg.local_only:
         return CloudTestResponse(
             reachable=False,
@@ -99,7 +102,10 @@ def test_cloud_connection(request: Request) -> CloudTestResponse:
 
     start = time.perf_counter()
     try:
-        with httpx.Client(timeout=min(10.0, cfg.request_timeout_seconds)) as client:
+        client_kwargs: dict[str, object] = {"timeout": min(10.0, cfg.request_timeout_seconds)}
+        if manager.cloud_transport is not None:
+            client_kwargs["transport"] = manager.cloud_transport
+        with httpx.Client(**client_kwargs) as client:  # type: ignore[arg-type]
             resp = client.get(f"{cfg.cloud_endpoint}/health", headers=headers)
         latency_ms = round((time.perf_counter() - start) * 1000.0, 1)
         if resp.status_code < 400:
@@ -123,3 +129,30 @@ def test_cloud_connection(request: Request) -> CloudTestResponse:
             endpoint=cfg.cloud_endpoint,
             detail=f"Connection failed: {exc}",
         )
+
+
+@router.get("/runtime-status", response_model=RuntimeStatusResponse)
+def get_runtime_status(
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> RuntimeStatusResponse:
+    from scheduler.router import get_runtime_routing_summary
+
+    manager = request.app.state.inference_manager
+    summary = get_runtime_routing_summary(manager.hybrid_config, request.app.state.model_registry)
+    jobs = db.execute(select(GenerationJob.execution_route)).scalars().all()
+    counts: dict[str, int] = {}
+    for route in jobs:
+        key = str(route or "local")
+        counts[key] = counts.get(key, 0) + 1
+    return RuntimeStatusResponse(
+        mode=str(summary["mode"]),
+        local_only=bool(summary["local_only"]),
+        cloud_configured=bool(summary["cloud_configured"]),
+        cloud_endpoint=str(summary["cloud_endpoint"]),
+        allow_cloud_upload=bool(summary["allow_cloud_upload"]),
+        fallback_to_local=bool(summary["fallback_to_local"]),
+        loaded_local_models=list(summary["loaded_local_models"]),  # type: ignore[arg-type]
+        privacy_posture=str(summary["privacy_posture"]),
+        job_route_counts=counts,
+    )

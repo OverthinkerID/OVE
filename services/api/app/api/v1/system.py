@@ -12,7 +12,12 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
 from app.core.hardware import detect_hardware
-from app.schemas.common import AuditLogEntryResponse, HardwareSummary, SystemStatusResponse
+from app.schemas.common import (
+    AuditLogEntryResponse,
+    HardwareSummary,
+    QualityEvaluationRequest,
+    SystemStatusResponse,
+)
 
 router = APIRouter(prefix="/system", tags=["system"])
 
@@ -210,3 +215,78 @@ def get_system_diagnostics(
             "jobs": jobs_count,
         },
     }
+
+
+@router.post("/evaluate-quality")
+def evaluate_system_quality_endpoint(
+    payload: QualityEvaluationRequest,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    import importlib.util
+    import sys
+
+    from database.schemas.models import AudioAsset, VoiceReference
+    from fastapi import HTTPException
+
+    evaluator_path = (
+        Path(__file__).resolve().parents[5] / "engines" / "quality-evaluation" / "evaluator.py"
+    )
+    if "ove_quality_evaluator" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("ove_quality_evaluator", evaluator_path)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["ove_quality_evaluator"] = mod
+        spec.loader.exec_module(mod)
+    evaluator = sys.modules["ove_quality_evaluator"]
+
+    audio_path: Path | None = None
+    if payload.audio_asset_id:
+        asset = db.execute(
+            select(AudioAsset).where(AudioAsset.id == payload.audio_asset_id)
+        ).scalar_one_or_none()
+        if asset is None:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "ASSET_NOT_FOUND", "message": "Audio asset not found."},
+            )
+        audio_path = Path(asset.storage_path)
+
+    reference_path: Path | None = None
+    if payload.reference_voice_id:
+        ref = (
+            db.execute(
+                select(VoiceReference)
+                .where(VoiceReference.voice_profile_id == payload.reference_voice_id)
+                .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+            )
+            .scalars()
+            .first()
+        )
+        if ref is None:
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "VOICE_REF_NOT_FOUND", "message": "Voice reference not found."},
+            )
+        reference_path = Path(ref.storage_path)
+
+    jobs = db.execute(select(GenerationJob)).scalars().all()
+    route_counts: dict[str, int] = {}
+    for j in jobs:
+        key = str(j.execution_route or "local")
+        route_counts[key] = route_counts.get(key, 0) + 1
+
+    runtime_metrics = {
+        "local_only": request.app.state.inference_manager.hybrid_config.local_only,
+        "total_jobs": len(jobs),
+        "completed_jobs": sum(1 for j in jobs if j.status == "completed"),
+        "route_counts": route_counts,
+    }
+    return dict(
+        evaluator.evaluate_system_quality(
+            audio_path=audio_path,
+            reference_path=reference_path,
+            include_nlp_eval=payload.include_nlp_eval,
+            runtime_metrics=runtime_metrics,
+        )
+    )

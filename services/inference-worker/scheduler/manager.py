@@ -461,12 +461,25 @@ class InferenceManager:
                     info = sf.info(str(out_path))
                     sample_rate = int(info.samplerate)
                     duration_seconds = float(info.duration)
-                except Exception:
+                except Exception as cloud_exc:
                     if (
                         self.hybrid_config.fallback_to_local
                         and self.registry.get_state(model_slug).runtime_status == "loaded"
                     ):
                         route = "local_fallback"
+                        with self.session_factory() as audit_session:
+                            audit_session.add(
+                                AuditLog(
+                                    action="inference.fallback_to_local",
+                                    resource_type="generation_job",
+                                    resource_id=job_id,
+                                    details={
+                                        "model_slug": model_slug,
+                                        "reason": str(cloud_exc),
+                                    },
+                                )
+                            )
+                            audit_session.commit()
                     else:
                         raise
 

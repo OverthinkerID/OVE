@@ -74,6 +74,11 @@ def select_execution_route(
                 )
             raise RuntimeError("Cloud execution requested, but no cloud endpoint is configured.")
 
+        if not config.cloud_endpoint.strip().lower().startswith("https://"):
+            raise PermissionError(
+                "Cloud endpoint must use HTTPS to protect synthesis payloads and credentials."
+            )
+
         if has_private_audio and not config.allow_cloud_upload:
             raise PermissionError(
                 "Uploading private voice reference audio to cloud is blocked without explicit "
@@ -86,3 +91,27 @@ def select_execution_route(
         )
 
     raise ValueError(f"Unsupported execution route '{requested_route}'.")
+
+
+def get_runtime_routing_summary(config: HybridConfig, registry: ModelRegistry) -> dict[str, object]:
+    loaded_models = [
+        slug
+        for slug, state in registry._states.items()  # noqa: SLF001
+        if state.runtime_status == "loaded"
+    ]
+    return {
+        "mode": "local_only" if config.local_only else "hybrid",
+        "local_only": config.local_only,
+        "cloud_configured": bool(config.cloud_endpoint.strip()),
+        "cloud_endpoint": config.cloud_endpoint,
+        "allow_cloud_upload": config.allow_cloud_upload,
+        "fallback_to_local": config.fallback_to_local,
+        "loaded_local_models": loaded_models,
+        "privacy_posture": (
+            "strict_local"
+            if config.local_only
+            else (
+                "cloud_no_voice_upload" if not config.allow_cloud_upload else "cloud_upload_opt_in"
+            )
+        ),
+    }

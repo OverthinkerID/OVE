@@ -490,6 +490,31 @@ export class OVEApiClient {
     });
   }
 
+  getRuntimeStatus(): Promise<{
+    mode: string;
+    local_only: boolean;
+    cloud_configured: boolean;
+    cloud_endpoint: string;
+    allow_cloud_upload: boolean;
+    fallback_to_local: boolean;
+    loaded_local_models: string[];
+    privacy_posture: string;
+    job_route_counts: Record<string, number>;
+  }> {
+    return this.request("/api/v1/infrastructure/runtime-status");
+  }
+
+  evaluateQuality(payload: {
+    audio_asset_id?: string;
+    reference_voice_id?: string;
+    include_nlp_eval?: boolean;
+  } = {}): Promise<Record<string, unknown>> {
+    return this.request("/api/v1/system/evaluate-quality", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
   listAuditLogs(limit: number = 25): Promise<
     Array<{
       id: string;

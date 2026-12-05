@@ -660,3 +660,21 @@ class IntegratedComposeRequest(BaseModel):
     bgm_volume_db: float = Field(default=-12.0, ge=-48.0, le=6.0)
     sfx_asset_id: str | None = None
     sfx_start_ms: int = Field(default=0, ge=0)
+
+
+class QualityEvaluationRequest(BaseModel):
+    audio_asset_id: str | None = None
+    reference_voice_id: str | None = None
+    include_nlp_eval: bool = True
+
+
+class RuntimeStatusResponse(BaseModel):
+    mode: str
+    local_only: bool
+    cloud_configured: bool
+    cloud_endpoint: str
+    allow_cloud_upload: bool
+    fallback_to_local: bool
+    loaded_local_models: list[str] = Field(default_factory=list)
+    privacy_posture: str
+    job_route_counts: dict[str, int] = Field(default_factory=dict)
