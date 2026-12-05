@@ -136,3 +136,46 @@ def list_workspace_backups(request: Request) -> list[dict[str, Any]]:
         return []
     files = sorted(backups_dir.glob("ove_backup_*.zip"), reverse=True)
     return [{"filename": f.name, "size_bytes": f.stat().st_size} for f in files]
+
+
+def _dir_size_bytes(path: Path) -> int:
+    if not path.exists():
+        return 0
+    return sum(f.stat().st_size for f in path.rglob("*") if f.is_file())
+
+
+@router.get("/storage")
+def get_storage_usage(request: Request) -> dict[str, int]:
+    sp = request.app.state.storage_paths
+    return {
+        "models_bytes": _dir_size_bytes(sp.models),
+        "cache_bytes": _dir_size_bytes(sp.cache),
+        "voices_bytes": _dir_size_bytes(sp.voices),
+        "projects_bytes": _dir_size_bytes(sp.projects),
+        "backups_bytes": _dir_size_bytes(sp.backups),
+        "database_bytes": _dir_size_bytes(sp.database),
+    }
+
+
+@router.delete("/cache")
+def clear_workspace_cache(
+    request: Request, db: Session = Depends(get_db_session)
+) -> dict[str, int]:
+    cache_dir: Path = request.app.state.storage_paths.cache
+    removed_files = 0
+    reclaimed_bytes = 0
+    if cache_dir.exists():
+        for item in list(cache_dir.iterdir()):
+            if item.is_file():
+                reclaimed_bytes += item.stat().st_size
+                item.unlink(missing_ok=True)
+                removed_files += 1
+    db.add(
+        AuditLog(
+            action="workspace.cache_cleared",
+            resource_type="cache",
+            details={"removed_files": removed_files, "reclaimed_bytes": reclaimed_bytes},
+        )
+    )
+    db.commit()
+    return {"removed_files": removed_files, "reclaimed_bytes": reclaimed_bytes}

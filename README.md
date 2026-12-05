@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="docs/assets/ove-logo.svg" alt="Overthinker Voice Engine (OVE) Logo" width="460" />
+<img src="docs/assets/ove-icon.png" alt="Overthinker Voice Engine (OVE) Icon" width="84" />
+<br />
+<img src="docs/assets/ove-logo.svg" alt="Overthinker Voice Engine (OVE) Logo" width="420" />
 
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
-**`MIT License`** • **`v0.1.0`** • **`id-ID First`** • **`Tauri 2 (Windows & macOS)`** • **`React + TypeScript`** • **`FastAPI + PyTorch`** • **`Local-First SQLite`**
+**`MIT License`** • **`v0.1.3`** • **`id-ID First`** • **`Tauri 2 (Windows & macOS)`** • **`React + TypeScript`** • **`FastAPI + PyTorch`** • **`Local-First SQLite`**
 
 <p>
   <a href="#-fitur-utama">Fitur Utama</a> •
@@ -234,6 +236,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.3 (2026-12-05) — Storage Manager, Audio Metadata &amp; Full Desktop Bundling
+- **Ikon &amp; Versi:** Menampilkan ikon resmi `docs/assets/ove-icon.png` di header README serta menyinkronkan versi **`v0.1.3`** di seluruh monorepo (`package.json`, `pyproject.toml`, `config.py`, `tauri.conf.json`).
+- **Storage &amp; Audio:** Endpoint `GET /api/v1/system/storage` + `DELETE /api/v1/system/cache` beserta panel Disk Usage di `EnginesPage`, metadata RIFF/Vorbis pada ekspor `WAV`/`FLAC`, dukungan penanda jeda `[jedah=...ms]`, dan bundling penuh `.dmg`/`.msi`/`.exe` di workflow Desktop GitHub.
 
 ### v0.1.2 (2026-12-05) — Pre-Release Hardening, Curated Presets &amp; A/B Audio Tools
 - **Studio &amp; Audio:** Tombol preset kurasi Bahasa Indonesia (*Podcast Santai*, *Dokumenter Investigasi*, *Audiobook*, *Iklan Komersial*) dan tombol **A/B Compare** di Audio Editor.

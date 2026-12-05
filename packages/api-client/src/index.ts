@@ -449,4 +449,19 @@ export class OVEApiClient {
   getScriptSubtitleUrl(scriptId: string, format: "srt" | "vtt" = "srt"): string {
     return `${this.baseUrl}/api/v1/scripts/${encodeURIComponent(scriptId)}/subtitles?format=${format}`;
   }
+
+  getStorageUsage(): Promise<{
+    models_bytes: number;
+    cache_bytes: number;
+    voices_bytes: number;
+    projects_bytes: number;
+    backups_bytes: number;
+    database_bytes: number;
+  }> {
+    return this.request("/api/v1/system/storage");
+  }
+
+  clearCache(): Promise<{ removed_files: number; reclaimed_bytes: number }> {
+    return this.request("/api/v1/system/cache", { method: "DELETE" });
+  }
 }

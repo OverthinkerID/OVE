@@ -2,6 +2,15 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.3] - 2026-12-05 — Storage Manager, Audio Metadata & Full Desktop Bundling
+
+### Added
+- **Workspace Storage & Cache Manager (`services/api/app/api/v1/system.py`, `EnginesPage.tsx`):** Endpoint `GET /api/v1/system/storage` dan `DELETE /api/v1/system/cache` beserta panel pemantauan ukuran disk (`models`, `voices`, `projects`, `cache`) dan tombol **Clear Cache**.
+- **Audio Provenance Metadata (`engines/audio-composer/editor.py`):** Menanamkan tag metadata (`title`, `artist`, `comment`) pada ekspor `WAV` dan `FLAC`.
+- **Inline Pause Cue (`engines/indonesian-nlp/normalizer.py`):** Mengenali penanda `[jedah=...ms]` / `[pause=...ms]` di dalam naskah.
+- **Full Desktop Bundling (`.github/workflows/desktop-release.yml`):** Mengaktifkan pembuatan paket installer penuh `.dmg` (macOS) dan `.msi`/`.exe` (Windows) pada GitHub Actions.
+- **Icon & Version Sync:** Menambahkan `docs/assets/ove-icon.png` pada header `README.md` serta menyinkronkan versi `0.1.3` di `package.json`, `services/api/pyproject.toml`, `services/api/app/core/config.py`, dan `apps/desktop/src-tauri/tauri.conf.json`.
+
 ## [0.1.2] - 2026-12-05 — Pre-Release Hardening, Curated Presets & A/B Audio Tools
 
 ### Added

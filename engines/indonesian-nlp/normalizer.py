@@ -445,6 +445,11 @@ def normalize_indonesian_text(
     applied: list[str] = []
 
     working = original.replace("—", ", ").replace("–", ", ")
+    if re.search(r"\[(?:jedah|pause)\s*=\s*\d+\s*ms\]", working, re.IGNORECASE):
+        working = re.sub(
+            r"\s*\[(?:jedah|pause)\s*=\s*\d+\s*ms\]\s*", ", ", working, flags=re.IGNORECASE
+        )
+        applied.append("inline_pause")
     working = re.sub(r"[ \t]+", " ", working)
 
     working = _normalize_phone_numbers(working, applied)

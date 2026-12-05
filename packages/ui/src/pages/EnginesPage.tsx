@@ -1,4 +1,5 @@
 import { OVEApiClient } from "@ove/api-client";
+import { formatBytes } from "@ove/configuration";
 import { useEffect, useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
@@ -11,9 +12,29 @@ export function EnginesPage() {
   const { showToast } = useToast();
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [storage, setStorage] = useState<{
+    models_bytes: number;
+    cache_bytes: number;
+    voices_bytes: number;
+    projects_bytes: number;
+  } | null>(null);
+  const [clearingCache, setClearingCache] = useState(false);
 
   const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
   const hasDownloading = engines.some((e) => e.installation_status === "downloading");
+
+  const loadStorage = async () => {
+    try {
+      const usage = await client.getStorageUsage();
+      setStorage(usage);
+    } catch {
+      // ignore offline
+    }
+  };
+
+  useEffect(() => {
+    void loadStorage();
+  }, [client]);
 
   useEffect(() => {
     if (!hasDownloading) return;
@@ -29,6 +50,7 @@ export function EnginesPage() {
     try {
       await client.installEngine(slug);
       await refreshAll();
+      await loadStorage();
       showToast(`Unduhan engine ${slug} dimulai.`, "info");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to start model download";
@@ -68,6 +90,22 @@ export function EnginesPage() {
       showToast(msg, "error");
     } finally {
       setBusySlug(null);
+    }
+  };
+
+  const handleClearCache = async () => {
+    setClearingCache(true);
+    try {
+      const res = await client.clearCache();
+      await loadStorage();
+      showToast(
+        `Cache dibersihkan (${res.removed_files} file, ${formatBytes(res.reclaimed_bytes)}).`,
+        "success",
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal membersihkan cache", "error");
+    } finally {
+      setClearingCache(false);
     }
   };
 
@@ -193,6 +231,46 @@ export function EnginesPage() {
           );
         })}
       </div>
+
+      {storage ? (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
+          <div className="flex flex-wrap gap-5 text-xs">
+            <div>
+              <span className="text-[var(--ove-text-muted)]">Models: </span>
+              <span className="font-mono font-medium text-[var(--ove-text-primary)]">
+                {formatBytes(storage.models_bytes)}
+              </span>
+            </div>
+            <div>
+              <span className="text-[var(--ove-text-muted)]">Voices: </span>
+              <span className="font-mono font-medium text-[var(--ove-text-primary)]">
+                {formatBytes(storage.voices_bytes)}
+              </span>
+            </div>
+            <div>
+              <span className="text-[var(--ove-text-muted)]">Projects: </span>
+              <span className="font-mono font-medium text-[var(--ove-text-primary)]">
+                {formatBytes(storage.projects_bytes)}
+              </span>
+            </div>
+            <div>
+              <span className="text-[var(--ove-text-muted)]">Temp Cache: </span>
+              <span className="font-mono font-medium text-[var(--ove-text-primary)]">
+                {formatBytes(storage.cache_bytes)}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={clearingCache}
+            onClick={() => void handleClearCache()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-50"
+          >
+            <AppIcon name="Trash2" size={14} />
+            {clearingCache ? "Clearing..." : "Clear Cache"}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

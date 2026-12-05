@@ -98,9 +98,26 @@ def process_and_export_audio(
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if fmt == "wav":
-        sf.write(str(output_path), mono, target_sample_rate, format="WAV", subtype="PCM_16")
+        with sf.SoundFile(
+            str(output_path),
+            mode="w",
+            samplerate=target_sample_rate,
+            channels=1,
+            format="WAV",
+            subtype="PCM_16",
+        ) as wav_out:
+            wav_out.title = "Overthinker Voice Engine Export"
+            wav_out.artist = "Overthinker Studio"
+            wav_out.comment = "Synthesized locally by OVE (48 kHz)"
+            wav_out.write(mono)
     elif fmt == "flac":
-        sf.write(str(output_path), mono, target_sample_rate, format="FLAC")
+        with sf.SoundFile(
+            str(output_path), mode="w", samplerate=target_sample_rate, channels=1, format="FLAC"
+        ) as flac_out:
+            flac_out.title = "Overthinker Voice Engine Export"
+            flac_out.artist = "Overthinker Studio"
+            flac_out.comment = "Synthesized locally by OVE (48 kHz)"
+            flac_out.write(mono)
     else:
         sf.write(str(output_path), mono, target_sample_rate, format="MP3")
 
