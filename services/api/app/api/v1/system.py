@@ -32,7 +32,7 @@ def get_system_status(
         app_name=settings.app_name,
         version=settings.app_version,
         environment=settings.env,
-        phase="Phase 11 - Security, Privacy & Hardening",
+        phase="Phase 12 - Testing, QA & Release",
         status="ok" if db_ok else "degraded",
         local_only=settings.local_only,
         storage_root=str(storage_paths.root),

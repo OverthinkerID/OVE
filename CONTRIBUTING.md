@@ -23,6 +23,12 @@ Use Conventional Commits:
 
 ## Quality Checks
 
-Before committing:
-- Python: `ruff check .` and `pytest`
-- Frontend: `npm run typecheck` and `npm run lint`
+Before committing, run the full verification suite:
+
+```bash
+bash scripts/release/verify_release.sh
+```
+
+Individual checks:
+- Python: `.venv/bin/ruff format --check .`, `.venv/bin/ruff check .`, `.venv/bin/mypy services/api/app services/inference-worker engines database scripts/benchmark/run_benchmark.py scripts/benchmark/prepare_dataset.py`, and `.venv/bin/pytest -v`
+- Frontend: `npm run typecheck`, `npm run lint`, `npm test`, `npm run build:web`, and `npm run build:desktop`
