@@ -160,21 +160,51 @@ overthinker-voice-engine/
 - **Node.js 22+** & **npm**
 - **Rust / Cargo** (hanya diperlukan untuk kompilasi binary desktop Tauri 2)
 
-### 1. Setup Backend Python
+### 1. Setup Awal Otomatis (Opsional)
+Menyiapkan `.venv`, dependensi Python, migrasi SQLite, dan `npm install` sekaligus:
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e "services/api[dev]"
-alembic -c database/alembic.ini upgrade head
-uvicorn app.main:app --app-dir services/api --reload
+bash scripts/setup/dev-setup.sh
 ```
 
-### 2. Setup Frontend Web & Desktop
+### 2. Menjalankan Studio Lengkap (Backend API + Web Studio)
+Menyalakan backend FastAPI (`127.0.0.1:8765`) dan antarmuka Web (`http://localhost:5173`) dalam satu perintah:
+```bash
+bash scripts/setup/dev.sh
+```
+
+### 3. Menjalankan Secara Terpisah (Manual)
+> **Catatan macOS (`zsh`):** Jalankan perintah tanpa menambahkan komentar `# ...` di baris yang sama agar tidak ikut terbaca sebagai argumen oleh `npm` atau `vite`.
+
+**Backend Python (`127.0.0.1:8765`):**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e "services/api[dev]"
+alembic -c database/alembic.ini upgrade head
+uvicorn app.main:app --app-dir services/api --host 127.0.0.1 --port 8765 --reload
+```
+*(Untuk Windows PowerShell/CMD, aktifkan venv dengan `.venv\Scripts\activate`.)*
+
+**Frontend Web & Desktop (Tauri 2):**
 ```bash
 npm install
-npm run dev:web       # Menjalankan antarmuka web
-npm run build:desktop # Membangun bundle frontend desktop Tauri 2
 ```
+- **Mode dev Web** (pastikan backend API sudah aktif):
+  ```bash
+  npm run dev:web
+  ```
+- **Mode dev Desktop Tauri 2** (pastikan backend API sudah aktif):
+  ```bash
+  npm --workspace=@ove/desktop run tauri:dev
+  ```
+- **Build produksi Web:**
+  ```bash
+  npm run build:web
+  ```
+- **Build bundle frontend Desktop Tauri 2:**
+  ```bash
+  npm run build:desktop
+  ```
 
 ---
 
@@ -187,7 +217,7 @@ bash scripts/release/verify_release.sh
 ```
 
 Cakupan verifikasi:
-- **Python:** `ruff format --check`, `ruff check`, `mypy`, dan `pytest -v` (**31 passed** mencakup API contracts, persistensi restart, kloning suara, NLP Indonesia, voice direction DSP, narasi panjang, audio studio, hybrid routing, benchmark, keamanan, dan alur E2E).
+- **Python:** `ruff format --check`, `ruff check`, `mypy`, dan `pytest -v` (**34 passed** mencakup API contracts, persistensi restart, kloning suara, NLP Indonesia, voice direction DSP, narasi panjang, audio studio, hybrid routing, benchmark, keamanan, dan alur E2E).
 - **TypeScript / Frontend:** `npm run typecheck`, `npm run lint`, `npm test` (Vitest), `npm run build:web`, dan `npm run build:desktop`.
 
 ---
