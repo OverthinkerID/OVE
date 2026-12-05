@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+import importlib.util
+import sys
+import uuid
 from pathlib import Path
 
 from database.schemas.models import AudioAsset, GenerationJob, PronunciationRule
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
-from app.core.errors import ConflictError, NotFoundError, NotImplementedPhaseError
+from app.core.errors import ConflictError, NotFoundError, NotImplementedPhaseError, OVEError
 from app.schemas.common import (
+    AudioAssetResponse,
+    AudioEditRequest,
     AudioMergeRequest,
     GenerationCreateRequest,
     JobStatusResponse,
@@ -18,9 +23,49 @@ from app.schemas.common import (
     PronunciationRuleResponse,
 )
 
+_EDITOR_PATH = Path(__file__).resolve().parents[5] / "engines" / "audio-composer" / "editor.py"
+if "ove_audio_editor" not in sys.modules:
+    _ESPEC = importlib.util.spec_from_file_location("ove_audio_editor", _EDITOR_PATH)
+    assert _ESPEC is not None and _ESPEC.loader is not None
+    _EMOD = importlib.util.module_from_spec(_ESPEC)
+    sys.modules["ove_audio_editor"] = _EMOD
+    _ESPEC.loader.exec_module(_EMOD)
+_EDITOR = sys.modules["ove_audio_editor"]
+
+_MERGER_PATH = Path(__file__).resolve().parents[5] / "engines" / "audio-composer" / "merger.py"
+if "ove_audio_merger" not in sys.modules:
+    _MSPEC = importlib.util.spec_from_file_location("ove_audio_merger", _MERGER_PATH)
+    assert _MSPEC is not None and _MSPEC.loader is not None
+    _MMOD = importlib.util.module_from_spec(_MSPEC)
+    sys.modules["ove_audio_merger"] = _MMOD
+    _MSPEC.loader.exec_module(_MMOD)
+_MERGER = sys.modules["ove_audio_merger"]
+
 generations_router = APIRouter(tags=["generations"])
 audio_router = APIRouter(prefix="/audio", tags=["audio"])
 pronunciation_router = APIRouter(prefix="/pronunciation", tags=["pronunciation"])
+
+_MEDIA_TYPES = {
+    "wav": "audio/wav",
+    "flac": "audio/flac",
+    "mp3": "audio/mpeg",
+}
+
+
+def _serialize_asset(asset: AudioAsset) -> AudioAssetResponse:
+    return AudioAssetResponse(
+        id=asset.id,
+        project_id=asset.project_id,
+        generation_job_id=asset.generation_job_id,
+        asset_type=asset.asset_type,
+        audio_format=asset.audio_format,
+        sample_rate=asset.sample_rate,
+        channels=asset.channels,
+        duration_seconds=asset.duration_seconds,
+        size_bytes=asset.size_bytes,
+        file_url=f"/api/v1/audio/{asset.id}/file",
+        created_at=asset.created_at,
+    )
 
 
 @generations_router.post("/generations", response_model=JobStatusResponse, status_code=202)
@@ -90,25 +135,27 @@ def cancel_job(job_id: str, db: Session = Depends(get_db_session)) -> dict:
     job = db.execute(select(GenerationJob).where(GenerationJob.id == job_id)).scalar_one_or_none()
     if job is None:
         raise NotFoundError("GenerationJob", job_id)
-    raise NotImplementedPhaseError("Background job cancellation", "Phase 07 / Phase 09")
+    raise NotImplementedPhaseError("Background job cancellation", "Phase 09")
 
 
-@audio_router.get("/{audio_id}")
-def get_audio_asset(audio_id: str, db: Session = Depends(get_db_session)) -> dict:
+@audio_router.get("", response_model=list[AudioAssetResponse])
+def list_audio_assets(
+    project_id: str | None = Query(default=None),
+    db: Session = Depends(get_db_session),
+) -> list[AudioAssetResponse]:
+    stmt = select(AudioAsset)
+    if project_id:
+        stmt = stmt.where(AudioAsset.project_id == project_id)
+    assets = db.execute(stmt.order_by(AudioAsset.created_at.desc())).scalars().all()
+    return [_serialize_asset(a) for a in assets]
+
+
+@audio_router.get("/{audio_id}", response_model=AudioAssetResponse)
+def get_audio_asset(audio_id: str, db: Session = Depends(get_db_session)) -> AudioAssetResponse:
     asset = db.execute(select(AudioAsset).where(AudioAsset.id == audio_id)).scalar_one_or_none()
     if asset is None:
         raise NotFoundError("AudioAsset", audio_id)
-    return {
-        "id": asset.id,
-        "project_id": asset.project_id,
-        "asset_type": asset.asset_type,
-        "audio_format": asset.audio_format,
-        "sample_rate": asset.sample_rate,
-        "channels": asset.channels,
-        "duration_seconds": asset.duration_seconds,
-        "size_bytes": asset.size_bytes,
-        "file_url": f"/api/v1/audio/{asset.id}/file",
-    }
+    return _serialize_asset(asset)
 
 
 @audio_router.get("/{audio_id}/file")
@@ -119,15 +166,123 @@ def stream_audio_file(audio_id: str, db: Session = Depends(get_db_session)) -> F
     path = Path(asset.storage_path)
     if not path.exists():
         raise NotFoundError("AudioFile", audio_id)
-    media_type = "audio/wav" if asset.audio_format == "wav" else "application/octet-stream"
+    media_type = _MEDIA_TYPES.get(asset.audio_format.lower(), "application/octet-stream")
     return FileResponse(path=str(path), media_type=media_type, filename=path.name)
 
 
-@audio_router.post("/merge")
-def merge_audio(_payload: AudioMergeRequest) -> dict:
-    raise NotImplementedPhaseError(
-        "Audio merging and production", "Phase 08 (Audio Production Studio)"
+@audio_router.post("/{audio_id}/edit", response_model=AudioAssetResponse, status_code=201)
+def edit_and_export_audio(
+    audio_id: str,
+    payload: AudioEditRequest,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> AudioAssetResponse:
+    source = db.execute(select(AudioAsset).where(AudioAsset.id == audio_id)).scalar_one_or_none()
+    if source is None:
+        raise NotFoundError("AudioAsset", audio_id)
+
+    new_id = str(uuid.uuid4())
+    ext = payload.output_format.lower().strip()
+    storage_paths = request.app.state.storage_paths
+    if source.project_id:
+        target_dir = storage_paths.projects / source.project_id / "audio"
+    else:
+        target_dir = storage_paths.exports
+    out_path = target_dir / f"edited_{new_id}.{ext}"
+
+    try:
+        meta = _EDITOR.process_and_export_audio(
+            source_path=Path(source.storage_path),
+            output_path=out_path,
+            output_format=ext,
+            trim_start_ms=payload.trim_start_ms,
+            trim_end_ms=payload.trim_end_ms,
+            gain_db=payload.gain_db,
+            fade_in_ms=payload.fade_in_ms,
+            fade_out_ms=payload.fade_out_ms,
+            leading_silence_ms=payload.leading_silence_ms,
+            trailing_silence_ms=payload.trailing_silence_ms,
+            normalize_loudness=payload.normalize_loudness,
+        )
+    except ValueError as exc:
+        raise OVEError(code="INVALID_EDIT_PARAMS", message=str(exc), status_code=422) from exc
+
+    edited_asset = AudioAsset(
+        id=new_id,
+        project_id=source.project_id,
+        generation_job_id=source.generation_job_id,
+        asset_type="edited_export",
+        storage_path=str(out_path),
+        audio_format=str(meta["audio_format"]),
+        sample_rate=int(meta["sample_rate"]),
+        channels=1,
+        duration_seconds=float(meta["duration_seconds"]),
+        size_bytes=int(meta["size_bytes"]),
     )
+    db.add(edited_asset)
+    db.commit()
+    db.refresh(edited_asset)
+    return _serialize_asset(edited_asset)
+
+
+@audio_router.post("/merge", response_model=AudioAssetResponse, status_code=201)
+def merge_audio(
+    payload: AudioMergeRequest,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> AudioAssetResponse:
+    input_paths: list[Path] = []
+    for asset_id in payload.asset_ids:
+        asset = db.execute(select(AudioAsset).where(AudioAsset.id == asset_id)).scalar_one_or_none()
+        if asset is None:
+            raise NotFoundError("AudioAsset", asset_id)
+        p = Path(asset.storage_path)
+        if not p.exists():
+            raise NotFoundError("AudioFile", asset_id)
+        input_paths.append(p)
+
+    new_id = str(uuid.uuid4())
+    ext = payload.output_format.lower().strip()
+    storage_paths = request.app.state.storage_paths
+    if payload.project_id:
+        target_dir = storage_paths.projects / payload.project_id / "audio"
+    else:
+        target_dir = storage_paths.exports
+
+    temp_wav = storage_paths.cache / f"merge_{new_id}.wav"
+    out_path = target_dir / f"merged_{new_id}.{ext}"
+
+    try:
+        _MERGER.merge_wav_files(
+            input_paths, temp_wav, pause_ms=payload.pause_ms, target_sample_rate=48000
+        )
+        meta = _EDITOR.process_and_export_audio(
+            source_path=temp_wav,
+            output_path=out_path,
+            output_format=ext,
+        )
+    except ValueError as exc:
+        raise OVEError(code="INVALID_MERGE_PARAMS", message=str(exc), status_code=422) from exc
+    finally:
+        if temp_wav.exists():
+            temp_wav.unlink(missing_ok=True)
+
+    merged_asset = AudioAsset(
+        id=new_id,
+        project_id=payload.project_id,
+        generation_job_id=None,
+        asset_type="merged_export",
+        storage_path=str(out_path),
+        audio_format=str(meta["audio_format"]),
+        sample_rate=int(meta["sample_rate"]),
+        channels=1,
+        duration_seconds=float(meta["duration_seconds"]),
+        size_bytes=int(meta["size_bytes"]),
+    )
+    db.add(merged_asset)
+    db.commit()
+    db.refresh(merged_asset)
+    return _serialize_asset(merged_asset)
 
 
 @pronunciation_router.get("", response_model=list[PronunciationRuleResponse])

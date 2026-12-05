@@ -2,6 +2,8 @@ import { DEFAULT_API_BASE_URL } from "@ove/configuration";
 import type {
   APIErrorResponse,
   AudioAnalysis,
+  AudioAssetItem,
+  AudioEditPayload,
   DirectionPlan,
   DirectionSettings,
   EngineInfo,
@@ -338,6 +340,30 @@ export class OVEApiClient {
     return this.request<DirectionPlan>("/api/v1/direction/validate", {
       method: "POST",
       body: JSON.stringify({ model_slug, settings }),
+    });
+  }
+
+  listAudioAssets(projectId?: string): Promise<AudioAssetItem[]> {
+    const query = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
+    return this.request<AudioAssetItem[]>(`/api/v1/audio${query}`);
+  }
+
+  editAudioAsset(audioId: string, payload: AudioEditPayload): Promise<AudioAssetItem> {
+    return this.request<AudioAssetItem>(`/api/v1/audio/${encodeURIComponent(audioId)}/edit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  mergeAudioAssets(payload: {
+    project_id?: string;
+    asset_ids: string[];
+    pause_ms?: number;
+    output_format?: "wav" | "flac" | "mp3";
+  }): Promise<AudioAssetItem> {
+    return this.request<AudioAssetItem>("/api/v1/audio/merge", {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   }
 }

@@ -2,8 +2,8 @@ import { STUDIO_ROUTES } from "@ove/configuration";
 import { useEffect } from "react";
 
 import { AppIcon } from "./components/AppIcon";
-import { PhasePendingPanel } from "./components/PhasePendingPanel";
 import { StatusBadge } from "./components/StatusBadge";
+import { AudioEditorPage } from "./pages/AudioEditorPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EnginesPage } from "./pages/EnginesPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
@@ -59,20 +59,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
       case "voice-direction":
         return <VoiceDirectionPage />;
       case "audio-editor":
-        return (
-          <PhasePendingPanel
-            title="Audio Production Studio"
-            phase="Phase 08"
-            icon="Waves"
-            summary="Non-destructive waveform editing, segment merging, loudness normalization, and WAV/FLAC/MP3 export."
-            requirements={[
-              "WaveSurfer.js interactive waveform",
-              "Non-destructive trim & fade controls",
-              "Multi-segment audio merging",
-              "48 kHz WAV, FLAC & MP3 export",
-            ]}
-          />
-        );
+        return <AudioEditorPage />;
       default:
         return <DashboardPage />;
     }

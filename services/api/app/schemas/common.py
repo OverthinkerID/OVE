@@ -300,7 +300,34 @@ class JobStatusResponse(BaseModel):
     created_at: datetime
 
 
+class AudioAssetResponse(BaseModel):
+    id: str
+    project_id: str | None = None
+    generation_job_id: str | None = None
+    asset_type: str
+    audio_format: str
+    sample_rate: int
+    channels: int
+    duration_seconds: float
+    size_bytes: int
+    file_url: str
+    created_at: datetime
+
+
+class AudioEditRequest(BaseModel):
+    output_format: str = Field(default="wav")
+    trim_start_ms: int = Field(default=0, ge=0)
+    trim_end_ms: int | None = Field(default=None, ge=0)
+    gain_db: float = Field(default=0.0, ge=-24.0, le=12.0)
+    fade_in_ms: int = Field(default=0, ge=0, le=10000)
+    fade_out_ms: int = Field(default=0, ge=0, le=10000)
+    leading_silence_ms: int = Field(default=0, ge=0, le=10000)
+    trailing_silence_ms: int = Field(default=0, ge=0, le=10000)
+    normalize_loudness: bool = False
+
+
 class AudioMergeRequest(BaseModel):
-    project_id: str
+    project_id: str | None = None
     asset_ids: list[str] = Field(..., min_length=1)
+    pause_ms: int = Field(default=150, ge=0, le=3000)
     output_format: str = Field(default="wav")

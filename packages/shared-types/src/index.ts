@@ -225,6 +225,32 @@ export interface ScriptMergeResult {
   sample_rate: number;
 }
 
+export interface AudioAssetItem {
+  id: string;
+  project_id: string | null;
+  generation_job_id: string | null;
+  asset_type: string;
+  audio_format: string;
+  sample_rate: number;
+  channels: number;
+  duration_seconds: number;
+  size_bytes: number;
+  file_url: string;
+  created_at: string;
+}
+
+export interface AudioEditPayload {
+  output_format: "wav" | "flac" | "mp3";
+  trim_start_ms: number;
+  trim_end_ms?: number | null;
+  gain_db: number;
+  fade_in_ms: number;
+  fade_out_ms: number;
+  leading_silence_ms: number;
+  trailing_silence_ms: number;
+  normalize_loudness: boolean;
+}
+
 export interface APIErrorDetail {
   code: string;
   message: string;
