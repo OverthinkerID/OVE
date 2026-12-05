@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.1.8" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.1.9" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.9 (2026-12-05) — Inline Segment Edit, TTS Sample Presets, Download WAV &amp; NLP Email/Time Range
+- **Studio &amp; Narasi Panjang:** Editor teks segmen inline (*Edit* / *Save Text*) di `ProjectsPage`, pil contoh kalimat cepat (*Dokumenter*, *Satuan &amp; Pecahan*, *Jadwal &amp; Email*), serta tombol **Download WAV** di Text-to-Speech.
+- **Indonesian NLP:** Normalisasi alamat email (`halo@overthinker.studio` → `halo at overthinker dot studio`) dan rentang waktu (`pukul 08.00-10.00 WIB`).
 
 ### v0.1.8 (2026-12-05) — Project Archive/Delete, Silence Padding, Dictionary Import &amp; NLP Math/Currency
 - **Proyek &amp; Studio:** Tombol **Archive / Activate** &amp; **Delete** pada kartu proyek di `ProjectsPage`, input **Leading / Trailing Silence (ms)** di Audio Studio, serta tombol **Import JSON** kamus pelafalan di Settings.

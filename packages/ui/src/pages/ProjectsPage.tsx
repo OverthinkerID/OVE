@@ -26,6 +26,8 @@ export function ProjectsPage() {
   const [segmentFilter, setSegmentFilter] = useState<"all" | "completed" | "pending" | "failed">(
     "all",
   );
+  const [editingSegId, setEditingSegId] = useState<string | null>(null);
+  const [editingSegText, setEditingSegText] = useState("");
   const [mergedResult, setMergedResult] = useState<ScriptMergeResult | null>(null);
 
   const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
@@ -383,6 +385,16 @@ export function ProjectsPage() {
                     />
                     <button
                       type="button"
+                      onClick={() => {
+                        setEditingSegId(seg.id);
+                        setEditingSegText(seg.text);
+                      }}
+                      className="rounded-lg border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)]"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => void handleRegenerateOne(seg.id)}
                       className="rounded-lg border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
                     >
@@ -390,7 +402,39 @@ export function ProjectsPage() {
                     </button>
                   </div>
                 </div>
-                <p className="text-xs text-[var(--ove-text-primary)]">{seg.text}</p>
+                {editingSegId === seg.id ? (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={2}
+                      value={editingSegText}
+                      onChange={(e) => setEditingSegText(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-2.5 text-xs text-[var(--ove-text-primary)]"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingSegId(null)}
+                        className="rounded-lg border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-muted)]"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!editingSegText.trim()) return;
+                          await client.updateSegment(seg.id, { text: editingSegText.trim() });
+                          setEditingSegId(null);
+                          await refreshActiveScript();
+                        }}
+                        className="rounded-lg bg-[var(--ove-accent)] px-3 py-1 text-[11px] font-medium text-white"
+                      >
+                        Save Text
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-xs text-[var(--ove-text-primary)]">{seg.text}</p>
+                )}
                 {seg.audio_asset_id ? (
                   <ReelsAudioPlayer src={client.getAudioFileUrl(seg.audio_asset_id)} />
                 ) : null}

@@ -278,6 +278,37 @@ def _normalize_dates(text: str, applied: list[str]) -> str:
 
 
 def _normalize_time(text: str, applied: list[str]) -> str:
+    time_range_re = re.compile(
+        r"\b(?:(pukul|jam)\s+)?(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})(?:\s*(WIB|WITA|WIT))?\b",
+        re.IGNORECASE,
+    )
+
+    def _repl_time_range(match: re.Match[str]) -> str:
+        has_prefix = match.group(1) is not None
+        has_tz = match.group(6) is not None
+        if not has_prefix and not has_tz:
+            return match.group(0)
+        prefix = (match.group(1) or "pukul").lower()
+        h1, m1 = int(match.group(2)), int(match.group(3))
+        h2, m2 = int(match.group(4)), int(match.group(5))
+        if h1 > 23 or m1 > 59 or h2 > 23 or m2 > 59:
+            return match.group(0)
+        tz = f" {match.group(6).upper()}" if has_tz else ""
+        applied.append("time_range")
+        p1 = (
+            f"{prefix} {number_to_indonesian(h1)}"
+            if m1 == 0
+            else f"{prefix} {number_to_indonesian(h1)} lewat {number_to_indonesian(m1)} menit"
+        )
+        p2 = (
+            f"{prefix} {number_to_indonesian(h2)}"
+            if m2 == 0
+            else f"{prefix} {number_to_indonesian(h2)} lewat {number_to_indonesian(m2)} menit"
+        )
+        return f"{p1} sampai {p2}{tz}"
+
+    text = time_range_re.sub(_repl_time_range, text)
+
     time_re = re.compile(
         r"\b(?:(pukul|jam)\s+)?(\d{1,2})[:.](\d{2})(?:\s*(WIB|WITA|WIT))?\b",
         re.IGNORECASE,
@@ -584,6 +615,18 @@ def validate_indonesian_text(text: str) -> tuple[str, list[str]]:
     return "id-ID", warnings
 
 
+def _normalize_emails(text: str, applied: list[str]) -> str:
+    email_re = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)\b")
+
+    def _repl_email(match: re.Match[str]) -> str:
+        applied.append("email_address")
+        user = match.group(1).replace(".", " dot ")
+        domain = match.group(2).replace(".", " dot ")
+        return f"{user} at {domain}"
+
+    return email_re.sub(_repl_email, text)
+
+
 def normalize_indonesian_text(
     text: str,
     custom_rules: list[dict[str, str]] | None = None,
@@ -609,6 +652,7 @@ def normalize_indonesian_text(
         applied.append("inline_pause")
     working = re.sub(r"[ \t]+", " ", working)
 
+    working = _normalize_emails(working, applied)
     working = _normalize_phone_numbers(working, applied)
     working = _normalize_id_numbers(working, applied)
     working = _normalize_currency(working, applied)

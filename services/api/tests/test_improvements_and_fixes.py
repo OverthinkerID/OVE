@@ -311,3 +311,19 @@ def test_v018_rupiah_dash_and_multiply_divide_operators(tmp_path: Path) -> None:
         assert "seratus lima puluh ribu rupiah" in norm
         assert ",-" not in norm
         assert "empat kali lima bagi dua" in norm
+
+
+def test_v019_email_and_time_range_normalization(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=str(tmp_path / "OVE-Data")))
+    with TestClient(app) as client:
+        nlp = client.post(
+            "/api/v1/nlp/normalize",
+            json={
+                "text": "Rapat pukul 08.00-10.00 WIB, kirim ke halo@overthinker.studio.",
+                "language": "id-ID",
+            },
+        )
+        assert nlp.status_code == 200
+        norm = nlp.json()["normalized_text"]
+        assert "pukul delapan sampai pukul sepuluh we i be" in norm
+        assert "halo at overthinker dot studio" in norm

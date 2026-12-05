@@ -238,13 +238,41 @@ export function TextToSpeechPage() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs text-[var(--ove-text-secondary)]">
               Indonesian Text (or supported language)
             </label>
-            <span className="font-mono text-[10px] text-[var(--ove-text-muted)]">
-              ⌘/Ctrl + Enter to generate
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                {
+                  label: "Dokumenter",
+                  value:
+                    "Di Gotham City, anggaran riset Wayne Enterprises sebesar Rp150.000,- dibahas oleh JLA dan GCPD pukul 08.30 WIB.",
+                },
+                {
+                  label: "Satuan & Pecahan",
+                  value:
+                    "Pada Bab IV Abad XXI, suhu 25°C, kecepatan 150 km/jam, dan campuran 1/2 liter air.",
+                },
+                {
+                  label: "Jadwal & Email",
+                  value:
+                    "Rapat berlangsung pukul 08.00-10.00 WIB. Hubungi halo@overthinker.studio untuk info ke-1.",
+                },
+              ].map((sample) => (
+                <button
+                  key={sample.label}
+                  type="button"
+                  onClick={() => setText(sample.value)}
+                  className="rounded-full border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-0.5 text-[10px] text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)] hover:text-[var(--ove-accent)]"
+                >
+                  {sample.label}
+                </button>
+              ))}
+              <span className="font-mono text-[10px] text-[var(--ove-text-muted)]">
+                ⌘/Ctrl + Enter
+              </span>
+            </div>
           </div>
           <textarea
             rows={4}
@@ -405,11 +433,21 @@ export function TextToSpeechPage() {
           ) : null}
 
           {job.status === "completed" && job.audio_asset_id ? (
-            <div className="mt-4">
+            <div className="mt-4 space-y-2">
               <ReelsAudioPlayer
                 src={client.getAudioFileUrl(job.audio_asset_id)}
                 label={`Synthesized Output (${selectedSlug} • 48 kHz)`}
               />
+              <div className="flex justify-end">
+                <a
+                  href={client.getAudioFileUrl(job.audio_asset_id)}
+                  download
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                >
+                  <AppIcon name="Download" size={13} />
+                  Download WAV
+                </a>
+              </div>
             </div>
           ) : null}
         </div>

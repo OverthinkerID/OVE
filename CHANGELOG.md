@@ -2,6 +2,13 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.9] - 2026-12-05 — Inline Segment Edit, TTS Sample Presets, Download WAV & NLP Email/Time Range
+
+### Added
+- **Inline Segment Editor (`ProjectsPage.tsx`):** Menambahkan tombol **Edit** dan editor teks inline (*Save Text* / *Cancel*) per segmen di Long-Form Narration Studio sebelum regenerasi audio.
+- **TTS Quick Samples & Direct Download (`TextToSpeechPage.tsx`):** Menambahkan pil contoh kalimat cepat (*Dokumenter*, *Satuan & Pecahan*, *Jadwal & Email*) serta tombol **Download WAV** langsung pada kartu hasil sintesis.
+- **Indonesian NLP Email & Time Range (`engines/indonesian-nlp/normalizer.py`):** Menambahkan normalisasi alamat email (`halo@overthinker.studio` → `halo at overthinker dot studio`) dan rentang waktu (`pukul 08.00-10.00 WIB` → `pukul delapan sampai pukul sepuluh WIB`).
+
 ## [0.1.8] - 2026-12-05 — Project Archive/Delete, Silence Padding, Dictionary Import & NLP Math/Currency
 
 ### Added
