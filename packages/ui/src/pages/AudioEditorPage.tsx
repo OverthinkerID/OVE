@@ -1,10 +1,11 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { AudioAssetItem, AudioEditPayload } from "@ove/shared-types";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
 
 import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
+import { ReelsSelect, ReelsSlider, ReelsToggle } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
@@ -32,23 +33,22 @@ export function AudioEditorPage() {
 
   const waveformRef = useRef<HTMLDivElement | null>(null);
   const wsRef = useRef<WaveSurfer | null>(null);
-  const client = new OVEApiClient(apiBaseUrl);
-
-  const loadAssets = async () => {
-    try {
-      const list = await client.listAudioAssets(projectId || undefined);
-      setAssets(list);
-      if (list.length > 0 && !selectedAsset) {
-        setSelectedAsset(list[0]);
-      }
-    } catch {
-      // offline in unit tests
-    }
-  };
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
 
   useEffect(() => {
+    const loadAssets = async () => {
+      try {
+        const list = await client.listAudioAssets(projectId || undefined);
+        setAssets(list);
+        if (list.length > 0 && !selectedAsset) {
+          setSelectedAsset(list[0]);
+        }
+      } catch {
+        // offline in unit tests
+      }
+    };
     void loadAssets();
-  }, [projectId, apiBaseUrl]);
+  }, [projectId, client]);
 
   useEffect(() => {
     if (!waveformRef.current || !selectedAsset) return;
@@ -56,12 +56,13 @@ export function AudioEditorPage() {
     try {
       ws = WaveSurfer.create({
         container: waveformRef.current,
-        waveColor: "#6b7280",
-        progressColor: "#10b981",
-        cursorColor: "#10b981",
-        height: 88,
-        barWidth: 2,
-        barGap: 1,
+        waveColor: "#64748B",
+        progressColor: "#10B981",
+        cursorColor: "#F59E0B",
+        height: 92,
+        barWidth: 3,
+        barGap: 2,
+        barRadius: 3,
         url: client.getAudioFileUrl(selectedAsset.id),
       });
       ws.on("play", () => setIsPlaying(true));
@@ -76,7 +77,7 @@ export function AudioEditorPage() {
       wsRef.current = null;
       setIsPlaying(false);
     };
-  }, [selectedAsset?.id, apiBaseUrl]);
+  }, [selectedAsset?.id, client]);
 
   const handleTogglePlay = () => {
     void wsRef.current?.playPause();
@@ -136,18 +137,16 @@ export function AudioEditorPage() {
             Source recordings are always preserved. Edits and exports create versioned assets.
           </p>
         </div>
-        <select
+        <ReelsSelect
+          ariaLabel="Filter Assets by Project"
           value={projectId}
-          onChange={(e) => setProjectId(e.target.value)}
-          className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-        >
-          <option value="">All Audio Assets</option>
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              Project: {p.title}
-            </option>
-          ))}
-        </select>
+          onChange={setProjectId}
+          className="min-w-[200px]"
+          options={[
+            { value: "", label: "All Audio Assets" },
+            ...projects.map((p) => ({ value: p.id, label: `Project: ${p.title}` })),
+          ]}
+        />
       </div>
 
       {error ? <p className="text-xs text-rose-400">{error}</p> : null}
@@ -176,15 +175,15 @@ export function AudioEditorPage() {
                     <button
                       type="button"
                       onClick={handleTogglePlay}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ove-accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ove-accent)] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
                     >
-                      <AppIcon name="AudioLines" size={14} />
+                      <AppIcon name={isPlaying ? "Pause" : "Play"} size={14} />
                       {isPlaying ? "Pause" : "Play Waveform"}
                     </button>
                     <a
                       href={client.getAudioFileUrl(selectedAsset.id)}
                       download
-                      className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                      className="rounded-xl border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
                     >
                       Download
                     </a>
@@ -193,24 +192,21 @@ export function AudioEditorPage() {
 
                 <div
                   ref={waveformRef}
-                  className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3"
+                  className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3"
                 />
-                <div className="flex items-center justify-between gap-3 text-xs text-[var(--ove-text-secondary)]">
-                  <span>Timeline Zoom ({zoomPxPerSec} px/s)</span>
-                  <input
-                    type="range"
-                    min={20}
-                    max={200}
-                    step={10}
-                    value={zoomPxPerSec}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setZoomPxPerSec(val);
-                      wsRef.current?.zoom(val);
-                    }}
-                    className="w-40 accent-[var(--ove-accent)]"
-                  />
-                </div>
+
+                <ReelsSlider
+                  label="Timeline Zoom"
+                  value={zoomPxPerSec}
+                  min={20}
+                  max={200}
+                  step={10}
+                  unit=" px/s"
+                  onChange={(val) => {
+                    setZoomPxPerSec(val);
+                    wsRef.current?.zoom(val);
+                  }}
+                />
               </div>
             ) : null}
 
@@ -219,7 +215,7 @@ export function AudioEditorPage() {
               className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5"
             >
               <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
-                Non-Destructive Edit & Studio Export
+                Non-Destructive Edit &amp; Studio Export
               </h3>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
@@ -231,7 +227,7 @@ export function AudioEditorPage() {
                     onChange={(e) =>
                       setEditParams({ ...editParams, trim_start_ms: Number(e.target.value) })
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
                   />
                 </div>
                 <div>
@@ -248,7 +244,7 @@ export function AudioEditorPage() {
                         trim_end_ms: e.target.value ? Number(e.target.value) : null,
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
                   />
                 </div>
                 <div>
@@ -262,7 +258,7 @@ export function AudioEditorPage() {
                     onChange={(e) =>
                       setEditParams({ ...editParams, gain_db: Number(e.target.value) })
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
                   />
                 </div>
                 <div>
@@ -274,7 +270,7 @@ export function AudioEditorPage() {
                     onChange={(e) =>
                       setEditParams({ ...editParams, fade_in_ms: Number(e.target.value) })
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
                   />
                 </div>
                 <div>
@@ -286,44 +282,41 @@ export function AudioEditorPage() {
                     onChange={(e) =>
                       setEditParams({ ...editParams, fade_out_ms: Number(e.target.value) })
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
+                    className="mt-1 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 font-mono text-xs text-[var(--ove-text-primary)]"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[var(--ove-text-secondary)]">Export Format</label>
-                  <select
+                  <label className="mb-1 block text-xs text-[var(--ove-text-secondary)]">
+                    Export Format
+                  </label>
+                  <ReelsSelect
+                    ariaLabel="Export Format"
                     value={editParams.output_format}
-                    onChange={(e) =>
+                    onChange={(fmt) =>
                       setEditParams({
                         ...editParams,
-                        output_format: e.target.value as "wav" | "flac" | "mp3",
+                        output_format: fmt as "wav" | "flac" | "mp3",
                       })
                     }
-                    className="mt-1 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-                  >
-                    <option value="wav">WAV (48 kHz PCM)</option>
-                    <option value="flac">FLAC (48 kHz Lossless)</option>
-                    <option value="mp3">MP3 (48 kHz)</option>
-                  </select>
+                    options={[
+                      { value: "wav", label: "WAV (48 kHz PCM)" },
+                      { value: "flac", label: "FLAC (48 kHz Lossless)" },
+                      { value: "mp3", label: "MP3 (48 kHz)" },
+                    ]}
+                  />
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <label className="flex items-center gap-2 text-xs text-[var(--ove-text-secondary)]">
-                  <input
-                    type="checkbox"
-                    checked={editParams.normalize_loudness}
-                    onChange={(e) =>
-                      setEditParams({ ...editParams, normalize_loudness: e.target.checked })
-                    }
-                    className="h-4 w-4 accent-[var(--ove-accent)]"
-                  />
-                  Loudness normalize (-16 dBFS RMS, peak limited)
-                </label>
+                <ReelsToggle
+                  checked={Boolean(editParams.normalize_loudness)}
+                  onChange={(val) => setEditParams({ ...editParams, normalize_loudness: val })}
+                  label="Loudness normalize (-16 dBFS RMS, peak limited)"
+                />
                 <button
                   type="submit"
                   disabled={busy || !selectedAsset}
-                  className="rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+                  className="rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
                 >
                   {busy ? "Processing..." : "Create Edited Export"}
                 </button>
@@ -341,7 +334,7 @@ export function AudioEditorPage() {
                   type="button"
                   disabled={busy}
                   onClick={() => void handleMergeSelected()}
-                  className="rounded-lg bg-[var(--ove-accent)] px-2.5 py-1 text-[11px] font-medium text-white"
+                  className="rounded-xl bg-[var(--ove-accent)] px-2.5 py-1 text-[11px] font-medium text-white"
                 >
                   Merge ({selectedForMerge.length})
                 </button>
@@ -354,7 +347,7 @@ export function AudioEditorPage() {
                 return (
                   <div
                     key={asset.id}
-                    className={`flex items-center justify-between gap-2 rounded-lg border p-3 text-xs ${
+                    className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-xs ${
                       isSelected
                         ? "border-[var(--ove-accent)] bg-[var(--ove-accent)]/10"
                         : "border-[var(--ove-border)] bg-[var(--ove-surface-alt)]"

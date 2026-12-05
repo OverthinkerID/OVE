@@ -16,7 +16,7 @@
       --bg-page: #F1F5F9;
       --bg-surface: #FFFFFF;
       --bg-muted: #F8FAFC;
-      --bg-glass: rgba(255, 255, 255, 0.86);
+      --bg-glass: rgba(255, 255, 255, 0.88);
       --text-primary: #0F172A;
       --text-secondary: #334155;
       --text-muted: #64748B;
@@ -33,7 +33,7 @@
       --bg-page: #0B132B;
       --bg-surface: #0F172A;
       --bg-muted: #162038;
-      --bg-glass: rgba(15, 23, 42, 0.86);
+      --bg-glass: rgba(15, 23, 42, 0.88);
       --text-primary: #F8FAFC;
       --text-secondary: #CBD5E1;
       --text-muted: #94A3B8;
@@ -100,20 +100,14 @@
       color: var(--text-primary);
     }
 
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: block;
-    }
-
+    .brand-icon { width: 34px; height: 34px; border-radius: 10px; display: block; }
     .brand-name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
     .brand-sub { font-size: 12px; color: var(--text-muted); }
 
     .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-link {
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 500;
       color: var(--text-secondary);
@@ -136,7 +130,6 @@
       border: 1px solid var(--border-hairline);
       color: var(--text-secondary);
     }
-
     .status-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--accent-amber); }
     .status-dot.connected { background: var(--accent-primary); }
 
@@ -203,7 +196,7 @@
     .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
     label { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
 
-    input, textarea, select {
+    input[type="url"], input[type="password"], input[type="text"], textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -214,8 +207,193 @@
       font-size: 13px;
       outline: none;
     }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent-primary); }
+    input:focus, textarea:focus { border-color: var(--accent-primary); }
     textarea { resize: vertical; min-height: 88px; }
+
+    /* Overthinker Reels Custom Dropdown */
+    .reels-select { position: relative; width: 100%; }
+    .reels-select-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 150ms ease;
+    }
+    .reels-select-trigger:hover:not(:disabled) { border-color: var(--accent-primary); }
+    .reels-select-trigger:disabled { opacity: 0.55; cursor: not-allowed; }
+    .reels-select-chevron { width: 15px; height: 15px; color: var(--text-muted); transition: transform 160ms ease; flex-shrink: 0; }
+    .reels-select.open .reels-select-chevron { transform: rotate(180deg); color: var(--accent-primary); }
+    .reels-select-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 45;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-float);
+      display: none;
+    }
+    .reels-select.open .reels-select-menu { display: block; }
+    .reels-select-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .reels-select-option:hover { background: var(--bg-muted); }
+    .reels-select-option.selected {
+      background: var(--accent-surface);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+    .reels-select-dot { width: 7px; height: 7px; border-radius: 9999px; background: var(--accent-primary); }
+
+    /* Overthinker Reels Toggle Switch */
+    .reels-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hairline);
+      margin-bottom: 12px;
+    }
+    .reels-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+      flex-shrink: 0;
+    }
+    .reels-switch[aria-checked="true"] {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+    .reels-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 150ms ease;
+    }
+    .reels-switch[aria-checked="true"] .reels-switch-thumb {
+      transform: translateX(20px);
+    }
+
+    /* Overthinker Reels Range Slider */
+    .reels-slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .reels-slider-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--accent-surface);
+      color: var(--accent-primary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    input[type="range"].reels-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(to right, var(--accent-primary) 0%, var(--accent-primary) var(--pct, 40%), var(--border-hairline) var(--pct, 40%), var(--border-hairline) 100%);
+    }
+    input[type="range"].reels-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2px solid var(--accent-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+
+    /* Overthinker Reels Audio Waveform Player */
+    .reels-audio-card {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hairline);
+    }
+    .reels-audio-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .reels-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-primary);
+      color: #052E16;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .reels-wave-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex: 1;
+      height: 36px;
+      cursor: pointer;
+    }
+    .reels-wave-bar {
+      flex: 1;
+      border-radius: 9999px;
+      background: var(--border-hairline);
+      transition: background-color 120ms ease;
+    }
+    .reels-wave-bar.played { background: var(--accent-primary); }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip-btn {
@@ -294,16 +472,6 @@
       transition: width 200ms ease;
     }
 
-    canvas.wave-canvas {
-      width: 100%;
-      height: 56px;
-      border-radius: 10px;
-      background: var(--bg-muted);
-      border: 1px solid var(--border-hairline);
-      margin-top: 8px;
-      display: block;
-    }
-
     .history-list {
       margin-top: 12px;
       display: flex;
@@ -348,7 +516,70 @@
     .doc-desc { font-size: 13px; color: var(--text-muted); margin: 0 0 14px; }
     .doc-meta { margin-top: auto; font-size: 12px; color: var(--accent-primary); }
 
-    audio { width: 100%; margin-top: 6px; height: 36px; }
+    /* Markdown Rendered Body inside Modal */
+    .md-body {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 20px 24px;
+      max-height: 64vh;
+      overflow-y: auto;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+    .md-body h1, .md-body h2, .md-body h3 {
+      color: var(--text-primary);
+      margin: 18px 0 8px;
+      line-height: 1.3;
+    }
+    .md-body h1 { font-size: 20px; }
+    .md-body h2 { font-size: 16px; border-bottom: 1px solid var(--border-hairline); padding-bottom: 6px; }
+    .md-body h3 { font-size: 14px; }
+    .md-body p { margin: 8px 0; }
+    .md-body a { color: var(--accent-primary); text-decoration: none; font-weight: 500; }
+    .md-body a:hover { text-decoration: underline; }
+    .md-body code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+    }
+    .md-body pre {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .md-body pre code { border: none; padding: 0; background: transparent; }
+    .md-body ul, .md-body ol { padding-left: 20px; margin: 8px 0; }
+    .md-body li { margin: 4px 0; }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+    .md-body th, .md-body td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-hairline);
+      text-align: left;
+    }
+    .md-body th { background: var(--bg-surface); color: var(--text-primary); font-weight: 600; }
+    .md-body blockquote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--accent-primary);
+      background: var(--bg-surface);
+      border-radius: 0 8px 8px 0;
+    }
+    .md-body hr { border: none; border-top: 1px solid var(--border-hairline); margin: 16px 0; }
+    .md-body img { max-width: 100%; height: auto; vertical-align: middle; }
 
     .studio-footer {
       margin-top: 40px;
@@ -362,12 +593,7 @@
       font-size: 12px;
       color: var(--text-muted);
     }
-    .footer-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .footer-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .footer-pill {
       display: inline-flex;
       align-items: center;
@@ -399,7 +625,8 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -408,13 +635,14 @@
     .modal-backdrop[hidden] { display: none; }
     .modal-card {
       width: 100%;
-      max-width: 720px;
-      max-height: 82vh;
+      max-width: 860px;
+      max-height: 86vh;
       overflow-y: auto;
       background: var(--bg-surface);
       border: 1px solid var(--border-hairline);
       border-radius: 16px;
       padding: 22px;
+      box-shadow: var(--shadow-float);
     }
 
     @media (max-width: 1024px) {
@@ -530,26 +758,57 @@
         </div>
         <div class="field-row-2">
           <div class="field-group">
-            <label for="voiceSelect">Profil Suara</label>
-            <select id="voiceSelect" disabled>
-              <option value="">Default VoxCPM 2</option>
-            </select>
+            <label>Profil Suara</label>
+            <div class="reels-select" id="voiceDropdown" data-value="">
+              <button class="reels-select-trigger" id="voiceDropdownBtn" type="button" aria-expanded="false" disabled>
+                <span class="reels-select-label">Default VoxCPM 2</span>
+                <svg class="reels-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+              <div class="reels-select-menu" id="voiceDropdownMenu">
+                <button class="reels-select-option selected" type="button" data-value="">
+                  <span>Default VoxCPM 2</span>
+                  <span class="reels-select-dot"></span>
+                </button>
+              </div>
+            </div>
           </div>
+
           <div class="field-group">
-            <label for="styleSelect">Gaya Narasi</label>
-            <select id="styleSelect">
-              <option value="documentary">Documentary</option>
-              <option value="storytelling">Storytelling</option>
-              <option value="news">News Anchor</option>
-              <option value="conversational">Conversational</option>
-              <option value="cinematic">Cinematic</option>
-            </select>
+            <label>Gaya Narasi</label>
+            <div class="reels-select" id="styleDropdown" data-value="documentary">
+              <button class="reels-select-trigger" id="styleDropdownBtn" type="button" aria-expanded="false">
+                <span class="reels-select-label">Documentary</span>
+                <svg class="reels-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+              </button>
+              <div class="reels-select-menu" id="styleDropdownMenu">
+                <button class="reels-select-option selected" type="button" data-value="documentary"><span>Documentary</span><span class="reels-select-dot"></span></button>
+                <button class="reels-select-option" type="button" data-value="storytelling"><span>Storytelling</span></button>
+                <button class="reels-select-option" type="button" data-value="news"><span>News Anchor</span></button>
+                <button class="reels-select-option" type="button" data-value="conversational"><span>Conversational</span></button>
+                <button class="reels-select-option" type="button" data-value="cinematic"><span>Cinematic</span></button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="field-group">
-          <label for="cfgSlider">Expression CFG: <span class="mono" id="cfgValueLabel">2.0</span></label>
-          <input id="cfgSlider" type="range" min="1.0" max="3.5" step="0.1" value="2.0" />
+
+        <div class="reels-switch-row">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-primary)">Normalisasi Indonesian NLP</div>
+            <div style="font-size:11px;color:var(--text-muted)">Konversi angka, mata uang Rp, tanggal &amp; WIB/WITA/WIT otomatis</div>
+          </div>
+          <button class="reels-switch" id="normalizeSwitch" type="button" role="switch" aria-checked="true" aria-label="Toggle Normalisasi Indonesian NLP">
+            <span class="reels-switch-thumb"></span>
+          </button>
         </div>
+
+        <div class="field-group">
+          <div class="reels-slider-head">
+            <label for="cfgSlider">Expression CFG</label>
+            <span class="reels-slider-badge mono" id="cfgValueLabel">2.0</span>
+          </div>
+          <input class="reels-range" id="cfgSlider" type="range" min="1.0" max="3.5" step="0.1" value="2.0" />
+        </div>
+
         <div class="chip-row" aria-label="Contoh naskah TTS">
           <button class="chip-btn" type="button" data-target="tts" data-sample="Selamat datang di Overthinker Voice Engine. Total anggaran riset Wayne Enterprises Rp150.000 pada pukul 08.30 WIB.">Berita Watchtower</button>
           <button class="chip-btn" type="button" data-target="tts" data-sample="Di balik kabut malam Kota Gotham, tersimpan kisah perjalanan panjang para penjaga keadilan.">Dokumenter Gotham</button>
@@ -559,10 +818,21 @@
           <label for="ttsInput">Teks Bahasa Indonesia</label>
           <textarea id="ttsInput">Selamat datang di Overthinker Voice Engine. Total anggaran riset Wayne Enterprises Rp150.000 pada pukul 08.30 WIB.</textarea>
         </div>
-        <div id="audioResultWrap" hidden>
-          <audio id="audioPlayer" controls></audio>
-          <canvas id="waveCanvas" class="wave-canvas" width="560" height="56"></canvas>
+
+        <div id="audioResultWrap" class="reels-audio-card" hidden>
+          <audio id="audioPlayer" preload="metadata"></audio>
+          <div class="reels-audio-row">
+            <button class="reels-play-btn" id="reelsPlayBtn" type="button" aria-label="Play audio">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </button>
+            <div class="reels-wave-bars" id="reelsWaveBars"></div>
+            <span class="mono" id="reelsTimeLabel" style="font-size:11px;color:var(--text-muted)">00:00 / 00:00</span>
+            <a class="btn-icon" id="reelsDownloadBtn" href="#" download aria-label="Unduh Audio" style="width:32px;height:32px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </a>
+          </div>
         </div>
+
         <div id="historyWrap" hidden>
           <label style="display:block;margin-top:10px">Riwayat Sintesis Sesi</label>
           <div class="history-list" id="historyList"></div>
@@ -685,7 +955,7 @@
   </div>
 
   <div class="modal-backdrop" id="docModal" hidden>
-    <div class="modal-card">
+    <div class="modal-card" id="docModalCard">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
         <strong id="docModalTitle">Dokumentasi</strong>
         <div style="display:flex;gap:8px">
@@ -693,7 +963,7 @@
           <button class="btn btn-secondary" id="docModalClose" type="button" style="height:32px;padding:0 12px;font-size:12px">Tutup</button>
         </div>
       </div>
-      <pre class="output-box mono" id="docModalBody" style="max-height:58vh;overflow:auto;font-size:12px"></pre>
+      <div class="md-body" id="docModalBody"></div>
     </div>
   </div>
 
@@ -716,22 +986,137 @@
       const corsHelper = document.getElementById("corsHelper");
       const corsOriginText = document.getElementById("corsOriginText");
       const cloudStatusMessage = document.getElementById("cloudStatusMessage");
-      const voiceSelect = document.getElementById("voiceSelect");
-      const styleSelect = document.getElementById("styleSelect");
+
+      const voiceDropdown = document.getElementById("voiceDropdown");
+      const voiceDropdownBtn = document.getElementById("voiceDropdownBtn");
+      const voiceDropdownMenu = document.getElementById("voiceDropdownMenu");
+      const styleDropdown = document.getElementById("styleDropdown");
+      const normalizeSwitch = document.getElementById("normalizeSwitch");
+
       const cfgSlider = document.getElementById("cfgSlider");
       const cfgValueLabel = document.getElementById("cfgValueLabel");
       const jobProgressWrap = document.getElementById("jobProgressWrap");
       const jobProgressBar = document.getElementById("jobProgressBar");
       const audioResultWrap = document.getElementById("audioResultWrap");
       const audioPlayer = document.getElementById("audioPlayer");
-      const waveCanvas = document.getElementById("waveCanvas");
+      const reelsPlayBtn = document.getElementById("reelsPlayBtn");
+      const reelsWaveBars = document.getElementById("reelsWaveBars");
+      const reelsTimeLabel = document.getElementById("reelsTimeLabel");
+      const reelsDownloadBtn = document.getElementById("reelsDownloadBtn");
       const historyWrap = document.getElementById("historyWrap");
       const historyList = document.getElementById("historyList");
 
       const corsEnvValue = "OVE_CORS_ORIGINS=" + window.location.origin;
       corsOriginText.textContent = corsEnvValue;
 
-      cfgSlider.addEventListener("input", () => { cfgValueLabel.textContent = cfgSlider.value; });
+      // Reels Dropdown helper
+      function bindReelsDropdown(container) {
+        const btn = container.querySelector(".reels-select-trigger");
+        const menu = container.querySelector(".reels-select-menu");
+        const labelEl = container.querySelector(".reels-select-label");
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (btn.disabled) return;
+          const willOpen = !container.classList.contains("open");
+          document.querySelectorAll(".reels-select.open").forEach((el) => {
+            el.classList.remove("open");
+            el.querySelector(".reels-select-trigger").setAttribute("aria-expanded", "false");
+          });
+          if (willOpen) {
+            container.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+          }
+        });
+        menu.addEventListener("click", (ev) => {
+          const opt = ev.target.closest(".reels-select-option");
+          if (!opt) return;
+          container.dataset.value = opt.dataset.value || "";
+          labelEl.textContent = opt.textContent.trim();
+          menu.querySelectorAll(".reels-select-option").forEach((o) => {
+            o.classList.remove("selected");
+            const dot = o.querySelector(".reels-select-dot");
+            if (dot) dot.remove();
+          });
+          opt.classList.add("selected");
+          const dot = document.createElement("span");
+          dot.className = "reels-select-dot";
+          opt.appendChild(dot);
+          container.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        });
+      }
+      bindReelsDropdown(voiceDropdown);
+      bindReelsDropdown(styleDropdown);
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".reels-select.open").forEach((el) => {
+          el.classList.remove("open");
+          el.querySelector(".reels-select-trigger").setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // Reels Toggle Switch
+      let autoNormalize = true;
+      normalizeSwitch.addEventListener("click", () => {
+        autoNormalize = !autoNormalize;
+        normalizeSwitch.setAttribute("aria-checked", autoNormalize ? "true" : "false");
+      });
+
+      // Reels Slider live fill
+      function syncSlider(slider) {
+        const min = parseFloat(slider.min);
+        const max = parseFloat(slider.max);
+        const val = parseFloat(slider.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        slider.style.setProperty("--pct", pct.toFixed(1) + "%");
+        cfgValueLabel.textContent = val.toFixed(1);
+      }
+      syncSlider(cfgSlider);
+      cfgSlider.addEventListener("input", () => syncSlider(cfgSlider));
+
+      // Reels Audio Waveform Player
+      const WAVE_HEIGHTS = [30, 58, 42, 82, 94, 62, 38, 86, 72, 48, 90, 96, 60, 44, 76, 88, 52, 36, 68, 92, 74, 46, 80, 64, 40, 70, 50, 34];
+      const waveBarEls = WAVE_HEIGHTS.map((h, idx) => {
+        const bar = document.createElement("div");
+        bar.className = "reels-wave-bar";
+        bar.style.height = h + "%";
+        bar.addEventListener("click", () => {
+          if (!audioPlayer.duration) return;
+          audioPlayer.currentTime = ((idx + 0.5) / WAVE_HEIGHTS.length) * audioPlayer.duration;
+        });
+        reelsWaveBars.appendChild(bar);
+        return bar;
+      });
+
+      function fmtSec(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "00:00";
+        return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(Math.floor(sec % 60)).padStart(2, "0");
+      }
+
+      function updateAudioUi() {
+        const dur = audioPlayer.duration || 0;
+        const cur = audioPlayer.currentTime || 0;
+        reelsTimeLabel.textContent = fmtSec(cur) + " / " + fmtSec(dur);
+        const progress = dur > 0 ? cur / dur : 0;
+        waveBarEls.forEach((b, idx) => {
+          b.classList.toggle("played", idx / waveBarEls.length <= progress);
+        });
+      }
+
+      reelsPlayBtn.addEventListener("click", () => {
+        if (audioPlayer.paused) {
+          void audioPlayer.play();
+        } else {
+          audioPlayer.pause();
+        }
+      });
+      audioPlayer.addEventListener("play", () => {
+        reelsPlayBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';
+      });
+      audioPlayer.addEventListener("pause", () => {
+        reelsPlayBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+      });
+      audioPlayer.addEventListener("timeupdate", updateAudioUi);
+      audioPlayer.addEventListener("loadedmetadata", updateAudioUi);
 
       document.querySelectorAll(".chip-btn[data-sample]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -763,38 +1148,9 @@
         connectionDot.classList.remove("connected");
         connectionLabel.textContent = "Disconnected";
         gpuPill.hidden = true;
-        voiceSelect.disabled = true;
+        voiceDropdownBtn.disabled = true;
         corsHelper.hidden = !showCors;
         cloudStatusMessage.textContent = msg;
-      }
-
-      async function drawWaveformFromUrl(url) {
-        const ctx = waveCanvas.getContext("2d");
-        ctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
-        try {
-          const res = await fetch(url, { headers: buildHeaders(false) });
-          const buf = await res.arrayBuffer();
-          const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          const decoded = await audioCtx.decodeAudioData(buf);
-          const data = decoded.getChannelData(0);
-          const bars = 80;
-          const step = Math.max(1, Math.floor(data.length / bars));
-          const mid = waveCanvas.height / 2;
-          ctx.fillStyle = "#10B981";
-          for (let i = 0; i < bars; i++) {
-            let peak = 0;
-            for (let j = 0; j < step; j++) {
-              const v = Math.abs(data[i * step + j] || 0);
-              if (v > peak) peak = v;
-            }
-            const h = Math.max(4, peak * (waveCanvas.height - 10));
-            ctx.fillRect(i * 7 + 2, mid - h / 2, 4, h);
-          }
-          await audioCtx.close();
-        } catch (_) {
-          ctx.fillStyle = "#34D399";
-          ctx.fillRect(12, 26, waveCanvas.width - 24, 4);
-        }
       }
 
       function renderHistory() {
@@ -812,8 +1168,8 @@
           playBtn.textContent = "Putar";
           playBtn.addEventListener("click", () => {
             audioPlayer.src = item.url;
+            reelsDownloadBtn.href = item.url;
             audioResultWrap.hidden = false;
-            void drawWaveformFromUrl(item.url);
             void audioPlayer.play();
           });
           row.appendChild(label);
@@ -855,18 +1211,22 @@
           } catch (_) {}
 
           const voicesRes = await fetch(activeBaseUrl + "/api/v1/voices", { headers: buildHeaders(false) });
-          voiceSelect.innerHTML = '<option value="">Default VoxCPM 2</option>';
+          voiceDropdownMenu.innerHTML = '<button class="reels-select-option selected" type="button" data-value=""><span>Default VoxCPM 2</span><span class="reels-select-dot"></span></button>';
+          voiceDropdown.dataset.value = "";
+          voiceDropdown.querySelector(".reels-select-label").textContent = "Default VoxCPM 2";
           if (voicesRes.ok) {
             const voices = await voicesRes.json();
             for (const v of voices) {
-              const opt = document.createElement("option");
-              opt.value = v.id;
+              const opt = document.createElement("button");
+              opt.type = "button";
+              opt.className = "reels-select-option";
+              opt.dataset.value = v.id;
               opt.textContent = v.name + " (" + v.language + ")";
-              voiceSelect.appendChild(opt);
+              voiceDropdownMenu.appendChild(opt);
             }
             cloudStatusMessage.textContent = "Terhubung ke " + activeBaseUrl + ". " + voices.length + " profil suara dimuat.";
           }
-          voiceSelect.disabled = false;
+          voiceDropdownBtn.disabled = false;
         } catch (err) {
           setDisconnected("Gagal terhubung ke " + activeBaseUrl + ": " + err.message, true);
         }
@@ -886,6 +1246,7 @@
       function onAudioReady(assetId, snippet) {
         const audioUrl = activeBaseUrl + "/api/v1/audio/" + assetId + "/file";
         audioPlayer.src = audioUrl;
+        reelsDownloadBtn.href = audioUrl;
         audioResultWrap.hidden = false;
         jobProgressBar.style.width = "100%";
         cloudStatusMessage.textContent = "Sintesis selesai. Audio 48 kHz siap diputar.";
@@ -895,7 +1256,6 @@
           url: audioUrl
         });
         renderHistory();
-        void drawWaveformFromUrl(audioUrl);
       }
 
       async function synthesizeSpeech() {
@@ -915,11 +1275,11 @@
             headers: buildHeaders(true),
             body: JSON.stringify({
               model_slug: "voxcpm-2",
-              voice_profile_id: voiceSelect.value || null,
+              voice_profile_id: voiceDropdown.dataset.value || null,
               text: text,
-              normalize_indonesian: true,
+              normalize_indonesian: autoNormalize,
               cfg_value: parseFloat(cfgSlider.value),
-              direction_settings: { style: styleSelect.value, pace: 1.0, intensity: 0.5, pause_ms: 200 }
+              direction_settings: { style: styleDropdown.dataset.value || "documentary", pace: 1.0, intensity: 0.5, pause_ms: 200 }
             })
           });
           const job = await res.json();
@@ -931,23 +1291,32 @@
           try {
             await new Promise((resolve, reject) => {
               const ws = new WebSocket(wsUrl);
+              const timer = setTimeout(() => {
+                try { ws.close(); } catch (_) {}
+                reject(new Error("WS timeout"));
+              }, 10000);
               ws.onmessage = (ev) => {
                 const msg = JSON.parse(ev.data);
                 if (typeof msg.progress_percent === "number") {
                   jobProgressBar.style.width = Math.max(15, msg.progress_percent) + "%";
                 }
                 if (msg.status === "completed" && msg.audio_asset_id) {
+                  clearTimeout(timer);
                   wsHandled = true;
                   ws.close();
                   onAudioReady(msg.audio_asset_id, text);
                   resolve();
                 } else if (msg.status === "failed") {
+                  clearTimeout(timer);
                   wsHandled = true;
                   ws.close();
                   reject(new Error(msg.error_message || "Sintesis gagal di backend."));
                 }
               };
-              ws.onerror = () => reject(new Error("WS fallback"));
+              ws.onerror = () => {
+                clearTimeout(timer);
+                reject(new Error("WS fallback"));
+              };
             });
           } catch (_) {
             if (!wsHandled) {
@@ -1048,24 +1417,216 @@
       document.getElementById("normalizeBtn").addEventListener("click", runNormalize);
       document.getElementById("mobileNormBtn").addEventListener("click", runNormalize);
 
+      // Safe Markdown-to-HTML Renderer (fixes raw .md display)
+      function escHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function resolveDocAssetUrl(url, basePath) {
+        if (!url || /^https?:\/\//i.test(url) || url.startsWith("#")) return url;
+        const baseDir = basePath.includes("/") ? basePath.split("/").slice(0, -1).join("/") : "";
+        const parts = (baseDir ? baseDir + "/" + url : url).split("/");
+        const stack = [];
+        for (const p of parts) {
+          if (!p || p === ".") continue;
+          if (p === "..") stack.pop();
+          else stack.push(p);
+        }
+        return stack.join("/");
+      }
+
+      function formatInlineMd(text, basePath) {
+        // Handle inline HTML img icons from our docs safely
+        let out = text.replace(/<img\s+[^>]*src="([^"]+)"[^>]*\/?>/gi, (_, src) => {
+          const resolved = resolveDocAssetUrl(src, basePath);
+          return '<img src="' + escHtml(resolved) + '" width="18" height="18" alt="" style="vertical-align:text-bottom;margin-right:4px" />';
+        });
+        out = out.replace(/<a\s+href="([^"]+)"[^>]*>(.*?)<\/a>/gi, (_, href, label) => {
+          const resolved = resolveDocAssetUrl(href, basePath);
+          return '<a href="' + escHtml(resolved) + '">' + escHtml(label) + '</a>';
+        });
+        out = out.replace(/`([^`]+)`/g, (_, code) => "<code>" + escHtml(code) + "</code>");
+        out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+          const resolved = resolveDocAssetUrl(href, basePath);
+          return '<a href="' + escHtml(resolved) + '">' + label + "</a>";
+        });
+        return out;
+      }
+
+      function renderMarkdownToHtml(md, basePath) {
+        const lines = md.replace(/\r\n/g, "\n").split("\n");
+        let html = "";
+        let inCode = false;
+        let codeBuf = [];
+        let inUl = false;
+        let inOl = false;
+        let tableRows = [];
+
+        function flushList() {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (inOl) { html += "</ol>"; inOl = false; }
+        }
+        function flushTable() {
+          if (tableRows.length === 0) return;
+          html += "<table><thead><tr>";
+          tableRows[0].forEach((cell) => { html += "<th>" + formatInlineMd(cell, basePath) + "</th>"; });
+          html += "</tr></thead><tbody>";
+          for (let r = 2; r < tableRows.length; r++) {
+            html += "<tr>";
+            tableRows[r].forEach((cell) => { html += "<td>" + formatInlineMd(cell, basePath) + "</td>"; });
+            html += "</tr>";
+          }
+          html += "</tbody></table>";
+          tableRows = [];
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const rawLine = lines[i];
+          const trimmed = rawLine.trim();
+
+          if (trimmed.startsWith("```")) {
+            flushList();
+            flushTable();
+            if (!inCode) {
+              inCode = true;
+              codeBuf = [];
+            } else {
+              inCode = false;
+              html += "<pre><code>" + escHtml(codeBuf.join("\n")) + "</code></pre>";
+            }
+            continue;
+          }
+          if (inCode) {
+            codeBuf.push(rawLine);
+            continue;
+          }
+
+          if (!trimmed) {
+            flushList();
+            flushTable();
+            continue;
+          }
+
+          // Clean wrapper HTML tags used in GitHub README/docs headers
+          if (/^<\/?(div|p)(\s+[^>]*)?>$/i.test(trimmed)) continue;
+          if (/^<img\s+/i.test(trimmed) && !trimmed.startsWith("##")) {
+            flushList();
+            flushTable();
+            const srcMatch = trimmed.match(/src="([^"]+)"/i);
+            if (srcMatch) {
+              html += '<div style="margin:8px 0"><img src="' + escHtml(resolveDocAssetUrl(srcMatch[1], basePath)) + '" alt="" style="max-height:56px" /></div>';
+            }
+            continue;
+          }
+          if (/^<h3[^>]*>(.*)<\/h3>$/i.test(trimmed)) {
+            flushList();
+            flushTable();
+            html += "<h3>" + formatInlineMd(trimmed.replace(/<\/?h3[^>]*>/gi, ""), basePath) + "</h3>";
+            continue;
+          }
+          if (/^<p>(.*)<\/p>$/i.test(trimmed)) {
+            flushList();
+            flushTable();
+            html += "<p>" + formatInlineMd(trimmed.replace(/<\/?p>/gi, ""), basePath) + "</p>";
+            continue;
+          }
+
+          if (trimmed === "---") {
+            flushList();
+            flushTable();
+            html += "<hr />";
+            continue;
+          }
+
+          if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+            flushList();
+            const cells = trimmed.slice(1, -1).split("|").map((c) => c.trim());
+            tableRows.push(cells);
+            continue;
+          } else {
+            flushTable();
+          }
+
+          const headingMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
+          if (headingMatch) {
+            flushList();
+            const level = headingMatch[1].length;
+            html += "<h" + level + ">" + formatInlineMd(headingMatch[2], basePath) + "</h" + level + ">";
+            continue;
+          }
+
+          if (trimmed.startsWith("> ")) {
+            flushList();
+            html += "<blockquote>" + formatInlineMd(trimmed.slice(2), basePath) + "</blockquote>";
+            continue;
+          }
+
+          if (/^[-*]\s+/.test(trimmed)) {
+            if (inOl) { html += "</ol>"; inOl = false; }
+            if (!inUl) { html += "<ul>"; inUl = true; }
+            html += "<li>" + formatInlineMd(trimmed.replace(/^[-*]\s+/, ""), basePath) + "</li>";
+            continue;
+          }
+
+          if (/^\d+\.\s+/.test(trimmed)) {
+            if (inUl) { html += "</ul>"; inUl = false; }
+            if (!inOl) { html += "<ol>"; inOl = true; }
+            html += "<li>" + formatInlineMd(trimmed.replace(/^\d+\.\s+/, ""), basePath) + "</li>";
+            continue;
+          }
+
+          flushList();
+          html += "<p>" + formatInlineMd(trimmed, basePath) + "</p>";
+        }
+
+        flushList();
+        flushTable();
+        return html;
+      }
+
       const docModal = document.getElementById("docModal");
       const docModalTitle = document.getElementById("docModalTitle");
       const docModalBody = document.getElementById("docModalBody");
       const docModalLink = document.getElementById("docModalLink");
+
+      async function openDocInModal(path, title) {
+        docModalTitle.textContent = title || path;
+        docModalLink.href = path;
+        docModalBody.innerHTML = "<p>Memuat " + escHtml(path) + " ...</p>";
+        docModal.hidden = false;
+        try {
+          const res = await fetch(path);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const mdText = await res.text();
+          docModalBody.innerHTML = renderMarkdownToHtml(mdText, path);
+        } catch (err) {
+          docModalBody.innerHTML = "<p>Tidak dapat memuat pratinjau: " + escHtml(err.message) + "</p>";
+        }
+      }
+
       document.getElementById("docModalClose").addEventListener("click", () => { docModal.hidden = true; });
+      docModal.addEventListener("click", (ev) => {
+        if (ev.target === docModal) docModal.hidden = true;
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") docModal.hidden = true;
+      });
+
+      docModalBody.addEventListener("click", (ev) => {
+        const anchor = ev.target.closest("a");
+        if (!anchor) return;
+        const href = anchor.getAttribute("href") || "";
+        if (href.endsWith(".md") && !href.startsWith("http")) {
+          ev.preventDefault();
+          void openDocInModal(href, anchor.textContent || href);
+        }
+      });
+
       document.querySelectorAll(".doc-card[data-doc]").forEach((card) => {
-        card.addEventListener("click", async () => {
-          const path = card.dataset.doc;
-          docModalTitle.textContent = card.dataset.title;
-          docModalLink.href = path;
-          docModalBody.textContent = "Memuat " + path + " ...";
-          docModal.hidden = false;
-          try {
-            const res = await fetch(path);
-            docModalBody.textContent = res.ok ? await res.text() : "Gagal memuat " + path;
-          } catch (err) {
-            docModalBody.textContent = "Tidak dapat memuat pratinjau: " + err.message;
-          }
+        card.addEventListener("click", () => {
+          void openDocInModal(card.dataset.doc, card.dataset.title);
         });
       });
     })();

@@ -1,9 +1,10 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { VoiceProfile } from "@ove/shared-types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
+import { ReelsAudioPlayer, ReelsSelect } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
@@ -19,7 +20,7 @@ export function VoiceLibraryPage() {
   const [editDescription, setEditDescription] = useState("");
   const [editTranscript, setEditTranscript] = useState("");
 
-  const client = new OVEApiClient(apiBaseUrl);
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
 
   const categories = Array.from(
     new Set(voices.map((v) => v.category).filter((c): c is string => Boolean(c))),
@@ -72,38 +73,38 @@ export function VoiceLibraryPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search voice profiles by name, description, or category"
-            className="w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] py-2 pl-9 pr-3 text-sm text-[var(--ove-text-primary)] placeholder:text-[var(--ove-text-muted)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] py-2 pl-9 pr-3 text-sm text-[var(--ove-text-primary)] placeholder:text-[var(--ove-text-muted)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
         </div>
 
-        <select
+        <ReelsSelect
+          ariaLabel="Filter by Language"
           value={languageFilter}
-          onChange={(e) => setLanguageFilter(e.target.value)}
-          className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
-        >
-          <option value="">All Languages</option>
-          <option value="id-ID">Indonesian (id-ID)</option>
-          <option value="en-US">English (en-US)</option>
-          <option value="zh-CN">Chinese (zh-CN)</option>
-        </select>
+          onChange={setLanguageFilter}
+          className="min-w-[170px]"
+          options={[
+            { value: "", label: "All Languages" },
+            { value: "id-ID", label: "Indonesian (id-ID)" },
+            { value: "en-US", label: "English (en-US)" },
+            { value: "zh-CN", label: "Chinese (zh-CN)" },
+          ]}
+        />
 
-        <select
+        <ReelsSelect
+          ariaLabel="Filter by Category"
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
-        >
-          <option value="">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat} value={cat}>
-              {cat}
-            </option>
-          ))}
-        </select>
+          onChange={setCategoryFilter}
+          className="min-w-[160px]"
+          options={[
+            { value: "", label: "All Categories" },
+            ...categories.map((cat) => ({ value: cat, label: cat })),
+          ]}
+        />
 
         <button
           type="button"
           onClick={() => setActiveRoute("voice-cloning")}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)]"
         >
           <AppIcon name="Mic" size={15} />
           Clone New Voice
@@ -133,7 +134,7 @@ export function VoiceLibraryPage() {
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
               placeholder="Profile name"
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
+              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
               required
             />
             <input
@@ -141,36 +142,37 @@ export function VoiceLibraryPage() {
               value={editCategory}
               onChange={(e) => setEditCategory(e.target.value)}
               placeholder="Category"
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
+              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
             />
-            <select
+            <ReelsSelect
+              ariaLabel="Edit Language"
               value={editLanguage}
-              onChange={(e) => setEditLanguage(e.target.value)}
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
-            >
-              <option value="id-ID">id-ID</option>
-              <option value="en-US">en-US</option>
-              <option value="zh-CN">zh-CN</option>
-            </select>
+              onChange={setEditLanguage}
+              options={[
+                { value: "id-ID", label: "id-ID" },
+                { value: "en-US", label: "en-US" },
+                { value: "zh-CN", label: "zh-CN" },
+              ]}
+            />
           </div>
           <input
             type="text"
             value={editDescription}
             onChange={(e) => setEditDescription(e.target.value)}
             placeholder="Description"
-            className="w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
+            className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
           />
           <textarea
             rows={2}
             value={editTranscript}
             onChange={(e) => setEditTranscript(e.target.value)}
             placeholder="Reference transcript"
-            className="w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)]"
+            className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)]"
           />
           <div className="flex justify-end">
             <button
               type="submit"
-              className="rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              className="rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
             >
               Save Changes
             </button>
@@ -241,30 +243,17 @@ export function VoiceLibraryPage() {
                   ) : null}
 
                   {primaryRef ? (
-                    <div className="space-y-2 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
-                      <div className="flex items-center justify-between text-[11px] text-[var(--ove-text-muted)]">
-                        <span>Reference ({primaryRef.duration_seconds}s)</span>
-                        <span className="font-mono">{primaryRef.sample_rate} Hz</span>
-                      </div>
-                      <audio
-                        controls
-                        src={client.getVoiceReferenceUrl(voice.id)}
-                        className="h-8 w-full"
-                      />
-                    </div>
+                    <ReelsAudioPlayer
+                      src={client.getVoiceReferenceUrl(voice.id)}
+                      label={`Reference (${primaryRef.duration_seconds}s • ${primaryRef.sample_rate} Hz)`}
+                    />
                   ) : null}
 
                   {voice.latest_preview_audio_id ? (
-                    <div className="space-y-2 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
-                      <div className="text-[11px] text-[var(--ove-text-muted)]">
-                        Latest Cloned Preview
-                      </div>
-                      <audio
-                        controls
-                        src={client.getAudioFileUrl(voice.latest_preview_audio_id)}
-                        className="h-8 w-full"
-                      />
-                    </div>
+                    <ReelsAudioPlayer
+                      src={client.getAudioFileUrl(voice.latest_preview_audio_id)}
+                      label="Latest Cloned Preview"
+                    />
                   ) : null}
                 </div>
 

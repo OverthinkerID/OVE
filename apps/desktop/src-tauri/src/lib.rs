@@ -1,9 +1,10 @@
 use serde::Serialize;
 use std::net::{SocketAddr, TcpStream};
+use std::path::PathBuf;
 use std::process::{Child, Command};
 use std::sync::Mutex;
 use std::time::Duration;
-use tauri::State;
+use tauri::{Manager, RunEvent, State};
 
 struct BackendProcessState(Mutex<Option<Child>>);
 
@@ -14,6 +15,42 @@ pub struct DesktopRuntimeInfo {
     pub os: String,
     pub arch: String,
     pub backend_reachable: bool,
+}
+
+fn resolve_workspace_root() -> Option<PathBuf> {
+    let mut dir = std::env::current_dir().ok()?;
+    for _ in 0..6 {
+        if dir.join("services").join("api").join("app").join("main.py").exists() {
+            return Some(dir);
+        }
+        if !dir.pop() {
+            break;
+        }
+    }
+    None
+}
+
+fn resolve_python_bin(root: &Option<PathBuf>, requested: Option<String>) -> String {
+    if let Some(bin) = requested {
+        if !bin.trim().is_empty() {
+            return bin;
+        }
+    }
+    if let Some(ref base) = root {
+        let unix_venv = base.join(".venv").join("bin").join("python");
+        if unix_venv.exists() {
+            return unix_venv.to_string_lossy().to_string();
+        }
+        let win_venv = base.join(".venv").join("Scripts").join("python.exe");
+        if win_venv.exists() {
+            return win_venv.to_string_lossy().to_string();
+        }
+    }
+    if cfg!(target_os = "windows") {
+        "python".to_string()
+    } else {
+        "python3".to_string()
+    }
 }
 
 #[tauri::command]
@@ -41,23 +78,33 @@ fn start_local_backend(
     }
 
     let mut guard = state.0.lock().map_err(|e| e.to_string())?;
-    if guard.is_some() {
-        return Ok("Backend process already managed".to_string());
+    if let Some(ref mut child) = *guard {
+        if matches!(child.try_wait(), Ok(None)) {
+            return Ok("Backend process already managed".to_string());
+        }
+        *guard = None;
     }
 
-    let py = python_bin.unwrap_or_else(|| "python3".to_string());
-    let child = Command::new(py)
-        .args([
-            "-m",
-            "uvicorn",
-            "app.main:app",
-            "--app-dir",
-            "services/api",
-            "--host",
-            "127.0.0.1",
-            "--port",
-            "8765",
-        ])
+    let workspace_root = resolve_workspace_root();
+    let py = resolve_python_bin(&workspace_root, python_bin);
+
+    let mut cmd = Command::new(py);
+    cmd.args([
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--app-dir",
+        "services/api",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8765",
+    ]);
+    if let Some(ref root) = workspace_root {
+        cmd.current_dir(root);
+    }
+
+    let child = cmd
         .spawn()
         .map_err(|e| format!("Failed to spawn local backend: {e}"))?;
 
@@ -69,7 +116,9 @@ fn start_local_backend(
 fn stop_local_backend(state: State<'_, BackendProcessState>) -> Result<String, String> {
     let mut guard = state.0.lock().map_err(|e| e.to_string())?;
     if let Some(mut child) = guard.take() {
-        let _ = child.kill();
+        if matches!(child.try_wait(), Ok(None)) {
+            let _ = child.kill();
+        }
         let _ = child.wait();
         return Ok("Local backend stopped".to_string());
     }
@@ -78,13 +127,27 @@ fn stop_local_backend(state: State<'_, BackendProcessState>) -> Result<String, S
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let app = tauri::Builder::default()
         .manage(BackendProcessState(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             get_desktop_runtime_info,
             start_local_backend,
             stop_local_backend
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Overthinker Voice Engine");
+        .build(tauri::generate_context!())
+        .expect("error while building Overthinker Voice Engine");
+
+    app.run(|app_handle, event| {
+        if let RunEvent::Exit = event {
+            let state = app_handle.state::<BackendProcessState>();
+            if let Ok(mut guard) = state.0.lock() {
+                if let Some(mut child) = guard.take() {
+                    if matches!(child.try_wait(), Ok(None)) {
+                        let _ = child.kill();
+                    }
+                    let _ = child.wait();
+                }
+            }
+        }
+    });
 }

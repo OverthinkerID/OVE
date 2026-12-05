@@ -1,9 +1,10 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { Project, ScriptDetail, ScriptMergeResult } from "@ove/shared-types";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
+import { ReelsAudioPlayer, ReelsSelect } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
@@ -23,7 +24,7 @@ export function ProjectsPage() {
   const [voiceId, setVoiceId] = useState("");
   const [mergedResult, setMergedResult] = useState<ScriptMergeResult | null>(null);
 
-  const client = new OVEApiClient(apiBaseUrl);
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,42 +150,42 @@ export function ProjectsPage() {
               <button
                 type="button"
                 onClick={() => void refreshActiveScript()}
-                className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+                className="rounded-xl border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
               >
                 Refresh Status
               </button>
               <button
                 type="button"
                 onClick={() => void handleRecoverFailed()}
-                className="rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs text-amber-300"
+                className="rounded-xl border border-amber-500/40 px-3 py-1.5 text-xs text-amber-300"
               >
                 Recover Failed
               </button>
               <button
                 type="button"
                 onClick={() => void handleGenerateAll()}
-                className="rounded-lg bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+                className="rounded-xl bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
               >
                 Generate Pending
               </button>
               <button
                 type="button"
                 onClick={() => void handleMerge()}
-                className="rounded-lg border border-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-[var(--ove-accent)]"
+                className="rounded-xl border border-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-[var(--ove-accent)]"
               >
                 Merge Narration
               </button>
               <a
                 href={client.getScriptSubtitleUrl(activeScript.id, "srt")}
                 download
-                className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                className="rounded-xl border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
               >
                 Export SRT
               </a>
               <a
                 href={client.getScriptSubtitleUrl(activeScript.id, "vtt")}
                 download
-                className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                className="rounded-xl border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
               >
                 Export VTT
               </a>
@@ -205,10 +206,9 @@ export function ProjectsPage() {
                 {mergedResult.sample_rate} Hz WAV
               </span>
             </div>
-            <audio
-              controls
+            <ReelsAudioPlayer
               src={client.getAudioFileUrl(mergedResult.audio_asset_id)}
-              className="w-full"
+              label={`Master Narration (${mergedResult.sample_rate} Hz)`}
             />
           </div>
         ) : null}
@@ -223,45 +223,45 @@ export function ProjectsPage() {
               value={scriptTitle}
               onChange={(e) => setScriptTitle(e.target.value)}
               placeholder="Script title"
-              className="min-w-[200px] flex-1 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+              className="min-w-[200px] flex-1 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
               required
             />
-            <select
+            <ReelsSelect
+              ariaLabel="Import Format"
               value={importFormat}
-              onChange={(e) => setImportFormat(e.target.value as "plain" | "markdown" | "csv")}
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
-            >
-              <option value="plain">Plain Narration</option>
-              <option value="markdown">Markdown (# Scene)</option>
-              <option value="csv">CSV (scene,text)</option>
-            </select>
-            <select
+              onChange={(v) => setImportFormat(v as "plain" | "markdown" | "csv")}
+              className="min-w-[175px]"
+              options={[
+                { value: "plain", label: "Plain Narration" },
+                { value: "markdown", label: "Markdown (# Scene)" },
+                { value: "csv", label: "CSV (scene,text)" },
+              ]}
+            />
+            <ReelsSelect
+              ariaLabel="Assign Voice"
               value={voiceId}
-              onChange={(e) => setVoiceId(e.target.value)}
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
-            >
-              <option value="">Default / Unassigned Voice</option>
-              {voices.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
+              onChange={setVoiceId}
+              className="min-w-[190px]"
+              options={[
+                { value: "", label: "Default / Unassigned Voice" },
+                ...voices.map((v) => ({ value: v.id, label: v.name })),
+              ]}
+            />
           </div>
           <textarea
             rows={4}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             placeholder="Paste Indonesian narration, Markdown (# Scene), or CSV (scene,text)..."
-            className="w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)]"
+            className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)]"
             required
           />
           <div className="flex justify-end">
             <button
               type="submit"
-              className="rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              className="rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
             >
-              Segment & Save Script
+              Segment &amp; Save Script
             </button>
           </div>
         </form>
@@ -273,20 +273,16 @@ export function ProjectsPage() {
                 Segments ({activeScript.segments.length})
               </h3>
               {scripts.length > 1 ? (
-                <select
+                <ReelsSelect
+                  ariaLabel="Select Script"
                   value={activeScript.id}
-                  onChange={(e) => {
-                    const found = scripts.find((s) => s.id === e.target.value);
+                  onChange={(id) => {
+                    const found = scripts.find((s) => s.id === id);
                     if (found) setActiveScript(found);
                   }}
-                  className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-                >
-                  {scripts.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title}
-                    </option>
-                  ))}
-                </select>
+                  className="min-w-[200px]"
+                  options={scripts.map((s) => ({ value: s.id, label: s.title }))}
+                />
               ) : null}
             </div>
 
@@ -316,7 +312,7 @@ export function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => void handleRegenerateOne(seg.id)}
-                      className="rounded-md border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                      className="rounded-lg border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
                     >
                       Regenerate Segment
                     </button>
@@ -324,11 +320,7 @@ export function ProjectsPage() {
                 </div>
                 <p className="text-xs text-[var(--ove-text-primary)]">{seg.text}</p>
                 {seg.audio_asset_id ? (
-                  <audio
-                    controls
-                    src={client.getAudioFileUrl(seg.audio_asset_id)}
-                    className="h-8 w-full"
-                  />
+                  <ReelsAudioPlayer src={client.getAudioFileUrl(seg.audio_asset_id)} />
                 ) : null}
               </div>
             ))}
@@ -352,8 +344,8 @@ export function ProjectsPage() {
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Project title (e.g. Dokumenter Sejarah)"
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] placeholder:text-[var(--ove-text-muted)] focus:border-[var(--ove-accent)] focus:outline-none"
+            placeholder="Project title (e.g. Dokumenter Gotham)"
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] placeholder:text-[var(--ove-text-muted)] focus:border-[var(--ove-accent)] focus:outline-none"
             required
           />
           <input
@@ -361,12 +353,12 @@ export function ProjectsPage() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Optional description"
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] placeholder:text-[var(--ove-text-muted)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] placeholder:text-[var(--ove-text-muted)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
           <button
             type="submit"
             disabled={submitting || !title.trim()}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
           >
             <AppIcon name="Plus" size={16} />
             {submitting ? "Creating..." : "Create Project"}

@@ -1,8 +1,9 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { AudioAnalysis, GenerationJob, VoiceProfile } from "@ove/shared-types";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
+import { ReelsAudioPlayer, ReelsToggle } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
@@ -27,7 +28,7 @@ export function VoiceCloningPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const client = new OVEApiClient(apiBaseUrl);
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
 
   useEffect(() => {
     if (!previewJob || (previewJob.status !== "queued" && previewJob.status !== "running")) return;
@@ -40,7 +41,7 @@ export function VoiceCloningPage() {
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [previewJob, apiBaseUrl]);
+  }, [previewJob, client]);
 
   const handleFileChange = async (file: File | null) => {
     setSelectedFile(file);
@@ -108,7 +109,7 @@ export function VoiceCloningPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
-              1. Upload & Analyze Reference Recording
+              1. Upload &amp; Analyze Reference Recording
             </h2>
             <p className="mt-1 text-xs text-[var(--ove-text-secondary)]">
               Supported formats: WAV, FLAC, MP3 (1.5s–120s). Recordings remain strictly local.
@@ -122,7 +123,7 @@ export function VoiceCloningPage() {
             type="file"
             accept=".wav,.flac,.mp3,audio/wav,audio/flac,audio/mpeg"
             onChange={(e) => void handleFileChange(e.target.files?.[0] ?? null)}
-            className="block w-full cursor-pointer rounded-lg border border-dashed border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-4 py-3 text-xs text-[var(--ove-text-secondary)] file:mr-4 file:rounded-md file:border-0 file:bg-[var(--ove-accent)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
+            className="block w-full cursor-pointer rounded-xl border border-dashed border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-4 py-3 text-xs text-[var(--ove-text-secondary)] file:mr-4 file:rounded-md file:border-0 file:bg-[var(--ove-accent)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
           />
         </div>
 
@@ -187,7 +188,7 @@ export function VoiceCloningPage() {
         className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5"
       >
         <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
-          2. Voice Profile & Speaker Consent
+          2. Voice Profile &amp; Speaker Consent
         </h2>
 
         <div className="grid gap-3 sm:grid-cols-3">
@@ -196,7 +197,7 @@ export function VoiceCloningPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Voice profile name"
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
             required
           />
           <input
@@ -204,14 +205,14 @@ export function VoiceCloningPage() {
             value={speakerName}
             onChange={(e) => setSpeakerName(e.target.value)}
             placeholder="Speaker / talent name"
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
           <input
             type="text"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             placeholder="Category (e.g. Narration)"
-            className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
         </div>
 
@@ -224,40 +225,30 @@ export function VoiceCloningPage() {
             value={transcript}
             onChange={(e) => setTranscript(e.target.value)}
             placeholder="Exact words spoken in the reference recording (optional)"
-            className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
           />
         </div>
 
-        <label className="flex items-start gap-2.5 text-xs text-[var(--ove-text-secondary)]">
-          <input
-            type="checkbox"
+        <div className="space-y-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-4">
+          <ReelsToggle
             checked={enhanceAudio}
-            onChange={(e) => setEnhanceAudio(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[var(--ove-accent)]"
+            onChange={setEnhanceAudio}
+            label="Apply Pre-Cloning Enhancer"
+            description="80 Hz high-pass rumble filter & gentle noise gate"
           />
-          <span>
-            Apply Pre-Cloning Enhancer (80 Hz high-pass rumble filter &amp; gentle noise gate)
-          </span>
-        </label>
-
-        <label className="flex items-start gap-2.5 text-xs text-[var(--ove-text-secondary)]">
-          <input
-            type="checkbox"
+          <ReelsToggle
             checked={authorized}
-            onChange={(e) => setAuthorized(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[var(--ove-accent)]"
+            onChange={setAuthorized}
+            label="Speaker Authorization & Local Consent"
+            description="I confirm that I am the speaker or have explicit written authorization to clone and synthesize this voice locally."
           />
-          <span>
-            I confirm that I am the speaker or have explicit written authorization to clone and
-            synthesize this voice locally.
-          </span>
-        </label>
+        </div>
 
         <div className="flex justify-end">
           <button
             type="submit"
             disabled={submitting || !selectedFile || !analysis || !name.trim() || !authorized}
-            className="inline-flex items-center gap-2 rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
           >
             <AppIcon name="Mic" size={15} />
             {submitting ? "Saving Profile..." : "Create Voice Profile"}
@@ -287,7 +278,7 @@ export function VoiceCloningPage() {
             <button
               type="button"
               onClick={() => setActiveRoute("voice-library")}
-              className="rounded-lg border border-[var(--ove-border)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+              className="rounded-xl border border-[var(--ove-border)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
             >
               View in Voice Library
             </button>
@@ -298,22 +289,21 @@ export function VoiceCloningPage() {
               type="text"
               value={previewText}
               onChange={(e) => setPreviewText(e.target.value)}
-              className="min-w-[260px] flex-1 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+              className="min-w-[260px] flex-1 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
             />
             <button
               type="button"
               onClick={() => void handleGeneratePreview()}
-              className="rounded-lg bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              className="rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
             >
               Generate Cloned Preview
             </button>
           </div>
 
           {previewJob?.status === "completed" && previewJob.audio_asset_id ? (
-            <audio
-              controls
+            <ReelsAudioPlayer
               src={client.getAudioFileUrl(previewJob.audio_asset_id)}
-              className="w-full"
+              label={`Cloned Preview (${createdProfile.name})`}
             />
           ) : previewJob ? (
             <p className="text-xs text-[var(--ove-text-secondary)]">

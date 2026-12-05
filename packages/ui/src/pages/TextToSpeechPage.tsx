@@ -1,8 +1,13 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { GenerationJob, NLPNormalizeResult } from "@ove/shared-types";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
+import {
+  ReelsAudioPlayer,
+  ReelsSelect,
+  ReelsToggle,
+} from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
@@ -21,7 +26,7 @@ export function TextToSpeechPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const client = new OVEApiClient(apiBaseUrl);
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
   const activeEngine = engines.find((e) => e.slug === selectedSlug);
   const isEngineLoaded = activeEngine?.runtime_status === "loaded";
 
@@ -36,7 +41,7 @@ export function TextToSpeechPage() {
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [job, apiBaseUrl]);
+  }, [job, client]);
 
   const handlePreviewNlp = async () => {
     if (!text.trim()) return;
@@ -104,29 +109,34 @@ export function TextToSpeechPage() {
             Indonesian Speech Synthesis
           </h2>
           <div className="flex flex-wrap gap-2">
-            <select
+            <ReelsSelect
+              ariaLabel="Voice Profile"
               value={voiceProfileId}
-              onChange={(e) => setVoiceProfileId(e.target.value)}
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-            >
-              <option value="">Default / Voice Design</option>
-              {voices.map((v) => (
-                <option key={v.id} value={v.id}>
-                  Cloned: {v.name}
-                </option>
-              ))}
-            </select>
-            <select
+              onChange={setVoiceProfileId}
+              className="min-w-[190px]"
+              options={[
+                { value: "", label: "Default / Voice Design" },
+                ...voices.map((v) => ({
+                  value: v.id,
+                  label: `Cloned: ${v.name}`,
+                  description: v.language,
+                })),
+              ]}
+            />
+            <ReelsSelect
+              ariaLabel="AI Engine"
               value={selectedSlug}
-              onChange={(e) => setSelectedSlug(e.target.value)}
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-            >
-              {engines.map((e) => (
-                <option key={e.slug} value={e.slug}>
-                  {e.name} ({e.runtime_status})
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedSlug}
+              className="min-w-[200px]"
+              options={
+                engines.length > 0
+                  ? engines.map((e) => ({
+                      value: e.slug,
+                      label: `${e.name} (${e.runtime_status})`,
+                    }))
+                  : [{ value: "voxcpm-2", label: "VoxCPM 2 (default)" }]
+              }
+            />
           </div>
         </div>
 
@@ -144,15 +154,11 @@ export function TextToSpeechPage() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="flex items-center gap-2 text-xs text-[var(--ove-text-secondary)]">
-            <input
-              type="checkbox"
-              checked={normalizeIndonesian}
-              onChange={(e) => setNormalizeIndonesian(e.target.checked)}
-              className="h-4 w-4 accent-[var(--ove-accent)]"
-            />
-            Apply Indonesian NLP normalization & custom dictionary
-          </label>
+          <ReelsToggle
+            checked={normalizeIndonesian}
+            onChange={setNormalizeIndonesian}
+            label="Apply Indonesian NLP normalization & custom dictionary"
+          />
           <button
             type="button"
             onClick={() => void handlePreviewNlp()}
@@ -239,7 +245,10 @@ export function TextToSpeechPage() {
 
           {job.status === "completed" && job.audio_asset_id ? (
             <div className="mt-4">
-              <audio controls src={client.getAudioFileUrl(job.audio_asset_id)} className="w-full" />
+              <ReelsAudioPlayer
+                src={client.getAudioFileUrl(job.audio_asset_id)}
+                label={`Synthesized Output (${selectedSlug} • 48 kHz)`}
+              />
             </div>
           ) : null}
         </div>

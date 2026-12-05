@@ -640,6 +640,64 @@
     }
     .mobile-drawer.open { display: block; }
 
+    /* Overthinker Reels Controls in Hero Preview */
+    .reels-controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .reels-select { position: relative; width: 100%; }
+    .reels-select-trigger {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; height: 36px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border-hairline); background: var(--bg-muted); color: var(--text-primary);
+      font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .reels-select-trigger:hover { border-color: var(--accent-primary); }
+    .reels-select-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 45;
+      padding: 6px; border-radius: 12px; background: var(--bg-surface);
+      border: 1px solid var(--border-hairline); box-shadow: var(--shadow-float); display: none;
+    }
+    .reels-select.open .reels-select-menu { display: block; }
+    .reels-select-option {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 7px 10px; border-radius: 8px; border: none; background: transparent;
+      color: var(--text-primary); font-family: inherit; font-size: 12px; cursor: pointer; text-align: left;
+    }
+    .reels-select-option:hover { background: var(--bg-muted); }
+    .reels-select-option.selected { background: var(--accent-surface); color: var(--accent-primary); font-weight: 600; }
+    .reels-switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: 36px; padding: 0 12px; border-radius: 10px;
+      background: var(--bg-muted); border: 1px solid var(--border-hairline); font-size: 12px;
+    }
+    .reels-switch {
+      position: relative; width: 38px; height: 22px; border-radius: 9999px;
+      border: 1px solid var(--border-hairline); background: var(--bg-surface); cursor: pointer; flex-shrink: 0;
+    }
+    .reels-switch[aria-checked="true"] { background: var(--accent-primary); border-color: var(--accent-primary); }
+    .reels-switch-thumb {
+      position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+      border-radius: 9999px; background: #fff; transition: transform 150ms ease;
+    }
+    .reels-switch[aria-checked="true"] .reels-switch-thumb { transform: translateX(16px); }
+    .reels-slider-wrap { margin-bottom: 12px; }
+    .reels-slider-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: var(--text-secondary); }
+    input[type="range"].reels-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px; outline: none; cursor: pointer;
+      background: linear-gradient(to right, var(--accent-primary) 0%, var(--accent-primary) var(--pct, 42%), var(--border-hairline) var(--pct, 42%), var(--border-hairline) 100%);
+    }
+    input[type="range"].reels-range::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px; border-radius: 9999px;
+      background: #fff; border: 2px solid var(--accent-primary); cursor: pointer;
+    }
+    .reels-audio-row {
+      display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+      border-radius: 12px; background: var(--bg-muted); border: 1px solid var(--border-hairline); margin-bottom: 14px;
+    }
+    .reels-play-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+      border-radius: 8px; border: none; background: var(--accent-primary); color: #052E16; cursor: pointer; flex-shrink: 0;
+    }
+    .eq-bars { flex: 1; margin-bottom: 0; border: none; padding: 0; height: 34px; background: transparent; }
+
     @media (max-width: 1024px) {
       .hero, .modes-grid { grid-template-columns: 1fr; }
       .grid-3, .pipeline-grid, .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -820,11 +878,45 @@
           <div class="preview-text" id="previewNorm">Di balik kabut Gotham pukul dua puluh satu lewat tiga puluh Waktu Indonesia Barat, tim JLA mencatat anggaran seratus lima puluh ribu rupiah dan lain-lain.</div>
         </div>
 
-        <div class="eq-bars" id="heroEqBars" aria-hidden="true"></div>
+        <div class="reels-controls-grid">
+          <div class="reels-select" id="heroStyleDropdown" data-value="documentary">
+            <button class="reels-select-trigger" type="button" aria-expanded="false">
+              <span class="reels-select-label">Gaya: Documentary</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <div class="reels-select-menu">
+              <button class="reels-select-option selected" type="button" data-value="documentary">Documentary</button>
+              <button class="reels-select-option" type="button" data-value="storytelling">Storytelling</button>
+              <button class="reels-select-option" type="button" data-value="cinematic">Cinematic</button>
+              <button class="reels-select-option" type="button" data-value="news">News Anchor</button>
+            </div>
+          </div>
+          <div class="reels-switch-row">
+            <span>Normalisasi id-ID</span>
+            <button class="reels-switch" id="heroNlpSwitch" type="button" role="switch" aria-checked="true" aria-label="Toggle Normalisasi id-ID">
+              <span class="reels-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="reels-slider-wrap">
+          <div class="reels-slider-head">
+            <span>Kecepatan Bicara</span>
+            <span class="mono" id="heroPaceLabel" style="color:var(--accent-primary)">1.00x</span>
+          </div>
+          <input class="reels-range" id="heroPaceSlider" type="range" min="0.75" max="1.35" step="0.05" value="1.00" />
+        </div>
+
+        <div class="reels-audio-row">
+          <button class="reels-play-btn" id="toggleWaveBtn" type="button" aria-label="Putar Simulasi Wave">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+          </button>
+          <div class="eq-bars" id="heroEqBars" aria-hidden="true"></div>
+          <span class="mono" id="heroWaveTime" style="font-size:11px;color:var(--text-muted)">00:00 / 00:08</span>
+        </div>
 
         <div class="cta-group">
-          <button class="btn btn-secondary" id="toggleWaveBtn" type="button">Putar Simulasi Wave</button>
-          <a class="btn btn-primary" href="studio.html#nlp" style="margin-left:auto">Uji di Cloud Studio</a>
+          <a class="btn btn-primary" href="studio.html#nlp" style="width:100%">Uji di Cloud Studio</a>
         </div>
       </div>
     </section>
@@ -1090,42 +1182,94 @@
 
       const previewRaw = document.getElementById("previewRaw");
       const previewNorm = document.getElementById("previewNorm");
+      const heroNlpSwitch = document.getElementById("heroNlpSwitch");
+      const heroStyleDropdown = document.getElementById("heroStyleDropdown");
+      const heroPaceSlider = document.getElementById("heroPaceSlider");
+      const heroPaceLabel = document.getElementById("heroPaceLabel");
+      const heroWaveTime = document.getElementById("heroWaveTime");
+      let activePresetKey = "gotham";
+      let nlpEnabled = true;
+
+      function renderHeroPreview() {
+        const p = presets[activePresetKey];
+        if (!p) return;
+        previewRaw.textContent = p.raw;
+        previewNorm.textContent = nlpEnabled ? p.norm : p.raw;
+      }
+
       document.querySelectorAll(".pill-tab[data-preset]").forEach((tab) => {
         tab.addEventListener("click", () => {
           document.querySelectorAll(".pill-tab").forEach((t) => t.classList.remove("active"));
           tab.classList.add("active");
-          const p = presets[tab.dataset.preset];
-          if (p) {
-            previewRaw.textContent = p.raw;
-            previewNorm.textContent = p.norm;
-          }
+          activePresetKey = tab.dataset.preset || "gotham";
+          renderHeroPreview();
         });
       });
 
+      heroNlpSwitch.addEventListener("click", () => {
+        nlpEnabled = !nlpEnabled;
+        heroNlpSwitch.setAttribute("aria-checked", nlpEnabled ? "true" : "false");
+        renderHeroPreview();
+      });
+
+      // Hero Reels style dropdown
+      const styleTrigger = heroStyleDropdown.querySelector(".reels-select-trigger");
+      const styleMenu = heroStyleDropdown.querySelector(".reels-select-menu");
+      const styleLabel = heroStyleDropdown.querySelector(".reels-select-label");
+      styleTrigger.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const willOpen = !heroStyleDropdown.classList.contains("open");
+        closeAllDropdowns();
+        heroStyleDropdown.classList.toggle("open", willOpen);
+        styleTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      styleMenu.addEventListener("click", (ev) => {
+        const opt = ev.target.closest(".reels-select-option");
+        if (!opt) return;
+        styleMenu.querySelectorAll(".reels-select-option").forEach((o) => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        styleLabel.textContent = "Gaya: " + opt.textContent.trim();
+        heroStyleDropdown.classList.remove("open");
+        styleTrigger.setAttribute("aria-expanded", "false");
+      });
+      document.addEventListener("click", () => heroStyleDropdown.classList.remove("open"));
+
+      function syncHeroPace() {
+        const val = parseFloat(heroPaceSlider.value);
+        const pct = ((val - 0.75) / (1.35 - 0.75)) * 100;
+        heroPaceSlider.style.setProperty("--pct", pct.toFixed(1) + "%");
+        heroPaceLabel.textContent = val.toFixed(2) + "x";
+      }
+      syncHeroPace();
+      heroPaceSlider.addEventListener("input", syncHeroPace);
+
       const eqContainer = document.getElementById("heroEqBars");
       const eqBars = [];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 24; i++) {
         const bar = document.createElement("div");
         bar.className = "eq-bar";
-        bar.style.height = (20 + Math.round(Math.sin(i * 0.6) * 28 + 30)) + "%";
+        bar.style.height = (24 + Math.round(Math.sin(i * 0.6) * 28 + 30)) + "%";
         eqContainer.appendChild(bar);
         eqBars.push(bar);
       }
 
       let waveTimer = null;
+      let simSec = 0;
       const toggleWaveBtn = document.getElementById("toggleWaveBtn");
       toggleWaveBtn.addEventListener("click", () => {
         if (waveTimer) {
           clearInterval(waveTimer);
           waveTimer = null;
-          toggleWaveBtn.textContent = "Putar Simulasi Wave";
+          toggleWaveBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
         } else {
-          toggleWaveBtn.textContent = "Hentikan Simulasi";
+          toggleWaveBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>';
           waveTimer = setInterval(() => {
+            simSec = (simSec + 1) % 9;
+            heroWaveTime.textContent = "00:0" + simSec + " / 00:08";
             for (const bar of eqBars) {
-              bar.style.height = (18 + Math.round(Math.random() * 76)) + "%";
+              bar.style.height = (20 + Math.round(Math.random() * 75)) + "%";
             }
-          }, 180);
+          }, Math.round(220 / parseFloat(heroPaceSlider.value)));
         }
       });
 

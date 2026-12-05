@@ -39,6 +39,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
     refreshAll,
     systemStatus,
     isLoading,
+    errorMessage,
   } = useStudioStore();
 
   const [railCollapsed, setRailCollapsed] = useState(false);
@@ -246,7 +247,24 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
             </header>
           </div>
 
-          <main className="flex-1 p-6 pb-28 md:pb-6">{renderContent()}</main>
+          <main className="flex-1 p-6 pb-28 md:pb-6">
+            {errorMessage ? (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                <div className="flex items-center gap-2">
+                  <AppIcon name="AlertCircle" size={16} className="shrink-0 text-amber-400" />
+                  <span>{errorMessage}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void refreshAll()}
+                  className="rounded-lg border border-amber-400/40 px-3 py-1 font-medium text-amber-200 hover:bg-amber-500/20"
+                >
+                  Coba Hubungkan Ulang
+                </button>
+              </div>
+            ) : null}
+            {renderContent()}
+          </main>
 
           {/* Overthinker Studio Footer (Shared by Web & Desktop) */}
           <footer className="mx-6 mb-24 mt-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] px-5 py-3 text-xs text-[var(--ove-text-muted)] md:mb-6">
@@ -299,8 +317,14 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
 
       {/* Command Palette */}
       {commandOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-20 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-4 shadow-xl">
+        <div
+          onClick={() => setCommandOpen(false)}
+          className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-20 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-4 shadow-xl"
+          >
             <div className="flex items-center gap-2 border-b border-[var(--ove-border)] pb-3">
               <AppIcon name="Search" size={16} className="text-[var(--ove-text-muted)]" />
               <input
@@ -345,8 +369,14 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
 
       {/* Privacy & Audit Log Drawer */}
       {privacyOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm">
-          <div className="flex h-full w-full max-w-md flex-col border-l border-[var(--ove-border)] bg-[var(--ove-surface)] p-5 shadow-xl">
+        <div
+          onClick={() => setPrivacyOpen(false)}
+          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-md flex-col border-l border-[var(--ove-border)] bg-[var(--ove-surface)] p-5 shadow-xl"
+          >
             <div className="flex items-center justify-between border-b border-[var(--ove-border)] pb-3">
               <div className="flex items-center gap-2 text-sm font-medium text-[var(--ove-text-primary)]">
                 <AppIcon name="Lock" size={16} />

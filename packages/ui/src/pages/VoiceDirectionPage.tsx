@@ -1,8 +1,9 @@
 import { OVEApiClient } from "@ove/api-client";
 import type { DirectionPlan, DirectionSettings, VoicePreset } from "@ove/shared-types";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
+import { ReelsSelect, ReelsSlider } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
@@ -37,20 +38,19 @@ export function VoiceDirectionPage() {
   const [presetName, setPresetName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const client = new OVEApiClient(apiBaseUrl);
-
-  const loadPresets = async () => {
-    try {
-      const list = await client.listPresets();
-      setPresets(list);
-    } catch {
-      // ignore offline in unit tests
-    }
-  };
+  const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
 
   useEffect(() => {
+    const loadPresets = async () => {
+      try {
+        const list = await client.listPresets();
+        setPresets(list);
+      } catch {
+        // ignore offline in unit tests
+      }
+    };
     void loadPresets();
-  }, [apiBaseUrl]);
+  }, [client]);
 
   useEffect(() => {
     const validate = async () => {
@@ -62,7 +62,7 @@ export function VoiceDirectionPage() {
       }
     };
     void validate();
-  }, [modelSlug, settings, apiBaseUrl]);
+  }, [modelSlug, settings, client]);
 
   const handleSavePreset = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,99 +104,82 @@ export function VoiceDirectionPage() {
         <div className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
-              Expression & Delivery Controls
+              Expression &amp; Delivery Controls
             </h2>
-            <select
+            <ReelsSelect
+              ariaLabel="Target Engine"
               value={modelSlug}
-              onChange={(e) => setModelSlug(e.target.value)}
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
-            >
-              {engines.map((e) => (
-                <option key={e.slug} value={e.slug}>
-                  {e.name}
-                </option>
-              ))}
-            </select>
+              onChange={setModelSlug}
+              className="min-w-[180px]"
+              options={
+                engines.length > 0
+                  ? engines.map((e) => ({ value: e.slug, label: e.name }))
+                  : [{ value: "voxcpm-2", label: "VoxCPM 2" }]
+              }
+            />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs text-[var(--ove-text-secondary)]">Delivery Style</label>
-              <select
+              <label className="mb-1.5 block text-xs text-[var(--ove-text-secondary)]">
+                Delivery Style
+              </label>
+              <ReelsSelect
+                ariaLabel="Delivery Style"
                 value={settings.style}
-                onChange={(e) => setSettings({ ...settings, style: e.target.value })}
-                className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm capitalize text-[var(--ove-text-primary)]"
-              >
-                {STYLES.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+                onChange={(style) => setSettings({ ...settings, style })}
+                options={STYLES.map((s) => ({
+                  value: s,
+                  label: s.charAt(0).toUpperCase() + s.slice(1),
+                }))}
+              />
             </div>
 
             <div>
-              <label className="text-xs text-[var(--ove-text-secondary)]">Sentence Emphasis</label>
-              <select
+              <label className="mb-1.5 block text-xs text-[var(--ove-text-secondary)]">
+                Sentence Emphasis
+              </label>
+              <ReelsSelect
+                ariaLabel="Sentence Emphasis"
                 value={settings.emphasis}
-                onChange={(e) => setSettings({ ...settings, emphasis: e.target.value })}
-                className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)]"
-              >
-                <option value="none">None</option>
-                <option value="moderate">Moderate</option>
-                <option value="strong">Strong</option>
-              </select>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs text-[var(--ove-text-secondary)]">
-                <span>Speaking Pace (DSP)</span>
-                <span className="font-mono tabular-nums">{settings.pace.toFixed(2)}x</span>
-              </div>
-              <input
-                type="range"
-                min={0.75}
-                max={1.35}
-                step={0.05}
-                value={settings.pace}
-                onChange={(e) => setSettings({ ...settings, pace: Number(e.target.value) })}
-                className="mt-2 w-full accent-[var(--ove-accent)]"
+                onChange={(emphasis) => setSettings({ ...settings, emphasis })}
+                options={[
+                  { value: "none", label: "None" },
+                  { value: "moderate", label: "Moderate" },
+                  { value: "strong", label: "Strong" },
+                ]}
               />
             </div>
 
-            <div>
-              <div className="flex justify-between text-xs text-[var(--ove-text-secondary)]">
-                <span>Expression Intensity</span>
-                <span className="font-mono tabular-nums">
-                  {Math.round(settings.intensity * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={settings.intensity}
-                onChange={(e) => setSettings({ ...settings, intensity: Number(e.target.value) })}
-                className="mt-2 w-full accent-[var(--ove-accent)]"
-              />
-            </div>
+            <ReelsSlider
+              label="Speaking Pace (DSP)"
+              value={Number(settings.pace.toFixed(2))}
+              min={0.75}
+              max={1.35}
+              step={0.05}
+              unit="x"
+              onChange={(pace) => setSettings({ ...settings, pace })}
+            />
 
-            <div>
-              <div className="flex justify-between text-xs text-[var(--ove-text-secondary)]">
-                <span>Trailing Pause Duration</span>
-                <span className="font-mono tabular-nums">{settings.pause_ms} ms</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={2000}
-                step={50}
-                value={settings.pause_ms}
-                onChange={(e) => setSettings({ ...settings, pause_ms: Number(e.target.value) })}
-                className="mt-2 w-full accent-[var(--ove-accent)]"
-              />
-            </div>
+            <ReelsSlider
+              label="Expression Intensity"
+              value={Math.round(settings.intensity * 100)}
+              min={0}
+              max={100}
+              step={5}
+              unit="%"
+              onChange={(pct) => setSettings({ ...settings, intensity: pct / 100 })}
+            />
+
+            <ReelsSlider
+              label="Trailing Pause Duration"
+              value={settings.pause_ms}
+              min={0}
+              max={2000}
+              step={50}
+              unit=" ms"
+              onChange={(pause_ms) => setSettings({ ...settings, pause_ms })}
+            />
 
             <div>
               <label className="text-xs text-[var(--ove-text-secondary)]">
@@ -209,7 +192,7 @@ export function VoiceDirectionPage() {
                   setSettings({ ...settings, paragraph_direction: e.target.value })
                 }
                 placeholder="e.g. slow down on final sentence"
-                className="mt-1.5 w-full rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)]"
+                className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
               />
             </div>
           </div>
@@ -274,12 +257,12 @@ export function VoiceDirectionPage() {
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}
               placeholder="New preset name"
-              className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)]"
+              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
               required
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              className="inline-flex items-center gap-1 rounded-xl bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
             >
               <AppIcon name="Plus" size={14} />
               Save Preset
