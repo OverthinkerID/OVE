@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import importlib.util
 import sys
 import threading
@@ -60,9 +61,11 @@ class InferenceManager:
         self.cloud_transport: httpx.BaseTransport | None = None
         self._cancelled_jobs: set[str] = set()
         self._cancel_lock = threading.Lock()
-        self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ove-infer")
+        self._install_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ove-install")
+        self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ove-infer")
 
     def shutdown(self) -> None:
+        self._install_executor.shutdown(wait=False)
         self._executor.shutdown(wait=False)
 
     def submit_install(self, model_id: str, slug: str) -> None:
@@ -76,7 +79,7 @@ class InferenceManager:
             session.commit()
             install_id = install.id
 
-        self._executor.submit(self._run_install, install_id, slug)
+        self._install_executor.submit(self._run_install, install_id, slug)
 
     def _run_install(self, install_id: str, slug: str) -> None:
         try:
@@ -199,6 +202,11 @@ class InferenceManager:
                     conditioning = adapter.prepare_voice_reference(
                         Path(ref.storage_path), transcript=ref.transcript
                     )
+                elif self.hybrid_config.allow_cloud_upload:
+                    conditioning = {
+                        "reference_wav_path": ref.storage_path,
+                        "prompt_text": ref.transcript,
+                    }
 
         request_payload: dict[str, Any] = {
             "text": effective_text,
@@ -308,11 +316,31 @@ class InferenceManager:
         with self._cancel_lock:
             return job_id in self._cancelled_jobs
 
-    def _run_cloud_wav_bytes(self, model_slug: str, payload: dict[str, Any]) -> bytes:
+    def _run_cloud_wav_bytes(
+        self,
+        model_slug: str,
+        payload: dict[str, Any],
+        voice_profile_id: str | None = None,
+    ) -> bytes:
         endpoint = self.hybrid_config.cloud_endpoint.rstrip("/")
         headers: dict[str, str] = {"Content-Type": "application/json"}
         if self.hybrid_config.cloud_auth_token:
             headers["Authorization"] = f"Bearer {self.hybrid_config.cloud_auth_token}"
+
+        cloud_body: dict[str, Any] = {
+            "model_slug": model_slug,
+            "text": payload["text"],
+            "voice_profile_id": voice_profile_id,
+            "cfg_value": payload.get("cfg_value", 2.0),
+            "direction_plan": payload.get("direction_plan"),
+        }
+        if self.hybrid_config.allow_cloud_upload and payload.get("reference_wav_path"):
+            ref_path = Path(str(payload["reference_wav_path"]))
+            if ref_path.exists():
+                cloud_body["reference_wav_base64"] = base64.b64encode(ref_path.read_bytes()).decode(
+                    "ascii"
+                )
+                cloud_body["prompt_text"] = payload.get("prompt_text")
 
         last_exc: Exception | None = None
         attempts = 1 + max(0, self.hybrid_config.max_retries)
@@ -327,7 +355,7 @@ class InferenceManager:
                     resp = client.post(
                         f"{endpoint}/api/v1/cloud/synthesize",
                         headers=headers,
-                        json={"model_slug": model_slug, "text": payload["text"]},
+                        json=cloud_body,
                     )
                     resp.raise_for_status()
                     return resp.content
@@ -352,6 +380,7 @@ class InferenceManager:
             model_slug = job.model_slug
             project_id = job.project_id
             segment_id = job.segment_id
+            voice_profile_id = job.voice_profile_id
             route = job.execution_route
             if segment_id:
                 seg = session.execute(
@@ -361,6 +390,7 @@ class InferenceManager:
                     seg.status = "running"
             session.commit()
 
+        out_path: Path | None = None
         try:
             if self._is_cancelled(job_id):
                 return
@@ -374,7 +404,9 @@ class InferenceManager:
 
             if route == "cloud":
                 try:
-                    wav_bytes = self._run_cloud_wav_bytes(model_slug, payload)
+                    wav_bytes = self._run_cloud_wav_bytes(
+                        model_slug, payload, voice_profile_id=voice_profile_id
+                    )
                     out_path.write_bytes(wav_bytes)
                     info = sf.info(str(out_path))
                     sample_rate = int(info.samplerate)
@@ -452,6 +484,8 @@ class InferenceManager:
 
                 session.commit()
         except Exception as exc:
+            if out_path is not None and out_path.exists():
+                out_path.unlink(missing_ok=True)
             with self.session_factory() as session:
                 job = session.execute(
                     select(GenerationJob).where(GenerationJob.id == job_id)

@@ -256,6 +256,8 @@ def edit_and_export_audio(
             leading_silence_ms=payload.leading_silence_ms,
             trailing_silence_ms=payload.trailing_silence_ms,
             normalize_loudness=payload.normalize_loudness,
+            target_lufs=payload.target_lufs,
+            embed_provenance=payload.embed_provenance,
         )
     except ValueError as exc:
         raise OVEError(code="INVALID_EDIT_PARAMS", message=str(exc), status_code=422) from exc
@@ -417,3 +419,59 @@ def delete_pronunciation_rule(rule_id: str, db: Session = Depends(get_db_session
         raise NotFoundError("PronunciationRule", rule_id)
     db.delete(rule)
     db.commit()
+
+
+@pronunciation_router.get("/export")
+def export_pronunciation_rules(db: Session = Depends(get_db_session)) -> list[dict[str, object]]:
+    rules = (
+        db.execute(select(PronunciationRule).order_by(PronunciationRule.pattern.asc()))
+        .scalars()
+        .all()
+    )
+    return [
+        {
+            "pattern": r.pattern,
+            "replacement": r.replacement,
+            "rule_type": r.rule_type,
+            "language": r.language,
+            "is_enabled": r.is_enabled,
+            "notes": r.notes,
+        }
+        for r in rules
+    ]
+
+
+@pronunciation_router.post("/import", status_code=201)
+def import_pronunciation_rules(
+    items: list[PronunciationRuleCreateRequest],
+    db: Session = Depends(get_db_session),
+) -> dict[str, int]:
+    imported = 0
+    updated = 0
+    for item in items:
+        existing = db.execute(
+            select(PronunciationRule).where(
+                PronunciationRule.pattern == item.pattern,
+                PronunciationRule.language == item.language,
+            )
+        ).scalar_one_or_none()
+        if existing is not None:
+            existing.replacement = item.replacement
+            existing.rule_type = item.rule_type
+            existing.is_enabled = item.is_enabled
+            existing.notes = item.notes
+            updated += 1
+        else:
+            db.add(
+                PronunciationRule(
+                    pattern=item.pattern,
+                    replacement=item.replacement,
+                    rule_type=item.rule_type,
+                    language=item.language,
+                    is_enabled=item.is_enabled,
+                    notes=item.notes,
+                )
+            )
+            imported += 1
+    db.commit()
+    return {"imported": imported, "updated": updated}

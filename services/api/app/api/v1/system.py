@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from database.schemas.models import AuditLog
+import zipfile
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from database.schemas.models import AuditLog, GenerationJob
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
@@ -63,3 +68,71 @@ def list_audit_logs(
         )
         for row in rows
     ]
+
+
+@router.get("/telemetry")
+def get_telemetry(request: Request, db: Session = Depends(get_db_session)) -> dict[str, Any]:
+    storage_paths = request.app.state.storage_paths
+    hw = detect_hardware(storage_paths.root).to_dict()
+    recent_jobs = (
+        db.execute(
+            select(GenerationJob)
+            .where(GenerationJob.status == "completed")
+            .order_by(GenerationJob.completed_at.desc())
+            .limit(10)
+        )
+        .scalars()
+        .all()
+    )
+    return {
+        "hardware": hw,
+        "completed_jobs_sampled": len(recent_jobs),
+        "recent_routes": [j.execution_route for j in recent_jobs],
+    }
+
+
+@router.post("/backup", status_code=201)
+def create_workspace_backup(
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    storage_paths = request.app.state.storage_paths
+    backups_dir: Path = storage_paths.backups
+    backups_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
+    archive_path = backups_dir / f"ove_backup_{stamp}.zip"
+
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        db_file = storage_paths.database / "ove.db"
+        if db_file.exists():
+            zf.write(db_file, arcname="database/ove.db")
+        for sub in (storage_paths.voices, storage_paths.projects):
+            if sub.exists():
+                for item in sub.rglob("*"):
+                    if item.is_file():
+                        zf.write(item, arcname=str(item.relative_to(storage_paths.root)))
+
+    db.add(
+        AuditLog(
+            action="workspace.backup_created",
+            resource_type="backup",
+            resource_id=archive_path.name,
+            details={"size_bytes": archive_path.stat().st_size},
+        )
+    )
+    db.commit()
+
+    return {
+        "filename": archive_path.name,
+        "path": str(archive_path),
+        "size_bytes": archive_path.stat().st_size,
+    }
+
+
+@router.get("/backups")
+def list_workspace_backups(request: Request) -> list[dict[str, Any]]:
+    backups_dir: Path = request.app.state.storage_paths.backups
+    if not backups_dir.exists():
+        return []
+    files = sorted(backups_dir.glob("ove_backup_*.zip"), reverse=True)
+    return [{"filename": f.name, "size_bytes": f.stat().st_size} for f in files]

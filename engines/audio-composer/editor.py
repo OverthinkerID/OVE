@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import math
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +24,8 @@ def process_and_export_audio(
     leading_silence_ms: int = 0,
     trailing_silence_ms: int = 0,
     normalize_loudness: bool = False,
+    target_lufs: float = -16.0,
+    embed_provenance: bool = True,
     target_sample_rate: int = 48000,
 ) -> dict[str, int | float | str]:
     fmt = output_format.lower().strip()
@@ -56,10 +60,10 @@ def process_and_export_audio(
         linear_gain = 10.0 ** (gain_db / 20.0)
         mono = (mono * linear_gain).astype(np.float32)
 
-    # 3. Loudness normalization (RMS target -18 dBFS, peak-limited to -1.0 dBFS)
+    # 3. Loudness normalization (RMS/LUFS approximation target, peak-limited to -1.0 dBFS)
     if normalize_loudness and mono.size > 0:
         rms = float(np.sqrt(np.mean(mono**2) + 1e-12))
-        target_rms = 10.0 ** (-18.0 / 20.0)
+        target_rms = 10.0 ** (float(target_lufs) / 20.0)
         if rms > 1e-6:
             mono = (mono * (target_rms / rms)).astype(np.float32)
 
@@ -101,6 +105,21 @@ def process_and_export_audio(
         sf.write(str(output_path), mono, target_sample_rate, format="MP3")
 
     duration_seconds = float(mono.shape[0]) / float(target_sample_rate)
+    if embed_provenance:
+        prov_path = output_path.with_suffix(output_path.suffix + ".provenance.json")
+        prov_path.write_text(
+            json.dumps(
+                {
+                    "generator": "Overthinker Voice Engine",
+                    "audio_format": fmt,
+                    "sample_rate": target_sample_rate,
+                    "target_lufs": target_lufs if normalize_loudness else None,
+                    "exported_at": datetime.now(UTC).isoformat(),
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
     return {
         "audio_format": fmt,
         "sample_rate": target_sample_rate,

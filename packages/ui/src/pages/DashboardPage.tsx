@@ -1,12 +1,33 @@
+import { OVEApiClient } from "@ove/api-client";
 import { formatBytes } from "@ove/configuration";
+import { useState } from "react";
 
 import { AppIcon } from "../components/AppIcon";
 import { StatusBadge } from "../components/StatusBadge";
 import { useStudioStore } from "../store/useStudioStore";
 
 export function DashboardPage() {
-  const { systemStatus, engines, voices, projects, isLoading, errorMessage, setActiveRoute } =
-    useStudioStore();
+  const {
+    apiBaseUrl,
+    systemStatus,
+    engines,
+    voices,
+    projects,
+    isLoading,
+    errorMessage,
+    setActiveRoute,
+  } = useStudioStore();
+  const [backupMsg, setBackupMsg] = useState<string | null>(null);
+
+  const handleBackup = async () => {
+    try {
+      const apiClient = new OVEApiClient(apiBaseUrl);
+      const res = await apiClient.createWorkspaceBackup();
+      setBackupMsg(`Backup saved: ${res.filename} (${formatBytes(res.size_bytes)})`);
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? err.message : "Backup failed");
+    }
+  };
 
   const installedCount = engines.filter((e) => e.installation_status === "installed").length;
 
@@ -161,6 +182,17 @@ export function DashboardPage() {
                 <p className="mt-1 break-all font-mono text-xs text-[var(--ove-text-secondary)]">
                   {systemStatus.storage_root}
                 </p>
+                <button
+                  type="button"
+                  onClick={() => void handleBackup()}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+                >
+                  <AppIcon name="Archive" size={14} />
+                  Create Workspace Backup (.zip)
+                </button>
+                {backupMsg ? (
+                  <p className="mt-2 text-[11px] text-[var(--ove-text-secondary)]">{backupMsg}</p>
+                ) : null}
               </div>
             </div>
           ) : null}

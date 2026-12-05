@@ -392,4 +392,46 @@ export class OVEApiClient {
       method: "POST",
     });
   }
+
+  listAuditLogs(limit: number = 25): Promise<
+    Array<{
+      id: string;
+      action: string;
+      resource_type: string;
+      resource_id: string | null;
+      details: Record<string, unknown>;
+      created_at: string;
+    }>
+  > {
+    return this.request(`/api/v1/system/audit-logs?limit=${limit}`);
+  }
+
+  createWorkspaceBackup(): Promise<{ filename: string; path: string; size_bytes: number }> {
+    return this.request("/api/v1/system/backup", { method: "POST" });
+  }
+
+  analyzePronunciationRisks(text: string): Promise<{
+    risk_count: number;
+    risks: Array<{ token: string; category: string }>;
+    normalized_preview: string;
+  }> {
+    return this.request("/api/v1/nlp/analyze-risks", {
+      method: "POST",
+      body: JSON.stringify({ text, language: "id-ID", use_custom_dictionary: true }),
+    });
+  }
+
+  importScript(
+    projectId: string,
+    payload: { title: string; content: string; source_format: "markdown" | "csv" },
+  ): Promise<ScriptDetail> {
+    return this.request<ScriptDetail>(
+      `/api/v1/projects/${encodeURIComponent(projectId)}/scripts/import`,
+      { method: "POST", body: JSON.stringify(payload) },
+    );
+  }
+
+  getScriptSubtitleUrl(scriptId: string, format: "srt" | "vtt" = "srt"): string {
+    return `${this.baseUrl}/api/v1/scripts/${encodeURIComponent(scriptId)}/subtitles?format=${format}`;
+  }
 }

@@ -25,4 +25,3 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["services/api/tests"]
 pythonpath = ["services/api", "."]
-asyncio_mode = "auto"

@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     api_host: str = Field(default="127.0.0.1")
     api_port: int = Field(default=8765)
-    cors_origins: str = Field(default="*")
+    cors_origins: str = Field(default="tauri://localhost")
     max_upload_bytes: int = Field(default=100 * 1024 * 1024, ge=1024)
 
     data_dir: str = Field(default="")

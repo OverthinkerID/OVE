@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import resample_poly
+from scipy.signal import butter, filtfilt, resample_poly
 
 SUPPORTED_AUDIO_EXTENSIONS = {".wav", ".flac", ".mp3"}
 MIN_DURATION_SECONDS = 1.5
@@ -126,9 +126,16 @@ def prepare_reference_audio(
     source_path: Path,
     dest_wav_path: Path,
     target_sample_rate: int = 16000,
+    enhance: bool = False,
 ) -> dict[str, float | int]:
     data, sample_rate = sf.read(str(source_path), dtype="float32", always_2d=False)
     mono = _to_mono(data)
+
+    if enhance and mono.size > 32 and sample_rate > 400:
+        b, a = butter(2, 80.0 / (sample_rate / 2.0), btype="highpass")
+        mono = np.asarray(filtfilt(b, a, mono), dtype=np.float32)
+        gate_threshold = 10.0 ** (-48.0 / 20.0)
+        mono = np.where(np.abs(mono) < gate_threshold, mono * 0.2, mono).astype(np.float32)
 
     # Trim excessive leading/trailing silence (< -45 dBFS) while preserving 100ms padding
     abs_mono = np.abs(mono)

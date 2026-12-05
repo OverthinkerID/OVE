@@ -1,0 +1,22 @@
+services:
+  ove-cloud-worker:
+    build:
+      context: ../..
+      dockerfile: docker/cloud-worker/Dockerfile
+    ports:
+      - "8765:8765"
+    environment:
+      - OVE_LOCAL_ONLY=false
+      - OVE_DATA_DIR=/data/OVE-Data
+    volumes:
+      - ove_cloud_data:/data/OVE-Data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  ove_cloud_data:

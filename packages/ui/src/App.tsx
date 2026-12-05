@@ -1,5 +1,6 @@
+import { OVEApiClient } from "@ove/api-client";
 import { STUDIO_ROUTES } from "@ove/configuration";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { AppIcon } from "./components/AppIcon";
 import { StatusBadge } from "./components/StatusBadge";
@@ -19,8 +20,17 @@ export interface StudioAppProps {
   runtimeLabel?: string;
 }
 
+const MOBILE_SLOT_IDS = [
+  "dashboard",
+  "text-to-speech",
+  "voice-cloning",
+  "projects",
+  "settings",
+];
+
 export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioAppProps) {
   const {
+    apiBaseUrl,
     theme,
     toggleTheme,
     activeRoute,
@@ -31,6 +41,14 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
     isLoading,
   } = useStudioStore();
 
+  const [railCollapsed, setRailCollapsed] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [auditLogs, setAuditLogs] = useState<
+    Array<{ id: string; action: string; resource_type: string; created_at: string }>
+  >([]);
+
   useEffect(() => {
     if (initialApiBaseUrl) {
       setApiBaseUrl(initialApiBaseUrl);
@@ -38,7 +56,36 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
     void refreshAll();
   }, [initialApiBaseUrl, refreshAll, setApiBaseUrl]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      } else if (e.key === "Escape") {
+        setCommandOpen(false);
+        setPrivacyOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const openPrivacyDrawer = async () => {
+    setPrivacyOpen(true);
+    try {
+      const apiClient = new OVEApiClient(apiBaseUrl);
+      const rows = await apiClient.listAuditLogs(15);
+      setAuditLogs(rows);
+    } catch {
+      setAuditLogs([]);
+    }
+  };
+
   const currentRoute = STUDIO_ROUTES.find((r) => r.id === activeRoute) ?? STUDIO_ROUTES[0];
+  const filteredRoutes = STUDIO_ROUTES.filter((r) =>
+    r.label.toLowerCase().includes(commandQuery.trim().toLowerCase()),
+  );
+  const mobileRoutes = STUDIO_ROUTES.filter((r) => MOBILE_SLOT_IDS.includes(r.id));
 
   const renderContent = () => {
     switch (activeRoute) {
@@ -71,40 +118,55 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
       className="min-h-screen bg-[var(--ove-bg)] text-[var(--ove-text-primary)] transition-colors"
     >
       <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col md:flex-row">
-        <aside className="w-full shrink-0 border-b border-[var(--ove-border)] bg-[var(--ove-surface)] p-4 md:w-64 md:border-b-0 md:border-r">
+        <aside
+          className={`hidden shrink-0 border-r border-[var(--ove-border)] bg-[var(--ove-surface)] p-3 transition-all md:flex md:flex-col ${
+            railCollapsed ? "w-[74px]" : "w-64"
+          }`}
+        >
           <div className="flex items-center justify-between gap-2 pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--ove-accent)] text-white">
+            <div className="flex items-center gap-2.5 overflow-hidden">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ove-accent)] text-white">
                 <AppIcon name="AudioLines" size={16} />
               </div>
-              <div>
-                <div className="text-sm font-medium leading-tight text-[var(--ove-text-primary)]">
-                  Overthinker Voice
+              {!railCollapsed && (
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-medium leading-tight text-[var(--ove-text-primary)]">
+                    Overthinker Voice
+                  </div>
+                  <div className="truncate text-[11px] text-[var(--ove-text-muted)]">
+                    {runtimeLabel}
+                  </div>
                 </div>
-                <div className="text-[11px] text-[var(--ove-text-muted)]">{runtimeLabel}</div>
-              </div>
+              )}
             </div>
+            <button
+              type="button"
+              onClick={() => setRailCollapsed((v) => !v)}
+              aria-label={railCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="rounded-lg p-1.5 text-[var(--ove-text-muted)] hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-text-primary)]"
+            >
+              <AppIcon name={railCollapsed ? "PanelLeftOpen" : "PanelLeftClose"} size={15} />
+            </button>
           </div>
 
-          <nav
-            aria-label="Studio navigation"
-            className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1"
-          >
+          <nav aria-label="Studio navigation" className="flex flex-col gap-1">
             {STUDIO_ROUTES.map((route) => {
               const isActive = route.id === activeRoute;
               return (
                 <button
                   key={route.id}
                   type="button"
+                  title={route.label}
+                  aria-label={route.label}
                   onClick={() => setActiveRoute(route.id)}
                   className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
                     isActive
                       ? "bg-[var(--ove-accent)]/15 text-[var(--ove-accent)]"
                       : "text-[var(--ove-text-secondary)] hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-text-primary)]"
-                  }`}
+                  } ${railCollapsed ? "justify-center px-2" : ""}`}
                 >
                   <AppIcon name={route.icon} size={16} />
-                  <span className="truncate">{route.label}</span>
+                  {!railCollapsed && <span className="truncate">{route.label}</span>}
                 </button>
               );
             })}
@@ -112,41 +174,193 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ove-border)] bg-[var(--ove-surface)]/90 px-6 py-4 backdrop-blur-md">
-            <div>
-              <h1 className="text-base font-medium text-[var(--ove-text-primary)]">
-                {currentRoute.label}
-              </h1>
-              <p className="text-xs text-[var(--ove-text-secondary)]">{currentRoute.description}</p>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <StatusBadge
-                tone={systemStatus?.database_connected ? "success" : "neutral"}
-                label={systemStatus?.database_connected ? "Local API Ready" : "API Disconnected"}
+          <div className="sticky top-0 z-30 px-4 pt-3">
+            <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)]/85 px-5 py-3 shadow-sm backdrop-blur-xl">
+              <div>
+                <h1 className="text-base font-medium text-[var(--ove-text-primary)]">
+                  {currentRoute.label}
+                </h1>
+                <p className="text-xs text-[var(--ove-text-secondary)]">
+                  {currentRoute.description}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCommandOpen(true)}
+                  className="hidden items-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1.5 text-xs text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)] sm:inline-flex"
+                >
+                  <AppIcon name="Command" size={13} />
+                  <span>Quick Jump</span>
+                  <kbd className="rounded bg-[var(--ove-surface)] px-1 font-mono text-[10px]">
+                    ⌘K
+                  </kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void openPrivacyDrawer()}
+                  className="cursor-pointer rounded-full"
+                  title="Inspect Local-First Privacy & Audit Logs"
+                >
+                  <StatusBadge
+                    tone={systemStatus?.database_connected ? "success" : "neutral"}
+                    label={systemStatus?.database_connected ? "Local API Ready" : "API Disconnected"}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void refreshAll()}
+                  disabled={isLoading}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] transition-colors hover:border-[var(--ove-accent)] disabled:opacity-50"
+                >
+                  <AppIcon name="RefreshCw" size={14} className={isLoading ? "animate-spin" : ""} />
+                  Refresh
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label="Toggle theme"
+                  className="inline-flex items-center justify-center rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-1.5 text-[var(--ove-text-secondary)] transition-colors hover:text-[var(--ove-text-primary)]"
+                >
+                  <AppIcon name={theme === "dark" ? "Sun" : "Moon"} size={15} />
+                </button>
+              </div>
+            </header>
+          </div>
+
+          <main className="flex-1 p-6 pb-28 md:pb-6">{renderContent()}</main>
+        </div>
+      </div>
+
+      {/* Mobile 5-slot floating bottom navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-[28px] border border-[var(--ove-border)] bg-[var(--ove-surface)]/95 px-2 py-2 shadow-lg backdrop-blur-xl md:hidden"
+        style={{ paddingBottom: "max(0.375rem, env(safe-area-inset-bottom))" }}
+      >
+        {mobileRoutes.map((route) => {
+          const isActive = route.id === activeRoute;
+          return (
+            <button
+              key={route.id}
+              type="button"
+              aria-label={`Mobile ${route.label}`}
+              onClick={() => setActiveRoute(route.id)}
+              className={`flex flex-col items-center gap-1 rounded-xl px-2.5 py-1 text-[10px] font-medium ${
+                isActive ? "text-[var(--ove-accent)]" : "text-[var(--ove-text-muted)]"
+              }`}
+            >
+              <AppIcon name={route.icon} size={17} />
+              <span className="max-w-[56px] truncate">{route.label.split(" ")[0]}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Command Palette */}
+      {commandOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-20 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-4 shadow-xl">
+            <div className="flex items-center gap-2 border-b border-[var(--ove-border)] pb-3">
+              <AppIcon name="Search" size={16} className="text-[var(--ove-text-muted)]" />
+              <input
+                autoFocus
+                value={commandQuery}
+                onChange={(e) => setCommandQuery(e.target.value)}
+                placeholder="Cari modul studio..."
+                className="w-full bg-transparent text-sm text-[var(--ove-text-primary)] outline-none"
               />
               <button
                 type="button"
-                onClick={() => void refreshAll()}
-                disabled={isLoading}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] transition-colors hover:border-[var(--ove-accent)] disabled:opacity-50"
+                onClick={() => setCommandOpen(false)}
+                aria-label="Close command palette"
+                className="rounded-lg p-1 text-[var(--ove-text-muted)] hover:bg-[var(--ove-surface-alt)]"
               >
-                <AppIcon name="RefreshCw" size={14} className={isLoading ? "animate-spin" : ""} />
-                Refresh
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle theme"
-                className="inline-flex items-center justify-center rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-1.5 text-[var(--ove-text-secondary)] transition-colors hover:text-[var(--ove-text-primary)]"
-              >
-                <AppIcon name={theme === "dark" ? "Sun" : "Moon"} size={15} />
+                <AppIcon name="X" size={15} />
               </button>
             </div>
-          </header>
-
-          <main className="flex-1 p-6">{renderContent()}</main>
+            <div className="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto">
+              {filteredRoutes.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveRoute(r.id);
+                    setCommandOpen(false);
+                    setCommandQuery("");
+                  }}
+                  className="flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-[var(--ove-surface-alt)]"
+                >
+                  <span className="flex items-center gap-2.5 font-medium text-[var(--ove-text-primary)]">
+                    <AppIcon name={r.icon} size={15} />
+                    {r.label}
+                  </span>
+                  <span className="text-[11px] text-[var(--ove-text-muted)]">{r.description}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Privacy & Audit Log Drawer */}
+      {privacyOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-sm">
+          <div className="flex h-full w-full max-w-md flex-col border-l border-[var(--ove-border)] bg-[var(--ove-surface)] p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[var(--ove-border)] pb-3">
+              <div className="flex items-center gap-2 text-sm font-medium text-[var(--ove-text-primary)]">
+                <AppIcon name="Lock" size={16} />
+                <span>Local-First Privacy &amp; Audit Trail</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(false)}
+                aria-label="Close privacy drawer"
+                className="rounded-lg p-1 text-[var(--ove-text-muted)] hover:bg-[var(--ove-surface-alt)]"
+              >
+                <AppIcon name="X" size={16} />
+              </button>
+            </div>
+            <div className="mt-4 space-y-2 text-xs text-[var(--ove-text-secondary)]">
+              <div className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3">
+                <div>
+                  Privacy Mode:{" "}
+                  <strong className="text-[var(--ove-text-primary)]">
+                    {systemStatus?.local_only ? "Local-Only Enforced" : "Hybrid Cloud Enabled"}
+                  </strong>
+                </div>
+                <div className="mt-1 truncate font-mono text-[11px] text-[var(--ove-text-muted)]">
+                  {systemStatus?.storage_root ?? "OVE-Data"}
+                </div>
+              </div>
+              <div className="pt-2 text-xs font-medium text-[var(--ove-text-primary)]">
+                Recent Audit Events
+              </div>
+              <div className="max-h-[60vh] space-y-2 overflow-y-auto">
+                {auditLogs.length === 0 ? (
+                  <div className="rounded-xl border border-[var(--ove-border)] p-3 text-[var(--ove-text-muted)]">
+                    No audit entries loaded.
+                  </div>
+                ) : (
+                  auditLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-2.5"
+                    >
+                      <div className="font-mono text-[11px] font-medium text-[var(--ove-accent)]">
+                        {log.action}
+                      </div>
+                      <div className="text-[11px] text-[var(--ove-text-muted)]">
+                        {log.resource_type} • {new Date(log.created_at).toLocaleString()}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

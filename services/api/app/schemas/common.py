@@ -61,6 +61,14 @@ class ProjectCreateRequest(BaseModel):
     default_voice_profile_id: str | None = None
 
 
+class ProjectUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = Field(default=None, max_length=2000)
+    language: str | None = Field(default=None, min_length=2, max_length=20)
+    default_voice_profile_id: str | None = None
+    status: str | None = Field(default=None, pattern="^(active|archived)$")
+
+
 class ProjectResponse(BaseModel):
     id: str
     workspace_id: str
@@ -273,6 +281,13 @@ class ScriptMergeRequest(BaseModel):
     pause_ms: int = Field(default=200, ge=0, le=3000)
 
 
+class ScriptImportRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=255)
+    content: str = Field(..., min_length=1)
+    source_format: str = Field(default="markdown", pattern="^(markdown|csv)$")
+    voice_profile_id: str | None = None
+
+
 class GenerationCreateRequest(BaseModel):
     project_id: str | None = None
     voice_profile_id: str | None = None
@@ -324,6 +339,8 @@ class AudioEditRequest(BaseModel):
     leading_silence_ms: int = Field(default=0, ge=0, le=10000)
     trailing_silence_ms: int = Field(default=0, ge=0, le=10000)
     normalize_loudness: bool = False
+    target_lufs: float = Field(default=-16.0, ge=-24.0, le=-10.0)
+    embed_provenance: bool = True
 
 
 class AudioMergeRequest(BaseModel):

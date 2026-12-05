@@ -227,6 +227,7 @@ async def create_voice(
     consent_status: str = Form(default="authorized"),
     consent_scope: str = Form(default="local_synthesis"),
     consent_notes: str | None = Form(default=None),
+    enhance: bool = Form(default=False),
     db: Session = Depends(get_db_session),
 ) -> VoiceProfileResponse:
     if consent_status != "authorized":
@@ -259,7 +260,9 @@ async def create_voice(
     try:
         raw_path.write_bytes(raw)
         analysis = analyze_audio_file(raw_path, original_filename=filename)
-        prepared = prepare_reference_audio(raw_path, ref_wav_path, target_sample_rate=16000)
+        prepared = prepare_reference_audio(
+            raw_path, ref_wav_path, target_sample_rate=16000, enhance=enhance
+        )
     except AudioValidationError as exc:
         shutil.rmtree(voice_dir, ignore_errors=True)
         raise OVEError(

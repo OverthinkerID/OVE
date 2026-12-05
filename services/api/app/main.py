@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import asyncio
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from database.schemas.models import AudioAsset, GenerationJob
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import select
 
 from app.api.v1.router import api_v1_router
 from app.core.config import Settings, get_settings
@@ -68,6 +71,9 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
+        allow_origin_regex=(
+            r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-z0-9-]+\.github\.io$"
+        ),
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
@@ -79,6 +85,42 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
     @app.get("/health")
     def health_check() -> dict[str, str]:
         return {"status": "ok", "service": "ove-api", "version": settings.app_version}
+
+    @app.websocket("/ws/jobs/{job_id}")
+    async def job_progress_ws(websocket: WebSocket, job_id: str) -> None:
+        await websocket.accept()
+        try:
+            while True:
+                with db_manager.session_factory() as session:
+                    job = session.execute(
+                        select(GenerationJob).where(GenerationJob.id == job_id)
+                    ).scalar_one_or_none()
+                    if job is None:
+                        await websocket.send_json({"error": "NOT_FOUND", "job_id": job_id})
+                        break
+                    asset = (
+                        session.execute(
+                            select(AudioAsset).where(AudioAsset.generation_job_id == job.id)
+                        )
+                        .scalars()
+                        .first()
+                    )
+                    payload = {
+                        "id": job.id,
+                        "status": job.status,
+                        "progress_percent": job.progress_percent,
+                        "execution_route": job.execution_route,
+                        "audio_asset_id": asset.id if asset else None,
+                        "error_message": job.error_message,
+                    }
+                await websocket.send_json(payload)
+                if payload["status"] in ("completed", "failed", "cancelled"):
+                    break
+                await asyncio.sleep(0.25)
+        except WebSocketDisconnect:
+            return
+        finally:
+            await websocket.close()
 
     return app
 

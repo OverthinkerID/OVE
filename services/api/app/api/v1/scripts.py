@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import csv
 import importlib.util
+import io
 import sys
 import uuid
 from pathlib import Path
@@ -13,16 +15,20 @@ from database.schemas.models import (
     Script,
     ScriptSegment,
 )
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
+from app.api.v1.voices import _ensure_voice_consent_authorized
 from app.core.errors import ConflictError, NotFoundError
+from app.core.security import safe_resolve_within
 from app.schemas.common import (
     JobStatusResponse,
     ScriptCreateRequest,
     ScriptDetailResponse,
+    ScriptImportRequest,
     ScriptMergeRequest,
     ScriptSegmentResponse,
     SegmentUpdateRequest,
@@ -49,6 +55,23 @@ if "ove_audio_merger" not in sys.modules:
 _MERGER = sys.modules["ove_audio_merger"]
 
 scripts_router = APIRouter(tags=["scripts"])
+
+
+def _load_custom_rules(db: Session, language: str = "id-ID") -> list[dict[str, str]]:
+    rules = (
+        db.execute(
+            select(PronunciationRule).where(
+                PronunciationRule.is_enabled.is_(True),
+                PronunciationRule.language == language,
+            )
+        )
+        .scalars()
+        .all()
+    )
+    return [
+        {"pattern": r.pattern, "replacement": r.replacement, "rule_type": r.rule_type}
+        for r in rules
+    ]
 
 
 def _semantic_chunk_sentences(sentences: list[str], max_chars: int = 280) -> list[str]:
@@ -138,21 +161,7 @@ def create_script(
     if project is None:
         raise NotFoundError("Project", project_id)
 
-    rules = (
-        db.execute(
-            select(PronunciationRule).where(
-                PronunciationRule.is_enabled.is_(True),
-                PronunciationRule.language == project.language,
-            )
-        )
-        .scalars()
-        .all()
-    )
-    custom_rules = [
-        {"pattern": r.pattern, "replacement": r.replacement, "rule_type": r.rule_type}
-        for r in rules
-    ]
-
+    custom_rules = _load_custom_rules(db, language=project.language)
     full_norm = _NORM.normalize_indonesian_text(payload.raw_text, custom_rules=custom_rules)
     script = Script(
         project_id=project.id,
@@ -193,6 +202,85 @@ def create_script(
     return _serialize_script(db, script)
 
 
+@scripts_router.post(
+    "/projects/{project_id}/scripts/import",
+    response_model=ScriptDetailResponse,
+    status_code=201,
+)
+def import_script(
+    project_id: str,
+    payload: ScriptImportRequest,
+    db: Session = Depends(get_db_session),
+) -> ScriptDetailResponse:
+    project = db.execute(select(Project).where(Project.id == project_id)).scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project", project_id)
+
+    custom_rules = _load_custom_rules(db, language=project.language)
+    default_voice = payload.voice_profile_id or project.default_voice_profile_id
+
+    parsed_items: list[tuple[int, int, str, str | None]] = []
+    if payload.source_format == "csv":
+        reader = csv.DictReader(io.StringIO(payload.content.strip()))
+        for idx, row in enumerate(reader):
+            line_text = (row.get("text") or "").strip()
+            if not line_text:
+                continue
+            scene_val = int(row.get("scene") or 0)
+            row_voice = (row.get("voice_profile_id") or "").strip() or default_voice
+            parsed_items.append((scene_val, idx, line_text, row_voice))
+    else:
+        scene_idx = 0
+        seg_idx = 0
+        for raw_line in payload.content.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith("#"):
+                if seg_idx > 0:
+                    scene_idx += 1
+                    seg_idx = 0
+                continue
+            parsed_items.append((scene_idx, seg_idx, line, default_voice))
+            seg_idx += 1
+
+    if not parsed_items:
+        raise ConflictError("No valid script lines found in imported content.")
+
+    combined_raw = "\n".join(item[2] for item in parsed_items)
+    full_norm = _NORM.normalize_indonesian_text(combined_raw, custom_rules=custom_rules)
+    script = Script(
+        project_id=project.id,
+        title=payload.title.strip(),
+        raw_text=combined_raw,
+        normalized_text=full_norm.normalized_text,
+        version=1,
+    )
+    db.add(script)
+    db.flush()
+
+    for scene_i, seg_i, text_val, v_id in parsed_items:
+        norm_text = _NORM.normalize_indonesian_text(
+            text_val, custom_rules=custom_rules
+        ).normalized_text
+        db.add(
+            ScriptSegment(
+                script_id=script.id,
+                scene_index=scene_i,
+                segment_index=seg_i,
+                voice_profile_id=v_id,
+                text=text_val,
+                normalized_text=norm_text,
+                direction_settings={},
+                status="pending",
+            )
+        )
+
+    db.commit()
+    db.refresh(script)
+    return _serialize_script(db, script)
+
+
 @scripts_router.get("/projects/{project_id}/scripts", response_model=list[ScriptDetailResponse])
 def list_project_scripts(
     project_id: str,
@@ -216,6 +304,58 @@ def get_script(script_id: str, db: Session = Depends(get_db_session)) -> ScriptD
     return _serialize_script(db, script)
 
 
+def _format_ts(seconds: float, vtt: bool = False) -> str:
+    ms_total = max(0, int(round(seconds * 1000)))
+    hrs = ms_total // 3600000
+    mins = (ms_total % 3600000) // 60000
+    secs = (ms_total % 60000) // 1000
+    ms = ms_total % 1000
+    sep = "." if vtt else ","
+    return f"{hrs:02d}:{mins:02d}:{secs:02d}{sep}{ms:03d}"
+
+
+@scripts_router.get("/scripts/{script_id}/subtitles", response_class=PlainTextResponse)
+def export_script_subtitles(
+    script_id: str,
+    format: str = Query(default="srt", pattern="^(srt|vtt)$"),
+    pause_ms: int = Query(default=200, ge=0, le=3000),
+    db: Session = Depends(get_db_session),
+) -> PlainTextResponse:
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise NotFoundError("Script", script_id)
+
+    segments = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script.id)
+            .order_by(ScriptSegment.scene_index.asc(), ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    is_vtt = format == "vtt"
+    lines: list[str] = ["WEBVTT", ""] if is_vtt else []
+    cursor = 0.0
+    pause_sec = pause_ms / 1000.0
+
+    for idx, seg in enumerate(segments, start=1):
+        dur = (
+            float(seg.duration_seconds) if seg.duration_seconds else max(1.0, len(seg.text) / 14.0)
+        )
+        start_ts = _format_ts(cursor, vtt=is_vtt)
+        end_ts = _format_ts(cursor + dur, vtt=is_vtt)
+        if not is_vtt:
+            lines.append(str(idx))
+        lines.append(f"{start_ts} --> {end_ts}")
+        lines.append(seg.text)
+        lines.append("")
+        cursor += dur + pause_sec
+
+    media_type = "text/vtt; charset=utf-8" if is_vtt else "application/x-subrip; charset=utf-8"
+    return PlainTextResponse("\n".join(lines), media_type=media_type)
+
+
 @scripts_router.patch("/segments/{segment_id}", response_model=ScriptSegmentResponse)
 def update_segment(
     segment_id: str,
@@ -228,9 +368,15 @@ def update_segment(
     if seg is None:
         raise NotFoundError("ScriptSegment", segment_id)
 
+    script = db.execute(select(Script).where(Script.id == seg.script_id)).scalar_one()
+    project = db.execute(select(Project).where(Project.id == script.project_id)).scalar_one()
+
     if payload.text is not None and payload.text.strip() != seg.text:
+        custom_rules = _load_custom_rules(db, language=project.language)
         seg.text = payload.text.strip()
-        seg.normalized_text = _NORM.normalize_indonesian_text(seg.text).normalized_text
+        seg.normalized_text = _NORM.normalize_indonesian_text(
+            seg.text, custom_rules=custom_rules
+        ).normalized_text
         seg.status = "pending"
     if payload.voice_profile_id is not None:
         seg.voice_profile_id = payload.voice_profile_id or None
@@ -256,6 +402,8 @@ def regenerate_segment(
     ).scalar_one_or_none()
     if seg is None:
         raise NotFoundError("ScriptSegment", segment_id)
+    if seg.voice_profile_id:
+        _ensure_voice_consent_authorized(db, seg.voice_profile_id)
 
     script = db.execute(select(Script).where(Script.id == seg.script_id)).scalar_one()
     manager = request.app.state.inference_manager
@@ -306,6 +454,8 @@ def _queue_segments(
     for seg in segments:
         if seg.status not in statuses_to_run:
             continue
+        if seg.voice_profile_id:
+            _ensure_voice_consent_authorized(db, seg.voice_profile_id)
         try:
             job = manager.submit_generation(
                 model_slug=model_slug,
@@ -330,7 +480,8 @@ def _queue_segments(
                 )
             )
         except RuntimeError as exc:
-            raise ConflictError(str(exc), {"script_id": script.id}) from exc
+            msg = exc.args[0] if exc.args else str(exc)
+            raise ConflictError(msg, {"script_id": script.id}) from exc
     return jobs
 
 
@@ -389,6 +540,7 @@ def merge_script_audio(
     if not segments:
         raise ConflictError("Script has no segments to merge.")
 
+    storage_paths = request.app.state.storage_paths
     input_paths: list[Path] = []
     for seg in segments:
         if seg.status != "completed":
@@ -408,15 +560,22 @@ def merge_script_audio(
             .scalars()
             .first()
         )
-        if asset is None or not Path(asset.storage_path).exists():
+        if asset is None:
             raise ConflictError(
                 f"Missing audio asset for segment {seg.scene_index}.{seg.segment_index}."
             )
-        input_paths.append(Path(asset.storage_path))
+        resolved = safe_resolve_within(storage_paths.root, asset.storage_path)
+        if not resolved.exists():
+            raise ConflictError(
+                f"Missing audio asset for segment {seg.scene_index}.{seg.segment_index}."
+            )
+        input_paths.append(resolved)
 
     asset_id = str(uuid.uuid4())
-    storage_paths = request.app.state.storage_paths
-    out_path = storage_paths.projects / script.project_id / "audio" / f"merged_{asset_id}.wav"
+    out_path = safe_resolve_within(
+        storage_paths.projects,
+        f"{script.project_id}/audio/merged_{asset_id}.wav",
+    )
 
     merged_meta = _MERGER.merge_wav_files(
         input_paths, out_path, pause_ms=payload.pause_ms, target_sample_rate=48000
