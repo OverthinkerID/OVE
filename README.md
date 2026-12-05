@@ -93,7 +93,7 @@ Seluruh dokumentasi desain, API, model, dan pengembangan terhubung langsung di b
 | <img src="docs/assets/icons/api.svg" width="18" align="absmiddle" /> [`docs/api/API_REFERENCE.md`](docs/api/API_REFERENCE.md) | Referensi lengkap endpoint `/api/v1` (Fase 01–12) dan format error |
 | <img src="docs/assets/icons/model-engine.svg" width="18" align="absmiddle" /> [`docs/models/MODEL_INSTALLATION.md`](docs/models/MODEL_INSTALLATION.md) | Panduan model baseline **VoxCPM 2**, spesifikasi hardware, dan instalasi lokal |
 | <img src="docs/assets/icons/benchmark.svg" width="18" align="absmiddle" /> [`docs/models/BENCHMARK_AND_FINETUNING.md`](docs/models/BENCHMARK_AND_FINETUNING.md) | Suite benchmark Bahasa Indonesia dan persiapan dataset *fine-tuning* |
-| <img src="docs/assets/icons/indonesian-nlp.svg" width="18" align="absmiddle" /> [`docs/development/INDONESIAN_NLP_GUIDE.md`](docs/development/INDONESIAN_NLP_GUIDE.md) | Panduan normalisasi angka, mata uang, tanggal, waktu, dan kamus pelafalan |
+| <img src="docs/assets/icons/indonesian-nlp.svg" width="18" align="absmiddle" /> [`docs/development/OLIE_GUIDE.md`](docs/development/OLIE_GUIDE.md) | Panduan **OLIE (Overthinker Language Intelligence Engine)** — Language Core, Indonesian Pack (`id-ID`), & 12 Subsistem |
 | <img src="docs/assets/icons/terminal.svg" width="18" align="absmiddle" /> [`docs/development/DEVELOPMENT.md`](docs/development/DEVELOPMENT.md) | Panduan setup environment lokal dan perintah QA/verifikasi |
 | <img src="docs/assets/ove-icon.svg" width="18" align="absmiddle" /> [`docs/assets/BRAND_AND_ICONS.md`](docs/assets/BRAND_AND_ICONS.md) | Identitas logo `OVE`, filosofi monogram, spesifikasi warna, dan katalog ikon SVG |
 

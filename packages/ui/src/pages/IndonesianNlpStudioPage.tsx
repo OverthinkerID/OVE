@@ -14,7 +14,7 @@ const SAMPLE_SENTENCES: Array<{ label: string; text: string }> = [
   },
   {
     label: "Angka, Versi & Singkatan",
-    text: "Rilis OVE v2.1.0 tersedia untuk Yth. Prof. Wayne seharga Rp150.000,- pukul 08.00-10.00 WIB, dll.",
+    text: "Rilis OVE v0.3.0 tersedia untuk Yth. Prof. Wayne seharga Rp150.000,- pukul 08.00-10.00 WIB, dll.",
   },
   {
     label: "Bahasa Campuran & Nama",
@@ -34,20 +34,39 @@ const FALLBACK_PROFILES = [
   { id: "science_technology", label: "Science & Technology" },
 ];
 
+type OlieInspectView = Awaited<ReturnType<OVEApiClient["inspectIndonesianText"]>> & {
+  schema_version?: string;
+  processing_version?: string;
+  review_required?: boolean;
+};
+
 export function IndonesianNlpStudioPage() {
   const { apiBaseUrl, projects, engines, pronunciationRules, refreshAll } = useStudioStore();
   const { showToast } = useToast();
 
   const [text, setText] = useState(SAMPLE_SENTENCES[0].text);
+  const [editableProcessed, setEditableProcessed] = useState("");
+  const [languageCode, setLanguageCode] = useState("id-ID");
   const [profileId, setProfileId] = useState("documentary");
+  const [regionalId, setRegionalId] = useState("id-ID-standard");
   const [modelSlug, setModelSlug] = useState("voxcpm-2");
   const [projectId, setProjectId] = useState("");
   const [profiles, setProfiles] = useState(FALLBACK_PROFILES);
+  const [languages, setLanguages] = useState<
+    Array<{ language_code: string; name: string; status: string }>
+  >([
+    { language_code: "id-ID", name: "Indonesian Language Pack", status: "active" },
+    { language_code: "en-US", name: "English Language Pack", status: "planned" },
+  ]);
+  const [regionalProfiles, setRegionalProfiles] = useState<
+    Array<{ id: string; label: string; capability_note: string; native_accent_supported: boolean }>
+  >([]);
+  const [history, setHistory] = useState<
+    Array<{ timestamp: string; original: string; normalized: string }>
+  >([]);
   const [busy, setBusy] = useState(false);
 
-  const [inspection, setInspection] = useState<Awaited<
-    ReturnType<OVEApiClient["inspectIndonesianText"]>
-  > | null>(null);
+  const [inspection, setInspection] = useState<OlieInspectView | null>(null);
 
   // Dictionary & Context Override Editor state
   const [rulePattern, setRulePattern] = useState("");
@@ -58,35 +77,68 @@ export function IndonesianNlpStudioPage() {
   const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
 
   useEffect(() => {
-    const loadProfiles = async () => {
+    const loadMetadata = async () => {
       try {
-        const rows = await client.getNlpProfiles();
-        if (rows.length > 0) {
-          setProfiles(rows.map((r) => ({ id: r.id, label: r.label })));
-        }
+        const [langs, rows] = await Promise.all([
+          client.listOlieLanguages(),
+          client.getOlieProfiles("id-ID"),
+        ]);
+        if (langs.length > 0) setLanguages(langs);
+        if (rows.length > 0) setProfiles(rows.map((r) => ({ id: r.id, label: r.label })));
       } catch {
-        // fallback profiles already loaded
+        // fallback metadata already loaded
       }
     };
-    void loadProfiles();
+    void loadMetadata();
   }, [client]);
+
+  useEffect(() => {
+    const loadRegional = async () => {
+      try {
+        const resp = await fetch(
+          `${apiBaseUrl.replace(/\/+$/, "")}/api/v1/olie/regional-profiles?model_slug=${encodeURIComponent(modelSlug)}`,
+        );
+        if (resp.ok) {
+          const data = (await resp.json()) as Array<{
+            id: string;
+            label: string;
+            capability_note: string;
+            native_accent_supported: boolean;
+          }>;
+          setRegionalProfiles(data);
+        }
+      } catch {
+        // ignore offline
+      }
+    };
+    void loadRegional();
+  }, [apiBaseUrl, modelSlug]);
 
   const handleInspect = async () => {
     if (!text.trim()) return;
     setBusy(true);
     try {
-      const res = await client.inspectIndonesianText({
+      const res = (await client.inspectOlieText({
         text: text.trim(),
-        language: "id-ID",
+        language: languageCode,
         profile_id: profileId,
         model_slug: modelSlug,
         project_id: projectId || undefined,
         use_custom_dictionary: true,
-      });
+      })) as unknown as OlieInspectView;
       setInspection(res);
-      showToast("Inspeksi pipeline NLP Indonesia selesai.", "success");
+      setEditableProcessed(res.final_tts_text);
+      setHistory((prev) => [
+        {
+          timestamp: new Date().toLocaleTimeString(),
+          original: text.trim(),
+          normalized: res.final_tts_text,
+        },
+        ...prev.slice(0, 4),
+      ]);
+      showToast("Inspeksi OLIE selesai.", "success");
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "Gagal memeriksa pipeline NLP", "error");
+      showToast(err instanceof Error ? err.message : "Gagal memeriksa pipeline OLIE", "error");
     } finally {
       setBusy(false);
     }
@@ -128,32 +180,44 @@ export function IndonesianNlpStudioPage() {
     return new Set(text.toLowerCase().split(/\s+/).filter(Boolean));
   }, [text]);
 
+  const activeRegional = regionalProfiles.find((r) => r.id === regionalId);
+
   return (
     <div className="space-y-6">
       <div className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
-              Indonesian NLP &amp; Pronunciation Studio
+              OLIE Studio — Overthinker Language Intelligence Engine
             </h2>
             <p className="mt-0.5 text-xs text-[var(--ove-text-secondary)]">
-              Inspeksi normalisasi teks, fonem G2P (IPA &amp; suku kata), disambiguasi homograf,
-              dan adaptasi prosodi per model TTS sebelum generasi audio.
+              Language Core &amp; Indonesian Language Pack (id-ID): pembersihan teks, normalisasi
+              kontekstual, fonem G2P, disambiguasi homograf, gaya bahasa, dan profil regional.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <ReelsSelect
+              ariaLabel="Language Pack"
+              value={languageCode}
+              onChange={setLanguageCode}
+              className="min-w-[180px]"
+              options={languages.map((l) => ({
+                value: l.language_code,
+                label: `${l.language_code} (${l.status})`,
+              }))}
+            />
+            <ReelsSelect
               ariaLabel="Content Profile"
               value={profileId}
               onChange={setProfileId}
-              className="min-w-[190px]"
+              className="min-w-[185px]"
               options={profiles.map((p) => ({ value: p.id, label: `Profil: ${p.label}` }))}
             />
             <ReelsSelect
               ariaLabel="Target Model"
               value={modelSlug}
               onChange={setModelSlug}
-              className="min-w-[155px]"
+              className="min-w-[150px]"
               options={
                 engines.length > 0
                   ? engines.map((e) => ({ value: e.slug, label: e.name }))
@@ -176,6 +240,26 @@ export function IndonesianNlpStudioPage() {
           </div>
         </div>
 
+        {regionalProfiles.length > 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="font-medium text-[var(--ove-text-primary)]">Regional Profile:</span>
+              <ReelsSelect
+                ariaLabel="Regional Profile"
+                value={regionalId}
+                onChange={setRegionalId}
+                className="min-w-[210px]"
+                options={regionalProfiles.map((r) => ({ value: r.id, label: r.label }))}
+              />
+            </div>
+            {activeRegional ? (
+              <span className="text-[11px] text-[var(--ove-text-secondary)]">
+                {activeRegional.capability_note}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] text-[var(--ove-text-muted)]">Test Sentence:</span>
           {SAMPLE_SENTENCES.map((sample) => (
@@ -194,11 +278,21 @@ export function IndonesianNlpStudioPage() {
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Masukkan kalimat atau paragraf Bahasa Indonesia untuk diinspeksi..."
+          placeholder="Masukkan kalimat atau paragraf untuk diproses oleh OLIE..."
           className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
         />
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setEditableProcessed(text);
+              setInspection(null);
+            }}
+            className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs text-[var(--ove-text-secondary)] hover:text-[var(--ove-text-primary)]"
+          >
+            Reset to Original
+          </button>
           <button
             type="button"
             disabled={busy || !text.trim()}
@@ -206,7 +300,7 @@ export function IndonesianNlpStudioPage() {
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--ove-accent)] px-4 py-2 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)] disabled:opacity-50"
           >
             <AppIcon name="Search" size={14} />
-            {busy ? "Analyzing..." : "Inspect NLP Pipeline"}
+            {busy ? "Analyzing..." : "Inspect OLIE Pipeline"}
           </button>
         </div>
       </div>
@@ -218,7 +312,10 @@ export function IndonesianNlpStudioPage() {
               <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
                 Normalized &amp; Context-Resolved Preview
               </h3>
-              <StatusBadge tone="success" label={inspection.profile_id} />
+              <div className="flex items-center gap-1.5">
+                <StatusBadge tone="neutral" label={`v${inspection.schema_version ?? "1.0"}`} />
+                <StatusBadge tone="success" label={inspection.profile_id} />
+              </div>
             </div>
             <p className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm leading-relaxed text-[var(--ove-text-primary)]">
               {inspection.final_tts_text.split(/(\s+)/).map((tok, i) => {
@@ -248,6 +345,17 @@ export function IndonesianNlpStudioPage() {
                 return <span key={i}>{tok}</span>;
               })}
             </p>
+            <div>
+              <label className="mb-1 block text-[11px] font-medium text-[var(--ove-text-muted)]">
+                Editable TTS-Ready Text (tweak before synthesis)
+              </label>
+              <textarea
+                rows={3}
+                value={editableProcessed}
+                onChange={(e) => setEditableProcessed(e.target.value)}
+                className="w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-2.5 text-xs text-[var(--ove-text-primary)]"
+              />
+            </div>
             <div className="flex flex-wrap gap-1.5 text-[11px]">
               {inspection.applied_rules.map((r) => (
                 <span
@@ -320,6 +428,27 @@ export function IndonesianNlpStudioPage() {
         </div>
       ) : null}
 
+      {history.length > 0 ? (
+        <div className="space-y-2 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
+          <h3 className="text-xs font-medium text-[var(--ove-text-primary)]">
+            Riwayat Inspeksi OLIE
+          </h3>
+          <div className="space-y-1.5 text-xs">
+            {history.map((item, idx) => (
+              <div
+                key={`${item.timestamp}-${idx}`}
+                className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2"
+              >
+                <div className="font-mono text-[10px] text-[var(--ove-text-muted)]">
+                  {item.timestamp}
+                </div>
+                <div className="text-[var(--ove-text-primary)]">{item.normalized}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="space-y-4 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -340,10 +469,10 @@ export function IndonesianNlpStudioPage() {
               const url = URL.createObjectURL(blob);
               const a = document.createElement("a");
               a.href = url;
-              a.download = `ove-nlp-dictionary-${new Date().toISOString().slice(0, 10)}.json`;
+              a.download = `ove-olie-dictionary-${new Date().toISOString().slice(0, 10)}.json`;
               a.click();
               URL.revokeObjectURL(url);
-              showToast("Kamus NLP diekspor ke JSON.", "success");
+              showToast("Kamus OLIE diekspor ke JSON.", "success");
             }}
             className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-40"
           >

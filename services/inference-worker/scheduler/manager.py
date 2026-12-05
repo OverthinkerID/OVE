@@ -122,9 +122,9 @@ class InferenceManager:
         profile_id: str = "documentary",
         model_slug: str = "voxcpm-2",
     ) -> dict[str, Any]:
-        pipe_mod = self._load_nlp_pipeline_module()
-        if pipe_mod is None:
-            return {"final_tts_text": text, "adapted_segments": []}
+        repo_root = str(Path(__file__).resolve().parents[3])
+        if repo_root not in sys.path:
+            sys.path.insert(0, repo_root)
 
         with self.session_factory() as session:
             rules = (
@@ -153,14 +153,30 @@ class InferenceManager:
                 if r.project_id is None or (project_id is not None and r.project_id == project_id)
             ]
 
-        res = pipe_mod.run_indonesian_nlp_pipeline(
-            text,
-            custom_rules=custom_rules,
-            project_id=project_id,
-            profile_id=profile_id,
-            model_slug=model_slug,
-        )
-        return dict(res.to_dict())
+        try:
+            from engines.olie import run_olie_pipeline
+
+            olie_res = run_olie_pipeline(
+                text,
+                language="id-ID",
+                custom_rules=custom_rules,
+                project_id=project_id,
+                profile_id=profile_id,
+                model_slug=model_slug,
+            )
+            return dict(olie_res.to_dict())
+        except Exception:
+            pipe_mod = self._load_nlp_pipeline_module()
+            if pipe_mod is None:
+                return {"final_tts_text": text, "adapted_segments": []}
+            res = pipe_mod.run_indonesian_nlp_pipeline(
+                text,
+                custom_rules=custom_rules,
+                project_id=project_id,
+                profile_id=profile_id,
+                model_slug=model_slug,
+            )
+            return dict(res.to_dict())
 
     def _normalize_text(self, text: str) -> str:
         return str(self._run_nlp_pipeline(text).get("final_tts_text", text))

@@ -31,6 +31,9 @@ describe("StudioApp", () => {
     fireEvent.click(screen.getByRole("button", { name: "Voice Direction" }));
     expect(screen.getByRole("heading", { name: "Voice Direction" })).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: "OLIE Studio" }));
+    expect(screen.getByRole("heading", { name: "OLIE Studio" })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Audio Editor" }));
     expect(screen.getByRole("heading", { name: "Audio Editor" })).toBeInTheDocument();
 
