@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import time
 from pathlib import Path
 
@@ -18,10 +19,14 @@ def test_voxcpm2_metadata_and_compatibility_warnings() -> None:
     assert "id-ID" in meta.supported_languages
 
     compat = adapter.check_compatibility(device="cpu", total_ram_bytes=8 * 1024**3)
-    assert compat["compatible"] is True
-    assert compat["recommended_device"] == "cpu"
-    assert any("12 GB" in w for w in compat["warnings"])
-    assert any("CPU fallback" in w for w in compat["warnings"])
+    if importlib.util.find_spec("torch") is not None:
+        assert compat["compatible"] is True
+        assert compat["recommended_device"] == "cpu"
+        assert any("12 GB" in w for w in compat["warnings"])
+        assert any("CPU fallback" in w for w in compat["warnings"])
+    else:
+        assert compat["compatible"] is False
+        assert any("PyTorch is not installed" in w for w in compat["warnings"])
 
 
 def test_model_downloader_verification_detects_missing_and_incomplete(tmp_path: Path) -> None:
