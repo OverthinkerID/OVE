@@ -12,7 +12,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
+from app.api.v1.voices import _ensure_voice_consent_authorized
 from app.core.errors import ConflictError, NotFoundError, OVEError
+from app.core.security import safe_resolve_within
 from app.schemas.common import (
     AudioAssetResponse,
     AudioEditRequest,
@@ -72,7 +74,10 @@ def _serialize_asset(asset: AudioAsset) -> AudioAssetResponse:
 def create_generation(
     payload: GenerationCreateRequest,
     request: Request,
+    db: Session = Depends(get_db_session),
 ) -> JobStatusResponse:
+    if payload.voice_profile_id:
+        _ensure_voice_consent_authorized(db, payload.voice_profile_id)
     manager = request.app.state.inference_manager
     try:
         job = manager.submit_generation(
@@ -203,11 +208,15 @@ def get_audio_asset(audio_id: str, db: Session = Depends(get_db_session)) -> Aud
 
 
 @audio_router.get("/{audio_id}/file")
-def stream_audio_file(audio_id: str, db: Session = Depends(get_db_session)) -> FileResponse:
+def stream_audio_file(
+    audio_id: str,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> FileResponse:
     asset = db.execute(select(AudioAsset).where(AudioAsset.id == audio_id)).scalar_one_or_none()
     if asset is None:
         raise NotFoundError("AudioAsset", audio_id)
-    path = Path(asset.storage_path)
+    path = safe_resolve_within(request.app.state.storage_paths.root, asset.storage_path)
     if not path.exists():
         raise NotFoundError("AudioFile", audio_id)
     media_type = _MEDIA_TYPES.get(asset.audio_format.lower(), "application/octet-stream")

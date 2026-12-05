@@ -3,8 +3,12 @@ from __future__ import annotations
 import time
 
 import httpx
-from fastapi import APIRouter, Request
+from database.schemas.models import AuditLog
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy.orm import Session
 
+from app.api.v1.deps import get_db_session
+from app.core.security import validate_cloud_endpoint_url
 from app.schemas.common import (
     CloudTestResponse,
     HybridConfigResponse,
@@ -32,10 +36,12 @@ def get_hybrid_config(request: Request) -> HybridConfigResponse:
 def update_hybrid_config(
     payload: HybridConfigUpdateRequest,
     request: Request,
+    db: Session = Depends(get_db_session),
 ) -> HybridConfigResponse:
+    validated_endpoint = validate_cloud_endpoint_url(payload.cloud_endpoint)
     cfg = request.app.state.inference_manager.hybrid_config
     cfg.local_only = payload.local_only
-    cfg.cloud_endpoint = payload.cloud_endpoint.strip().rstrip("/")
+    cfg.cloud_endpoint = validated_endpoint
     if payload.cloud_auth_token is not None:
         cfg.cloud_auth_token = payload.cloud_auth_token.strip()
     cfg.allow_cloud_upload = payload.allow_cloud_upload
@@ -44,6 +50,21 @@ def update_hybrid_config(
     cfg.max_retries = payload.max_retries
 
     request.app.state.settings.local_only = cfg.local_only
+
+    db.add(
+        AuditLog(
+            action="infrastructure.config_updated",
+            resource_type="hybrid_config",
+            resource_id="default",
+            details={
+                "local_only": cfg.local_only,
+                "cloud_endpoint": cfg.cloud_endpoint,
+                "allow_cloud_upload": cfg.allow_cloud_upload,
+                "has_cloud_token": bool(cfg.cloud_auth_token),
+            },
+        )
+    )
+    db.commit()
 
     return HybridConfigResponse(
         local_only=cfg.local_only,

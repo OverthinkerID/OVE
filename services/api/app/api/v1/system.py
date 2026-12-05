@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
-from sqlalchemy import text
+from database.schemas.models import AuditLog
+from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
 from app.core.hardware import detect_hardware
-from app.schemas.common import HardwareSummary, SystemStatusResponse
+from app.schemas.common import AuditLogEntryResponse, HardwareSummary, SystemStatusResponse
 
 router = APIRouter(prefix="/system", tags=["system"])
 
@@ -31,10 +32,34 @@ def get_system_status(
         app_name=settings.app_name,
         version=settings.app_version,
         environment=settings.env,
-        phase="Phase 01 - Foundation & Architecture",
+        phase="Phase 11 - Security, Privacy & Hardening",
         status="ok" if db_ok else "degraded",
         local_only=settings.local_only,
         storage_root=str(storage_paths.root),
         database_connected=db_ok,
         hardware=HardwareSummary(**hw.to_dict()),
     )
+
+
+@router.get("/audit-logs", response_model=list[AuditLogEntryResponse])
+def list_audit_logs(
+    limit: int = Query(default=50, ge=1, le=200),
+    db: Session = Depends(get_db_session),
+) -> list[AuditLogEntryResponse]:
+    rows = (
+        db.execute(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit))
+        .scalars()
+        .all()
+    )
+    return [
+        AuditLogEntryResponse(
+            id=row.id,
+            actor_id=row.actor_id,
+            action=row.action,
+            resource_type=row.resource_type,
+            resource_id=row.resource_id,
+            details=dict(row.details or {}),
+            created_at=row.created_at,
+        )
+        for row in rows
+    ]

@@ -20,6 +20,11 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
 
         elapsed_ms = (time.perf_counter() - start) * 1000.0
         response.headers["X-Request-ID"] = request_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        if request.url.path.startswith("/api/") and not request.url.path.endswith("/file"):
+            response.headers.setdefault("Cache-Control", "no-store")
         logger.info(
             "%s %s -> %s (%.1fms) [%s]",
             request.method,

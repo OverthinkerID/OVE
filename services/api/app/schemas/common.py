@@ -359,3 +359,19 @@ class CloudTestResponse(BaseModel):
     status_code: int | None = None
     latency_ms: float | None = None
     detail: str
+
+
+class VoiceConsentUpdateRequest(BaseModel):
+    consent_status: str = Field(..., pattern="^(authorized|revoked)$")
+    consent_scope: str = Field(default="local_synthesis", max_length=80)
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class AuditLogEntryResponse(BaseModel):
+    id: str
+    actor_id: str | None = None
+    action: str
+    resource_type: str
+    resource_id: str | None = None
+    details: dict[str, Any]
+    created_at: datetime

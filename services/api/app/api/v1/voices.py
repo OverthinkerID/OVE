@@ -26,10 +26,12 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
 from app.core.errors import ConflictError, NotFoundError, OVEError
+from app.core.security import safe_resolve_within, sanitize_filename, validate_upload_bytes
 from app.schemas.common import (
     AudioAnalysisResponse,
     JobStatusResponse,
     VoiceConsentSummary,
+    VoiceConsentUpdateRequest,
     VoicePreviewRequest,
     VoiceProfileResponse,
     VoiceReferenceSummary,
@@ -186,10 +188,14 @@ def list_voices(
 
 
 @router.post("/analyze", response_model=AudioAnalysisResponse)
-async def analyze_voice_reference(file: UploadFile = File(...)) -> AudioAnalysisResponse:
-    filename = file.filename or "upload.wav"
+async def analyze_voice_reference(
+    request: Request,
+    file: UploadFile = File(...),
+) -> AudioAnalysisResponse:
+    filename = sanitize_filename(file.filename, fallback="upload.wav")
     suffix = Path(filename).suffix.lower()
     raw = await file.read()
+    validate_upload_bytes(raw, request.app.state.settings.max_upload_bytes, filename)
 
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
         tmp.write(raw)
@@ -238,13 +244,14 @@ async def create_voice(
             status_code=422,
         )
 
-    filename = file.filename or "reference.wav"
+    filename = sanitize_filename(file.filename, fallback="reference.wav")
     suffix = Path(filename).suffix.lower()
     raw = await file.read()
+    validate_upload_bytes(raw, request.app.state.settings.max_upload_bytes, filename)
 
     voice_id = str(uuid.uuid4())
     storage_paths = request.app.state.storage_paths
-    voice_dir: Path = storage_paths.voices / voice_id
+    voice_dir: Path = safe_resolve_within(storage_paths.voices, voice_id)
     voice_dir.mkdir(parents=True, exist_ok=True)
     raw_path = voice_dir / f"original{suffix}"
     ref_wav_path = voice_dir / "reference.wav"
@@ -396,8 +403,82 @@ def update_voice(
     return _serialize_voice(db, profile)
 
 
+def _ensure_voice_consent_authorized(db: Session, voice_id: str) -> None:
+    consent = (
+        db.execute(
+            select(VoiceConsent)
+            .where(VoiceConsent.voice_profile_id == voice_id)
+            .order_by(VoiceConsent.recorded_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+    if consent is None or consent.consent_status != "authorized":
+        raise OVEError(
+            code="CONSENT_REVOKED",
+            message="Voice synthesis is blocked because speaker consent is not authorized.",
+            status_code=403,
+        )
+
+
+@router.patch("/{voice_id}/consent", response_model=VoiceProfileResponse)
+def update_voice_consent(
+    voice_id: str,
+    payload: VoiceConsentUpdateRequest,
+    db: Session = Depends(get_db_session),
+) -> VoiceProfileResponse:
+    profile = db.execute(
+        select(VoiceProfile).where(VoiceProfile.id == voice_id)
+    ).scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError("VoiceProfile", voice_id)
+
+    consent = (
+        db.execute(
+            select(VoiceConsent)
+            .where(VoiceConsent.voice_profile_id == profile.id)
+            .order_by(VoiceConsent.recorded_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+    if consent is None:
+        consent = VoiceConsent(
+            voice_profile_id=profile.id,
+            speaker_name=profile.name,
+            consent_status=payload.consent_status,
+            consent_scope=payload.consent_scope,
+            notes=payload.notes,
+        )
+        db.add(consent)
+    else:
+        consent.consent_status = payload.consent_status
+        consent.consent_scope = payload.consent_scope
+        if payload.notes is not None:
+            consent.notes = payload.notes
+
+    db.add(
+        AuditLog(
+            action="voice_consent.updated",
+            resource_type="voice_profile",
+            resource_id=profile.id,
+            details={
+                "consent_status": payload.consent_status,
+                "consent_scope": payload.consent_scope,
+            },
+        )
+    )
+    db.commit()
+    db.refresh(profile)
+    return _serialize_voice(db, profile)
+
+
 @router.get("/{voice_id}/reference")
-def get_voice_reference_audio(voice_id: str, db: Session = Depends(get_db_session)) -> FileResponse:
+def get_voice_reference_audio(
+    voice_id: str,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> FileResponse:
     ref = (
         db.execute(
             select(VoiceReference)
@@ -407,9 +488,12 @@ def get_voice_reference_audio(voice_id: str, db: Session = Depends(get_db_sessio
         .scalars()
         .first()
     )
-    if ref is None or not Path(ref.storage_path).exists():
+    if ref is None:
         raise NotFoundError("VoiceReference", voice_id)
-    return FileResponse(path=ref.storage_path, media_type="audio/wav", filename="reference.wav")
+    resolved = safe_resolve_within(request.app.state.storage_paths.voices, ref.storage_path)
+    if not resolved.exists():
+        raise NotFoundError("VoiceReference", voice_id)
+    return FileResponse(path=resolved, media_type="audio/wav", filename="reference.wav")
 
 
 @router.delete("/{voice_id}", status_code=204)
@@ -425,8 +509,16 @@ def delete_voice(
         raise NotFoundError("VoiceProfile", voice_id)
 
     storage_paths = request.app.state.storage_paths
-    voice_dir: Path = storage_paths.voices / voice_id
+    voice_dir: Path = safe_resolve_within(storage_paths.voices, voice_id)
 
+    db.add(
+        AuditLog(
+            action="voice_profile.deleted",
+            resource_type="voice_profile",
+            resource_id=voice_id,
+            details={"name": profile.name},
+        )
+    )
     db.delete(profile)
     db.commit()
 
@@ -446,6 +538,7 @@ def preview_voice(
     ).scalar_one_or_none()
     if profile is None:
         raise NotFoundError("VoiceProfile", voice_id)
+    _ensure_voice_consent_authorized(db, voice_id)
 
     manager = request.app.state.inference_manager
     model_slug = payload.model_slug or profile.model_slug
