@@ -290,3 +290,64 @@ def evaluate_system_quality_endpoint(
             runtime_metrics=runtime_metrics,
         )
     )
+
+
+@router.get("/release-readiness")
+def get_release_readiness(
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    from database.schemas.models import AudioAsset, ModelRecord, Project, VoiceProfile
+
+    settings = request.app.state.settings
+    sp = request.app.state.storage_paths
+    hybrid_cfg = request.app.state.inference_manager.hybrid_config
+    registry = request.app.state.model_registry
+
+    db_ok = False
+    try:
+        db.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
+
+    storage_ok = all(
+        p.exists() and p.is_dir()
+        for p in (sp.root, sp.database, sp.models, sp.voices, sp.projects, sp.exports)
+    )
+    registered_models = [m.slug for m in db.execute(select(ModelRecord)).scalars().all()]
+    loaded_models = [
+        slug
+        for slug, st in registry._states.items()  # noqa: SLF001
+        if st.runtime_status == "loaded"
+    ]
+    cloud_tls_ok = (not hybrid_cfg.cloud_endpoint) or hybrid_cfg.cloud_endpoint.startswith(
+        "https://"
+    )
+
+    checks = {
+        "database_connected": db_ok,
+        "storage_layout_ready": storage_ok,
+        "cloud_tls_valid": cloud_tls_ok,
+        "models_registered": len(registered_models) > 0,
+    }
+    return {
+        "version": settings.app_version,
+        "ready": all(checks.values()),
+        "checks": checks,
+        "privacy": {
+            "local_only": hybrid_cfg.local_only,
+            "allow_cloud_upload": hybrid_cfg.allow_cloud_upload,
+            "has_cloud_token": bool(hybrid_cfg.cloud_auth_token),
+        },
+        "models": {
+            "registered": registered_models,
+            "loaded": loaded_models,
+        },
+        "counts": {
+            "projects": len(db.execute(select(Project)).scalars().all()),
+            "voices": len(db.execute(select(VoiceProfile)).scalars().all()),
+            "audio_assets": len(db.execute(select(AudioAsset)).scalars().all()),
+            "audit_logs": len(db.execute(select(AuditLog)).scalars().all()),
+        },
+    }
