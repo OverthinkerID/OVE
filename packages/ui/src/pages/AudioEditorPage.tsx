@@ -5,6 +5,7 @@ import WaveSurfer from "wavesurfer.js";
 
 import { AppIcon } from "../components/AppIcon";
 import { EmptyState } from "../components/EmptyState";
+import { MultitrackComposerPanel } from "../components/MultitrackComposerPanel";
 import { ReelsSelect, ReelsSlider, ReelsToggle } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
 import { useToast } from "../components/ToastContext";
@@ -565,6 +566,8 @@ export function AudioEditorPage() {
           </div>
         </div>
       )}
+
+      <MultitrackComposerPanel apiBaseUrl={apiBaseUrl} projectId={projectId} assets={assets} />
     </div>
   );
 }
