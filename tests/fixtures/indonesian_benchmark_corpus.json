@@ -2,19 +2,19 @@
   {
     "id": "id_news_01",
     "category": "news",
-    "text": "Rapat paripurna DPR dan TNI membahas anggaran sebesar Rp150.000.000 pada 17 Agustus 2026.",
-    "expected_tokens": ["de pe er", "te en i", "seratus lima puluh juta rupiah", "tujuh belas Agustus"]
+    "text": "Rapat tim JLA dan GCPD di Gotham membahas anggaran riset sebesar Rp150.000.000 pada 17 Agustus 2026.",
+    "expected_tokens": ["je el a", "ge ce pe de", "seratus lima puluh juta rupiah", "tujuh belas Agustus"]
   },
   {
     "id": "id_doc_02",
     "category": "documentary",
-    "text": "Pada pukul 08.30 WIB, tim BMKG mencatat suhu rata-rata 28,5 derajat Celsius.",
-    "expected_tokens": ["pukul delapan lewat tiga puluh menit we i be", "be em ka ge", "dua puluh delapan koma lima"]
+    "text": "Pada pukul 08.30 WIB, laboratorium STAR mencatat suhu rata-rata 28,5 derajat Celsius.",
+    "expected_tokens": ["pukul delapan lewat tiga puluh menit we i be", "star", "dua puluh delapan koma lima"]
   },
   {
     "id": "id_guard_03",
     "category": "context_guard",
-    "text": "Hubungi 0812-3456-7890 atau periksa NIK 3271012345670001 untuk verifikasi.",
+    "text": "Hubungi 0812-3456-7890 atau periksa NIK 3271012345670001 untuk akses Watchtower.",
     "expected_tokens": ["nol delapan satu dua", "tiga dua tujuh satu"]
   },
   {

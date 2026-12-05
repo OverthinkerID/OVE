@@ -2,7 +2,7 @@ import { OVEApiClient } from "@ove/api-client";
 import { STUDIO_ROUTES } from "@ove/configuration";
 import { useEffect, useState } from "react";
 
-import { AppIcon } from "./components/AppIcon";
+import { AppIcon, OVEMonogram } from "./components/AppIcon";
 import { StatusBadge } from "./components/StatusBadge";
 import { AudioEditorPage } from "./pages/AudioEditorPage";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -118,66 +118,84 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
       className="min-h-screen bg-[var(--ove-bg)] text-[var(--ove-text-primary)] transition-colors"
     >
       <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col md:flex-row">
+        {/* Overthinker Studio Floating-Card Sidebar */}
         <aside
-          className={`hidden shrink-0 border-r border-[var(--ove-border)] bg-[var(--ove-surface)] p-3 transition-all md:flex md:flex-col ${
-            railCollapsed ? "w-[74px]" : "w-64"
+          className={`hidden shrink-0 p-3 transition-all md:flex md:flex-col ${
+            railCollapsed ? "w-[88px]" : "w-72"
           }`}
         >
-          <div className="flex items-center justify-between gap-2 pb-4">
-            <div className="flex items-center gap-2.5 overflow-hidden">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--ove-accent)] text-white">
-                <AppIcon name="AudioLines" size={16} />
-              </div>
-              {!railCollapsed && (
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium leading-tight text-[var(--ove-text-primary)]">
-                    Overthinker Voice
-                  </div>
-                  <div className="truncate text-[11px] text-[var(--ove-text-muted)]">
-                    {runtimeLabel}
-                  </div>
+          <div className="sticky top-3 flex h-[calc(100vh-24px)] flex-col rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-3 shadow-sm">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--ove-border)] pb-3">
+              <div className="flex items-center gap-2.5 overflow-hidden">
+                <div className="flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#0F172A] px-2">
+                  <OVEMonogram className="h-6 w-auto" />
                 </div>
-              )}
+                {!railCollapsed && (
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold tracking-tight text-[var(--ove-text-primary)]">
+                      Overthinker Studio
+                    </div>
+                    <div className="truncate font-mono text-[10px] text-[var(--ove-text-muted)]">
+                      {runtimeLabel}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => setRailCollapsed((v) => !v)}
+                aria-label={railCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                className="rounded-lg p-1.5 text-[var(--ove-text-muted)] hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-text-primary)]"
+              >
+                <AppIcon name={railCollapsed ? "PanelLeftOpen" : "PanelLeftClose"} size={15} />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setRailCollapsed((v) => !v)}
-              aria-label={railCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="rounded-lg p-1.5 text-[var(--ove-text-muted)] hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-text-primary)]"
-            >
-              <AppIcon name={railCollapsed ? "PanelLeftOpen" : "PanelLeftClose"} size={15} />
-            </button>
-          </div>
 
-          <nav aria-label="Studio navigation" className="flex flex-col gap-1">
-            {STUDIO_ROUTES.map((route) => {
-              const isActive = route.id === activeRoute;
-              return (
-                <button
-                  key={route.id}
-                  type="button"
-                  title={route.label}
-                  aria-label={route.label}
-                  onClick={() => setActiveRoute(route.id)}
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors ${
-                    isActive
-                      ? "bg-[var(--ove-accent)]/15 text-[var(--ove-accent)]"
-                      : "text-[var(--ove-text-secondary)] hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-text-primary)]"
-                  } ${railCollapsed ? "justify-center px-2" : ""}`}
-                >
-                  <AppIcon name={route.icon} size={16} />
-                  {!railCollapsed && <span className="truncate">{route.label}</span>}
-                </button>
-              );
-            })}
-          </nav>
+            <nav
+              aria-label="Studio navigation"
+              className="mt-3 flex flex-1 flex-col gap-1 overflow-y-auto"
+            >
+              {STUDIO_ROUTES.map((route) => {
+                const isActive = route.id === activeRoute;
+                return (
+                  <button
+                    key={route.id}
+                    type="button"
+                    title={route.label}
+                    aria-label={route.label}
+                    onClick={() => setActiveRoute(route.id)}
+                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-medium transition-colors ${
+                      isActive
+                        ? "bg-[var(--ove-accent)]/12 text-[var(--ove-accent)]"
+                        : "text-[var(--ove-text-secondary)] hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-text-primary)]"
+                    } ${railCollapsed ? "justify-center px-2" : ""}`}
+                  >
+                    {isActive && !railCollapsed ? (
+                      <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[var(--ove-accent)]" />
+                    ) : null}
+                    <AppIcon name={route.icon} size={19} />
+                    {!railCollapsed && <span className="truncate">{route.label}</span>}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {!railCollapsed ? (
+              <div className="mt-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-[11px]">
+                <div className="font-medium text-[var(--ove-text-primary)]">VoxCPM 2 · 48 kHz</div>
+                <div className="mt-0.5 text-[var(--ove-text-muted)]">
+                  Indonesian NLP &amp; Local-First
+                </div>
+              </div>
+            ) : null}
+          </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="sticky top-0 z-30 px-4 pt-3">
             <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)]/85 px-5 py-3 shadow-sm backdrop-blur-xl">
               <div>
-                <h1 className="text-base font-medium text-[var(--ove-text-primary)]">
+                <h1 className="text-base font-semibold tracking-tight text-[var(--ove-text-primary)]">
                   {currentRoute.label}
                 </h1>
                 <p className="text-xs text-[var(--ove-text-secondary)]">
@@ -229,6 +247,28 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
           </div>
 
           <main className="flex-1 p-6 pb-28 md:pb-6">{renderContent()}</main>
+
+          {/* Overthinker Studio Footer (Shared by Web & Desktop) */}
+          <footer className="mx-6 mb-24 mt-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--ove-border)] bg-[var(--ove-surface)] px-5 py-3 text-xs text-[var(--ove-text-muted)] md:mb-6">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-7 items-center rounded-lg bg-[#0F172A] px-2">
+                <OVEMonogram className="h-4 w-auto" />
+              </div>
+              <span className="font-medium text-[var(--ove-text-primary)]">
+                Overthinker Studio
+              </span>
+              <span>·</span>
+              <span>Overthinker Voice Engine</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+              <span className="rounded-md bg-[var(--ove-surface-alt)] px-2 py-0.5 text-[var(--ove-text-secondary)]">
+                VoxCPM 2 (48 kHz)
+              </span>
+              <span className="rounded-md bg-[var(--ove-surface-alt)] px-2 py-0.5 text-[var(--ove-text-secondary)]">
+                Indonesian NLP (id-ID)
+              </span>
+            </div>
+          </footer>
         </div>
       </div>
 
@@ -250,7 +290,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
                 isActive ? "text-[var(--ove-accent)]" : "text-[var(--ove-text-muted)]"
               }`}
             >
-              <AppIcon name={route.icon} size={17} />
+              <AppIcon name={route.icon} size={18} />
               <span className="max-w-[56px] truncate">{route.label.split(" ")[0]}</span>
             </button>
           );
@@ -292,7 +332,7 @@ export function StudioApp({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: St
                   className="flex items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-[var(--ove-surface-alt)]"
                 >
                   <span className="flex items-center gap-2.5 font-medium text-[var(--ove-text-primary)]">
-                    <AppIcon name={r.icon} size={15} />
+                    <AppIcon name={r.icon} size={16} />
                     {r.label}
                   </span>
                   <span className="text-[11px] text-[var(--ove-text-muted)]">{r.description}</span>

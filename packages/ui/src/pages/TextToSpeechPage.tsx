@@ -9,7 +9,7 @@ import { useStudioStore } from "../store/useStudioStore";
 export function TextToSpeechPage() {
   const { engines, voices, apiBaseUrl, setActiveRoute } = useStudioStore();
   const [text, setText] = useState(
-    "Pada 17 Agustus 1945, anggaran sebesar Rp150.000 dibahas oleh DPR dan TNI pukul 08.30 WIB.",
+    "Di Gotham City, anggaran riset Wayne Enterprises sebesar Rp150.000 dibahas oleh JLA dan GCPD pukul 08.30 WIB.",
   );
   const [voiceProfileId, setVoiceProfileId] = useState("");
   const [voiceDesignPrompt, setVoiceDesignPrompt] = useState("");

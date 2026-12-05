@@ -40,9 +40,9 @@ def test_date_and_time_conversion() -> None:
 
 
 def test_acronyms_abbreviations_and_foreign_terms() -> None:
-    res = normalize_indonesian_text("DPR dan TNI membahas software baru, dll.")
-    assert "de pe er" in res.normalized_text
-    assert "te en i" in res.normalized_text
+    res = normalize_indonesian_text("JLA dan GCPD membahas software baru, dll.")
+    assert "je el a" in res.normalized_text
+    assert "ge ce pe de" in res.normalized_text
     assert "sofwer" in res.normalized_text
     assert "dan lain-lain" in res.normalized_text
 

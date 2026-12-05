@@ -60,7 +60,7 @@ def test_script_import_subtitles_consent_block_and_custom_rule_on_edit(tmp_path:
 
         client.post(
             "/api/v1/pronunciation",
-            json={"pattern": "BMKG", "replacement": "Be Em Ka Ge", "language": "id-ID"},
+            json={"pattern": "GOTHAM", "replacement": "Go Tham", "language": "id-ID"},
         )
 
         proj = client.post("/api/v1/projects", json={"title": "Narasi Impor"}).json()
@@ -69,22 +69,22 @@ def test_script_import_subtitles_consent_block_and_custom_rule_on_edit(tmp_path:
             json={
                 "title": "Naskah Markdown",
                 "source_format": "markdown",
-                "content": "# Scene 1\nHalo dari BMKG.\n# Scene 2\nCuaca cerah hari ini.",
+                "content": "# Scene 1\nHalo dari GOTHAM.\n# Scene 2\nCuaca cerah hari ini.",
                 "voice_profile_id": voice_id,
             },
         )
         assert imported.status_code == 201
         script = imported.json()
         assert len(script["segments"]) == 2
-        assert "Be Em Ka Ge" in script["segments"][0]["normalized_text"]
+        assert "Go Tham" in script["segments"][0]["normalized_text"]
 
         seg_id = script["segments"][0]["id"]
         edited = client.patch(
             f"/api/v1/segments/{seg_id}",
-            json={"text": "Peringatan resmi BMKG hari ini."},
+            json={"text": "Peringatan resmi GOTHAM hari ini."},
         )
         assert edited.status_code == 200
-        assert "Be Em Ka Ge" in edited.json()["normalized_text"]
+        assert "Go Tham" in edited.json()["normalized_text"]
 
         srt = client.get(f"/api/v1/scripts/{script['id']}/subtitles?format=srt")
         assert srt.status_code == 200
@@ -122,7 +122,7 @@ def test_pronunciation_import_export_risk_analyzer_backup_telemetry_and_ws(
 
         risks = client.post(
             "/api/v1/nlp/analyze-risks",
-            json={"text": "Tim BMKG melaporkan anggaran Rp50.000 dll.", "language": "id-ID"},
+            json={"text": "Tim JLA melaporkan anggaran Rp50.000 dll.", "language": "id-ID"},
         )
         assert risks.status_code == 200
         assert risks.json()["risk_count"] >= 3

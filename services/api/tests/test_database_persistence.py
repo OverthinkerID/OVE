@@ -57,7 +57,7 @@ def test_projects_and_voices_persist_across_app_restart(tmp_path: Path) -> None:
 
         rule_res = client_one.post(
             "/api/v1/pronunciation",
-            json={"pattern": "DPR", "replacement": "de pe er", "rule_type": "acronym"},
+            json={"pattern": "JLA", "replacement": "je el a", "rule_type": "acronym"},
         )
         assert rule_res.status_code == 201
 
@@ -75,4 +75,4 @@ def test_projects_and_voices_persist_across_app_restart(tmp_path: Path) -> None:
         assert ref_res.content[:4] == b"RIFF"
 
         rules = client_two.get("/api/v1/pronunciation").json()
-        assert any(r["pattern"] == "DPR" and r["replacement"] == "de pe er" for r in rules)
+        assert any(r["pattern"] == "JLA" and r["replacement"] == "je el a" for r in rules)

@@ -253,7 +253,7 @@ export function SettingsPage() {
             type="text"
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
-            placeholder="Pattern (e.g. TNI)"
+            placeholder="Pattern (e.g. GOTHAM)"
             className="rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
             required
           />

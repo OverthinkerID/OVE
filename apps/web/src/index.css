@@ -3,31 +3,37 @@
 
 :root,
 [data-theme="dark"] {
-  --ove-bg: #0b1117;
-  --ove-surface: #111820;
-  --ove-surface-alt: #16202a;
-  --ove-border: rgba(255, 255, 255, 0.08);
-  --ove-text-primary: #e5e7eb;
-  --ove-text-secondary: #9ca3af;
-  --ove-text-muted: #6b7280;
+  --ove-bg: #0b132b;
+  --ove-surface: #0f172a;
+  --ove-surface-alt: #111c33;
+  --ove-border: rgba(248, 250, 252, 0.09);
+  --ove-text-primary: #f8fafc;
+  --ove-text-secondary: #cbd5e1;
+  --ove-text-muted: #94a3b8;
   --ove-accent: #10b981;
-  --ove-accent-hover: #059669;
+  --ove-accent-hover: #34d399;
+  --ove-amber: #f59e0b;
 }
 
 [data-theme="light"] {
-  --ove-bg: #f5f1e8;
-  --ove-surface: #faf7f0;
-  --ove-surface-alt: #efe9dc;
-  --ove-border: rgba(27, 67, 50, 0.12);
-  --ove-text-primary: #1b4332;
-  --ove-text-secondary: #374151;
-  --ove-text-muted: #6b7280;
-  --ove-accent: #1b4332;
-  --ove-accent-hover: #2d6a4f;
+  --ove-bg: #f1f5f9;
+  --ove-surface: #ffffff;
+  --ove-surface-alt: #f8fafc;
+  --ove-border: rgba(15, 23, 42, 0.09);
+  --ove-text-primary: #0f172a;
+  --ove-text-secondary: #334155;
+  --ove-text-muted: #64748b;
+  --ove-accent: #10b981;
+  --ove-accent-hover: #059669;
+  --ove-amber: #d97706;
 }
 
 body {
   margin: 0;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
