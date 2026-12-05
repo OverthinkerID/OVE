@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Voice Cloning Icon">
+  <rect x="1" y="1" width="22" height="22" rx="6" fill="#0F172A" />
+  <rect x="9.5" y="5" width="5" height="9" rx="2.5" fill="none" stroke="#10B981" stroke-width="1.75" />
+  <path d="M7 11.5a5 5 0 0 0 10 0" fill="none" stroke="#34D399" stroke-width="1.75" stroke-linecap="round" />
+  <line x1="12" y1="16.5" x2="12" y2="19.5" stroke="#F59E0B" stroke-width="1.75" stroke-linecap="round" />
+</svg>

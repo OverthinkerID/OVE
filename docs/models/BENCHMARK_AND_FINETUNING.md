@@ -1,22 +1,32 @@
-# Benchmark & Fine-Tuning Preparation Guide
+<div align="center">
 
-## Indonesian Benchmark Suite
+<img src="../assets/ove-logo.svg" alt="Overthinker Voice Engine (OVE) Logo" width="380" />
 
-- **Corpus:** `tests/fixtures/indonesian_benchmark_corpus.json`
+<h3><img src="../assets/icons/benchmark.svg" width="20" align="absmiddle" /> Benchmark &amp; Fine-Tuning Preparation</h3>
+
+<p><a href="../../README.md">Kembali ke README</a> • <a href="MODEL_INSTALLATION.md">Model Installation</a> • <a href="../development/INDONESIAN_NLP_GUIDE.md">Indonesian NLP</a></p>
+
+</div>
+
+---
+
+## <img src="../assets/icons/benchmark.svg" width="20" align="absmiddle" /> Indonesian Benchmark Suite
+
+- **Korpus Evaluasi:** `tests/fixtures/indonesian_benchmark_corpus.json`
 - **Runner:** `scripts/benchmark/run_benchmark.py`
-- **Metrics Collected:**
-  - Normalization accuracy (`expected_tokens` verification)
-  - Real-time factor (`RTF = inference_seconds / audio_duration_seconds`)
-  - Speech speed (`chars_per_second`)
-  - Audio quality (`sample_rate`, `estimated_snr_db`, `is_clipping`)
-  - Spectral speaker similarity (`compute_spectral_similarity`)
+- **Metrik yang Dikumpulkan:**
+  - Akurasi normalisasi teks Bahasa Indonesia (`expected_tokens`)
+  - Real-Time Factor (`RTF = inference_seconds / audio_duration_seconds`)
+  - Kecepatan ujaran (`chars_per_second`)
+  - Kualitas sinyal audio (`sample_rate`, `estimated_snr_db`, `is_clipping`)
+  - Kemiripan spektral pembicara (`compute_spectral_similarity`)
 
-## Dataset Preparation & Leak-Free Splitting
+## <img src="../assets/icons/security.svg" width="20" align="absmiddle" /> Persiapan Dataset &amp; Leak-Free Splitting
 
-`scripts/benchmark/prepare_dataset.py` validates JSONL manifests before any training:
+`scripts/benchmark/prepare_dataset.py` memvalidasi manifest JSONL sebelum proses *fine-tuning*:
 
-1. Verifies every `utterance_id` and `audio_path` is unique.
-2. Enforces `consent_status == "authorized"`.
-3. Validates audio readability, duration bounds (`1.0s–30.0s`), and non-empty Indonesian transcripts.
-4. Produces deterministic seeded `train` / `validation` / `test` JSONL splits with zero leakage.
-5. Generates a reproducible `training_config.json` targeting `openbmb/VoxCPM2` at `48000 Hz`.
+1. Memastikan setiap `utterance_id` dan `audio_path` bersifat unik.
+2. Menegakkan `consent_status == "authorized"`.
+3. Memvalidasi keterbacaan audio, batas durasi (`1.0s–30.0s`), dan kelengkapan transkrip Bahasa Indonesia.
+4. Menghasilkan pemecahan `train` / `validation` / `test` JSONL deterministik berbasis seed tanpa kebocoran pembicara (*speaker leak-free*).
+5. Menghasilkan `training_config.json` yang dapat direproduksi dengan target `openbmb/VoxCPM2` pada `48000 Hz`.

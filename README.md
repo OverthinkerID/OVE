@@ -8,6 +8,7 @@
 
 <p>
   <a href="#-fitur-utama">Fitur Utama</a> •
+  <a href="#-dokumentasi-teknis">Dokumentasi</a> •
   <a href="#-arsitektur-sistem">Arsitektur</a> •
   <a href="#-struktur-monorepo">Struktur Monorepo</a> •
   <a href="#-instalasi--menjalankan">Instalasi</a> •
@@ -29,49 +30,64 @@
 
 ---
 
-## ✨ Fitur Utama
+<h2 id="-fitur-utama"><img src="docs/assets/icons/model-engine.svg" width="22" align="absmiddle" /> Fitur Utama</h2>
 
-### 🎙️ 1. Voice Cloning & Governance
+### <img src="docs/assets/icons/voice-cloning.svg" width="20" align="absmiddle" /> 1. Voice Cloning & Governance
 - **Analisis Kualitas Audio Otomatis:** Validasi format (`WAV`, `FLAC`, `MP3`), durasi (`1.5s–120s`), *sample rate*, rasio *clipping*, *noise floor*, *estimated SNR*, dan rasio keheningan sebelum proses kloning.
 - **Pra-pemrosesan Referensi:** Normalisasi puncak dan konversi otomatis ke WAV PCM `16 kHz` yang bersih untuk *conditioning* model.
 - **Kepatuhan Persetujuan (*Consent Enforcement*):** Setiap profil suara wajib memiliki status otorisasi (`authorized`). Pencabutan izin melalui `PATCH /api/v1/voices/{id}/consent` langsung memblokir pratinjau maupun sintesis baru (`403 CONSENT_REVOKED`).
 
-### 📚 2. Voice Library & Model Compatibility
+### <img src="docs/assets/icons/voice-library.svg" width="20" align="absmiddle" /> 2. Voice Library & Model Compatibility
 - Pencarian dan filter profil suara berdasarkan kata kunci, bahasa, dan kategori (*Narration*, *Documentary*, *Podcast*, dll.).
 - Evaluasi kompatibilitas otomatis antara bahasa profil suara, status instalasi model target, dan metadata *conditioning*.
 - Pemutaran pratinjau hasil sintesis terbaru serta penghapusan bersih (menghapus baris SQLite sekaligus folder `OVE-Data/voices/<id>/`).
 
-### 🇮🇩 3. Indonesian NLP Engine (`id-ID`)
+### <img src="docs/assets/icons/indonesian-nlp.svg" width="20" align="absmiddle" /> 3. Indonesian NLP Engine (`id-ID`)
 - **Normalisasi Teks Deterministik:** Mengubah angka, mata uang (`Rp`), tanggal, waktu (`WIB`, `WITA`, `WIT`), singkatan umum, akronim, dan istilah asing menjadi bentuk bacaan Bahasa Indonesia yang natural.
 - **Context-Aware Guards:** Menjaga format nomor telepon, NIK/NIP/ID panjang, dan angka desimal agar tidak terpecah atau dibaca keliru.
 - **Segmentasi Naskah & Kamus Kustom:** Pemecahan paragraf dan kalimat yang menjaga tanda baca serta kamus pelafalan kustom berbasis SQLite (`GET/POST/DELETE /api/v1/pronunciation`).
 
-### 🎭 4. Voice Direction Engine
+### <img src="docs/assets/icons/voice-direction.svg" width="20" align="absmiddle" /> 4. Voice Direction Engine
 - **12 Gaya Penyampaian:** Mendukung gaya narasi seperti `documentary`, `storytelling`, `news`, `conversational`, `dramatic`, dan lainnya.
 - **Kontrol Native vs. DSP:** Memisahkan kontrol native model (`cfg_value`, *prompt* arah gaya) dari pemrosesan sinyal digital (*SciPy STFT phase vocoder* untuk kecepatan bicara, *silence padding*, dan *0.95 peak limiter*), serta melaporkan kontrol yang tidak didukung oleh model aktif.
 - **Preset Sistem & Kustom:** Dilengkapi 5 preset bawaan dan dukungan penyimpanan preset kustom ke SQLite.
 
-### 📖 5. Long-Form Narration Studio
+### <img src="docs/assets/icons/long-form.svg" width="20" align="absmiddle" /> 5. Long-Form Narration Studio
 - Pemecahan naskah panjang menjadi *scene* dan *segment* terurut (`ScriptSegment`) dengan pelacakan status per segmen.
 - Regenerasi segmen tunggal tanpa merender ulang segmen lain yang sudah berhasil, pemulihan segmen gagal (`/recover`), dan penggabungan seluruh segmen ke audio master `48 kHz` (`/merge`).
 
-### 🎚️ 6. Audio Production Studio
+### <img src="docs/assets/icons/audio-studio.svg" width="20" align="absmiddle" /> 6. Audio Production Studio
 - **Waveform Editor:** Visualisasi gelombang interaktif berbasis **WaveSurfer.js** di seluruh antarmuka web dan desktop.
 - **Non-Destructive Editing:** *Trim*, *gain* (`dB`), *fade in/out*, *leading/trailing silence*, dan normalisasi *loudness* tanpa merusak berkas asli.
 - **Multi-Track Merge & Export:** Penggabungan beberapa aset audio dan ekspor profesional ke format **WAV**, **FLAC**, dan **MP3** pada *sample rate* `48 kHz`.
 
-### ☁️ 7. Hybrid Local-First + Optional Cloud GPU
+### <img src="docs/assets/icons/hybrid-cloud.svg" width="20" align="absmiddle" /> 7. Hybrid Local-First + Optional Cloud GPU
 - **Mode Local-Only (Default):** Menolak eksekusi cloud (`403 PRIVACY_POLICY_BLOCKED`) selama mode lokal aktif.
 - **Routing Cloud Opsional:** Dukungan endpoint GPU eksternal dengan *Bearer token*, uji koneksi (`/api/v1/infrastructure/cloud/test`), *retry*, *fallback* ke lokal, serta kontrol `cancel` dan `retry` job.
 
-### 📊 8. Model Benchmark & Fine-Tuning Preparation
+### <img src="docs/assets/icons/benchmark.svg" width="20" align="absmiddle" /> 8. Model Benchmark & Fine-Tuning Preparation
 - Korpus uji Bahasa Indonesia terstruktur (`tests/fixtures/indonesian_benchmark_corpus.json`).
 - Skrip benchmark (`scripts/benchmark/run_benchmark.py`) untuk mengukur *Real-Time Factor (RTF)*, *characters/second*, akurasi normalisasi, SNR, *clipping*, dan *spectral similarity*.
 - Skrip persiapan dataset fine-tuning (`scripts/benchmark/prepare_dataset.py`) dengan validasi kualitas audio dan pembagian *train/val/test* bebas kebocoran pembicara (*speaker leak-free*).
 
 ---
 
-## 🏗️ Arsitektur Sistem
+<h2 id="-dokumentasi-teknis"><img src="docs/assets/icons/api.svg" width="22" align="absmiddle" /> Dokumentasi Teknis (<code>docs/</code>)</h2>
+
+Seluruh dokumentasi desain, API, model, dan pengembangan terhubung langsung di bawah ini:
+
+| Dokumen | Deskripsi |
+| :--- | :--- |
+| <img src="docs/assets/icons/architecture.svg" width="18" align="absmiddle" /> [`docs/architecture/ARCHITECTURE.md`](docs/architecture/ARCHITECTURE.md) | Prinsip *model-independent*, alur data, dan skema 15 tabel SQLite |
+| <img src="docs/assets/icons/api.svg" width="18" align="absmiddle" /> [`docs/api/API_REFERENCE.md`](docs/api/API_REFERENCE.md) | Referensi lengkap endpoint `/api/v1` (Fase 01–12) dan format error |
+| <img src="docs/assets/icons/model-engine.svg" width="18" align="absmiddle" /> [`docs/models/MODEL_INSTALLATION.md`](docs/models/MODEL_INSTALLATION.md) | Panduan model baseline **VoxCPM 2**, spesifikasi hardware, dan instalasi lokal |
+| <img src="docs/assets/icons/benchmark.svg" width="18" align="absmiddle" /> [`docs/models/BENCHMARK_AND_FINETUNING.md`](docs/models/BENCHMARK_AND_FINETUNING.md) | Suite benchmark Bahasa Indonesia dan persiapan dataset *fine-tuning* |
+| <img src="docs/assets/icons/indonesian-nlp.svg" width="18" align="absmiddle" /> [`docs/development/INDONESIAN_NLP_GUIDE.md`](docs/development/INDONESIAN_NLP_GUIDE.md) | Panduan normalisasi angka, mata uang, tanggal, waktu, dan kamus pelafalan |
+| <img src="docs/assets/icons/terminal.svg" width="18" align="absmiddle" /> [`docs/development/DEVELOPMENT.md`](docs/development/DEVELOPMENT.md) | Panduan setup environment lokal dan perintah QA/verifikasi |
+
+---
+
+<h2 id="-arsitektur-sistem"><img src="docs/assets/icons/architecture.svg" width="22" align="absmiddle" /> Arsitektur Sistem</h2>
 
 Seluruh interaksi model AI dipisahkan dari UI melalui lapisan adapter:
 
@@ -91,7 +107,7 @@ TTS Orchestrator & Hybrid Router (InferenceManager)
 
 ---
 
-## 📁 Struktur Monorepo
+<h2 id="-struktur-monorepo"><img src="docs/assets/icons/long-form.svg" width="22" align="absmiddle" /> Struktur Monorepo</h2>
 
 ```text
 overthinker-voice-engine/
@@ -118,13 +134,13 @@ overthinker-voice-engine/
 │   ├── setup/                # Skrip setup environment
 │   ├── benchmark/            # Benchmark TTS Indonesia & dataset preparation
 │   └── release/              # Gate verifikasi rilis (verify_release.sh)
-├── docs/                     # Dokumentasi arsitektur, model, API, & aset logo
+├── docs/                     # Dokumentasi arsitektur, model, API, & aset logo/ikon SVG
 └── tests/                    # Korpus benchmark & fixture pengujian
 ```
 
 ---
 
-## 🛠️ Stack Teknologi
+## <img src="docs/assets/icons/voice-direction.svg" width="22" align="absmiddle" /> Stack Teknologi
 
 | Lapisan | Teknologi |
 | :--- | :--- |
@@ -136,7 +152,7 @@ overthinker-voice-engine/
 
 ---
 
-## 🚀 Instalasi & Menjalankan
+<h2 id="-instalasi--menjalankan"><img src="docs/assets/icons/terminal.svg" width="22" align="absmiddle" /> Instalasi &amp; Menjalankan</h2>
 
 ### Prasyarat
 - **Python 3.11+**
@@ -161,7 +177,7 @@ npm run build:desktop # Membangun bundle frontend desktop Tauri 2
 
 ---
 
-## ✅ Verifikasi & Pengujian
+<h2 id="-verifikasi--pengujian"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Verifikasi &amp; Pengujian</h2>
 
 Jalankan seluruh gerbang verifikasi rilis (formatting, lint, static typing, unit/integration/E2E tests, dan build produksi):
 
@@ -175,7 +191,7 @@ Cakupan verifikasi:
 
 ---
 
-## 🔒 Keamanan & Privasi
+<h2 id="-keamanan--privasi"><img src="docs/assets/icons/security.svg" width="22" align="absmiddle" /> Keamanan &amp; Privasi</h2>
 
 - **Default Local-Only:** Tidak mengirim audio atau naskah ke server eksternal tanpa perubahan konfigurasi eksplisit pengguna.
 - **Hardening File & Upload:** Sanitasi nama berkas, pembatasan ukuran upload (`OVE_MAX_UPLOAD_BYTES`), dan `safe_resolve_within` untuk mencegah *path traversal* di luar `OVE-Data/`.
@@ -185,6 +201,6 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 
 ---
 
-## 📄 Lisensi
+## <img src="docs/assets/ove-icon.svg" width="20" align="absmiddle" /> Lisensi
 
 Dirilis di bawah lisensi **MIT** — lihat berkas [`LICENSE`](LICENSE). Bobot model eksternal seperti **VoxCPM 2** tunduk pada lisensinya masing-masing (`Apache-2.0`).
