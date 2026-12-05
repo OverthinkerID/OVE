@@ -9,6 +9,7 @@ import { AudioEditorPage } from "./pages/AudioEditorPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EnginesPage } from "./pages/EnginesPage";
 import { IndonesianNlpStudioPage } from "./pages/IndonesianNlpStudioPage";
+import { IntegratedStudioPage } from "./pages/IntegratedStudioPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TextToSpeechPage } from "./pages/TextToSpeechPage";
@@ -162,6 +163,8 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
     switch (activeRoute) {
       case "dashboard":
         return <DashboardPage />;
+      case "integrated-studio":
+        return <IntegratedStudioPage />;
       case "projects":
         return <ProjectsPage />;
       case "voice-library":
@@ -280,6 +283,36 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-0.5 text-[11px] font-medium">
+                  <button
+                    type="button"
+                    aria-label="Mode Integrated Studio"
+                    onClick={() => setActiveRoute("integrated-studio")}
+                    className={`rounded-md px-2.5 py-1 transition-colors ${
+                      activeRoute === "integrated-studio"
+                        ? "bg-[var(--ove-accent)] text-slate-950"
+                        : "text-[var(--ove-text-secondary)] hover:text-[var(--ove-text-primary)]"
+                    }`}
+                  >
+                    Integrated Studio
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Mode Modular Studio"
+                    onClick={() => {
+                      if (activeRoute === "integrated-studio") {
+                        setActiveRoute("dashboard");
+                      }
+                    }}
+                    className={`rounded-md px-2.5 py-1 transition-colors ${
+                      activeRoute !== "integrated-studio"
+                        ? "bg-[var(--ove-accent)] text-slate-950"
+                        : "text-[var(--ove-text-secondary)] hover:text-[var(--ove-text-primary)]"
+                    }`}
+                  >
+                    Modular Studio
+                  </button>
+                </div>
                 {isTauriRuntime ? (
                   <button
                     type="button"

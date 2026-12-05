@@ -1,5 +1,6 @@
 export type StudioRouteId =
   | "dashboard"
+  | "integrated-studio"
   | "voice-cloning"
   | "voice-library"
   | "indonesian-nlp"

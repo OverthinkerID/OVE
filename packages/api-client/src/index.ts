@@ -933,4 +933,26 @@ export class OVEApiClient {
       { method: "POST" },
     );
   }
+
+  integratedComposeProject(
+    projectId: string,
+    payload: {
+      script_id: string;
+      title?: string;
+      mode?: "basic" | "advanced";
+      silence_gap_ms?: number;
+      bgm_asset_id?: string;
+      bgm_volume_db?: number;
+      sfx_asset_id?: string;
+      sfx_start_ms?: number;
+    },
+  ): Promise<ComposerProject> {
+    return this.request<ComposerProject>(
+      `/api/v1/projects/${encodeURIComponent(projectId)}/integrated-compose`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
 }

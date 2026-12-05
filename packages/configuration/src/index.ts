@@ -21,6 +21,13 @@ export const STUDIO_ROUTES: StudioRouteConfig[] = [
     phase: "Phase 01",
   },
   {
+    id: "integrated-studio",
+    label: "Integrated Studio",
+    icon: "Sparkles",
+    description: "End-to-end workflow: Project, Script, Voice, Direction, NLP, TTS, Composer & Export",
+    phase: "Phase 08",
+  },
+  {
     id: "voice-cloning",
     label: "Voice Cloning Studio",
     icon: "Mic",

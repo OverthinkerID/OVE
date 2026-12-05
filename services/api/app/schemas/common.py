@@ -649,3 +649,14 @@ class ComposerExportRequest(BaseModel):
 
 class AudioClipSplitRequest(BaseModel):
     split_offset_ms: int = Field(..., gt=0)
+
+
+class IntegratedComposeRequest(BaseModel):
+    script_id: str
+    title: str | None = Field(default=None, max_length=255)
+    mode: str = Field(default="basic", pattern="^(basic|advanced)$")
+    silence_gap_ms: int = Field(default=200, ge=0, le=5000)
+    bgm_asset_id: str | None = None
+    bgm_volume_db: float = Field(default=-12.0, ge=-48.0, le=6.0)
+    sfx_asset_id: str | None = None
+    sfx_start_ms: int = Field(default=0, ge=0)

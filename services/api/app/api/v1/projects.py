@@ -5,12 +5,17 @@ import uuid
 from pathlib import Path
 
 from database.schemas.models import (
+    AudioAsset,
+    AudioClip,
+    AudioTrack,
     AuditLog,
     ComposerProject,
     DirectionProfile,
+    GenerationJob,
     Project,
     ProjectVersion,
     Script,
+    ScriptSegment,
     VoiceProfile,
     Workspace,
 )
@@ -18,10 +23,13 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.v1.composer import _serialize_composer
 from app.api.v1.deps import get_db_session
-from app.core.errors import NotFoundError
+from app.core.errors import ConflictError, NotFoundError
 from app.core.security import safe_resolve_within
 from app.schemas.common import (
+    ComposerProjectSchema,
+    IntegratedComposeRequest,
     ProjectCreateRequest,
     ProjectResponse,
     ProjectUpdateRequest,
@@ -298,3 +306,178 @@ def restore_project_version(
     db.commit()
     db.refresh(project)
     return _serialize_project(project)
+
+
+@router.post(
+    "/{project_id}/integrated-compose",
+    response_model=ComposerProjectSchema,
+    status_code=201,
+)
+def integrated_compose_project(
+    project_id: str,
+    payload: IntegratedComposeRequest,
+    db: Session = Depends(get_db_session),
+) -> ComposerProjectSchema:
+    from datetime import UTC, datetime
+
+    project = db.execute(select(Project).where(Project.id == project_id)).scalar_one_or_none()
+    if project is None:
+        raise NotFoundError("Project", project_id)
+
+    script = db.execute(
+        select(Script).where(Script.id == payload.script_id, Script.project_id == project_id)
+    ).scalar_one_or_none()
+    if script is None:
+        raise NotFoundError("Script", payload.script_id)
+
+    segments = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script.id)
+            .order_by(ScriptSegment.scene_index.asc(), ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+
+    seg_assets: list[tuple[ScriptSegment, AudioAsset]] = []
+    for seg in segments:
+        asset = (
+            db.execute(
+                select(AudioAsset)
+                .join(GenerationJob, AudioAsset.generation_job_id == GenerationJob.id)
+                .where(
+                    GenerationJob.segment_id == seg.id,
+                    GenerationJob.status == "completed",
+                )
+                .order_by(AudioAsset.created_at.desc())
+            )
+            .scalars()
+            .first()
+        )
+        if asset is not None:
+            seg_assets.append((seg, asset))
+
+    if not seg_assets:
+        raise ConflictError(
+            "No completed segment audio assets found for this script.",
+            {"script_id": script.id},
+        )
+
+    cp = ComposerProject(
+        project_id=project_id,
+        title=(payload.title or f"{project.title} — Master").strip(),
+        mode=payload.mode,
+        master_sample_rate=48000,
+        master_lufs_target=-16.0,
+        autosaved_at=datetime.now(UTC),
+    )
+    db.add(cp)
+    db.flush()
+
+    nar_track = AudioTrack(
+        composer_project_id=cp.id,
+        name="Narration",
+        track_type="narration",
+        order_index=0,
+    )
+    db.add(nar_track)
+    db.flush()
+
+    cursor_ms = 0
+    for seg, asset in seg_assets:
+        dur_ms = max(1, int(round(asset.duration_seconds * 1000)))
+        db.add(
+            AudioClip(
+                track_id=nar_track.id,
+                audio_asset_id=asset.id,
+                segment_id=seg.id,
+                start_ms=cursor_ms,
+                duration_ms=dur_ms,
+            )
+        )
+        cursor_ms += dur_ms + payload.silence_gap_ms
+
+    if payload.bgm_asset_id:
+        bgm_asset = db.execute(
+            select(AudioAsset).where(AudioAsset.id == payload.bgm_asset_id)
+        ).scalar_one_or_none()
+        if bgm_asset is None:
+            raise NotFoundError("AudioAsset", payload.bgm_asset_id)
+        mus_track = AudioTrack(
+            composer_project_id=cp.id,
+            name="Music",
+            track_type="music",
+            order_index=1,
+            volume_db=payload.bgm_volume_db,
+            fx_chain={"ducking": {"enabled": True, "ducking_db": -8.0}},
+        )
+        db.add(mus_track)
+        db.flush()
+        db.add(
+            AudioClip(
+                track_id=mus_track.id,
+                audio_asset_id=bgm_asset.id,
+                start_ms=0,
+                duration_ms=max(1, int(round(bgm_asset.duration_seconds * 1000))),
+            )
+        )
+
+    if payload.sfx_asset_id:
+        sfx_asset = db.execute(
+            select(AudioAsset).where(AudioAsset.id == payload.sfx_asset_id)
+        ).scalar_one_or_none()
+        if sfx_asset is None:
+            raise NotFoundError("AudioAsset", payload.sfx_asset_id)
+        sfx_track = AudioTrack(
+            composer_project_id=cp.id,
+            name="SFX",
+            track_type="sfx",
+            order_index=2,
+            volume_db=-3.0,
+        )
+        db.add(sfx_track)
+        db.flush()
+        db.add(
+            AudioClip(
+                track_id=sfx_track.id,
+                audio_asset_id=sfx_asset.id,
+                start_ms=payload.sfx_start_ms,
+                duration_ms=max(1, int(round(sfx_asset.duration_seconds * 1000))),
+            )
+        )
+
+    existing_ver = (
+        db.execute(
+            select(ProjectVersion)
+            .where(ProjectVersion.project_id == project_id)
+            .order_by(ProjectVersion.version_number.desc())
+        )
+        .scalars()
+        .first()
+    )
+    next_ver = (existing_ver.version_number + 1) if existing_ver else 1
+    db.add(
+        ProjectVersion(
+            project_id=project_id,
+            version_number=next_ver,
+            trigger_type="autosave",
+            schema_version=project.schema_version,
+            summary=f"Integrated Studio compose ({len(seg_assets)} segmen)",
+            snapshot_payload={
+                "project": {
+                    "title": project.title,
+                    "description": project.description,
+                    "language": project.language,
+                    "default_voice_profile_id": project.default_voice_profile_id,
+                    "status": project.status,
+                    "schema_version": project.schema_version,
+                },
+                "script_id": script.id,
+                "composer_project_id": cp.id,
+            },
+        )
+    )
+    db.commit()
+    db.refresh(cp)
+    return _serialize_composer(db, cp)
