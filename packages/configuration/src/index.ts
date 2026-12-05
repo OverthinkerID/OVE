@@ -42,11 +42,12 @@ export const STUDIO_ROUTES: StudioRouteConfig[] = [
     phase: "Phase 04",
   },
   {
-    id: "indonesian-nlp",
-    label: "Indonesian NLP Studio",
+    id: "olie",
+    label: "OLIE Studio",
     icon: "FileText",
-    description: "Normalization, G2P phonemes, homograph context, and 9 narrative profiles",
-    phase: "Phase 07",
+    description:
+      "Overthinker Language Intelligence Engine — Indonesian Language Pack (id-ID)",
+    phase: "Phase 01–08",
   },
   {
     id: "text-to-speech",

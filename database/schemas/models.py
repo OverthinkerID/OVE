@@ -258,6 +258,8 @@ class ScriptSegment(Base):
     )
     text: Mapped[str] = mapped_column(Text, nullable=False)
     normalized_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    olie_metadata: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    processing_version: Mapped[str | None] = mapped_column(String(30), nullable=True)
     direction_settings: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="pending", nullable=False)
     duration_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)

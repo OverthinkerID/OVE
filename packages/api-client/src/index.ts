@@ -980,4 +980,59 @@ export class OVEApiClient {
       },
     );
   }
+
+  listOlieLanguages(): Promise<
+    Array<{
+      language_code: string;
+      name: string;
+      native_name: string;
+      status: string;
+      is_default: boolean;
+      capabilities: Record<string, boolean>;
+    }>
+  > {
+    return this.request("/api/v1/olie/languages");
+  }
+
+  getOlieProfiles(language: string = "id-ID"): Promise<
+    Array<{
+      id: string;
+      label: string;
+      delivery_style: string;
+      pace: number;
+      intensity: number;
+      comma_pause_ms: number;
+      full_stop_pause_ms: number;
+      paragraph_pause_ms: number;
+      max_chars_per_breath: number;
+      emphasis_mode: string;
+      narrative_delivery_hint: string;
+    }>
+  > {
+    return this.request(`/api/v1/olie/profiles?language=${encodeURIComponent(language)}`);
+  }
+
+  inspectOlieText(payload: {
+    text: string;
+    language?: string;
+    profile_id?: string;
+    model_slug?: string;
+    project_id?: string;
+    use_custom_dictionary?: boolean;
+  }): Promise<Record<string, unknown>> {
+    return this.request("/api/v1/olie/inspect", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  normalizeOlieText(
+    text: string,
+    language: string = "id-ID",
+  ): Promise<NLPNormalizeResult> {
+    return this.request<NLPNormalizeResult>("/api/v1/olie/normalize", {
+      method: "POST",
+      body: JSON.stringify({ text, language, use_custom_dictionary: true }),
+    });
+  }
 }

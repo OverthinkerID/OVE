@@ -1,0 +1,172 @@
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+from database.schemas.models import PronunciationRule
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.v1.deps import get_db_session
+from app.schemas.common import NLPInspectRequest, NLPNormalizeRequest, NLPNormalizeResponse
+
+_REPO_ROOT = Path(__file__).resolve().parents[5]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from engines.olie import get_language_pack_registry, run_olie_pipeline  # noqa: E402
+
+router = APIRouter(prefix="/olie", tags=["olie"])
+
+_ACRONYM_RE = re.compile(r"\b[A-Z]{2,6}\b")
+_CURRENCY_RE = re.compile(r"Rp\s*[\d.,]+|\$\s*[\d.,]+")
+_ABBR_RE = re.compile(r"\b(?:dll|dsb|dst|tgl|jl|no|prof|dr)\.", re.IGNORECASE)
+
+
+@router.get("/languages")
+def list_language_packs() -> list[dict[str, Any]]:
+    """List all registered OLIE Language Packs (active and planned)."""
+    return get_language_pack_registry().list_packs()
+
+
+@router.get("/profiles")
+def list_olie_profiles(language: str = "id-ID") -> list[dict[str, Any]]:
+    try:
+        pack = get_language_pack_registry().get(language)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "LANGUAGE_PACK_NOT_FOUND", "message": str(exc)},
+        ) from exc
+    return pack.list_profiles()
+
+
+@router.post("/normalize", response_model=NLPNormalizeResponse)
+def normalize_olie_text(
+    payload: NLPNormalizeRequest,
+    db: Session = Depends(get_db_session),
+) -> NLPNormalizeResponse:
+    try:
+        pack = get_language_pack_registry().get(payload.language)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "LANGUAGE_PACK_NOT_FOUND", "message": str(exc)},
+        ) from exc
+
+    if pack.info.status != "active":
+        raise HTTPException(
+            status_code=501,
+            detail={
+                "code": "LANGUAGE_PACK_PLANNED",
+                "message": f"Language pack '{pack.info.language_code}' is planned.",
+            },
+        )
+
+    custom_rules: list[dict[str, str]] = []
+    if payload.use_custom_dictionary:
+        rows = (
+            db.execute(
+                select(PronunciationRule).where(
+                    PronunciationRule.is_enabled.is_(True),
+                    PronunciationRule.language == payload.language,
+                    PronunciationRule.verification_status == "verified",
+                )
+            )
+            .scalars()
+            .all()
+        )
+        custom_rules = [
+            {
+                "pattern": r.pattern,
+                "replacement": r.replacement,
+                "rule_type": r.rule_type,
+            }
+            for r in rows
+            if not r.context_before and not r.context_after and not r.project_id
+        ]
+
+    result = pack.normalize_text(payload.text, custom_rules=custom_rules)
+    return NLPNormalizeResponse(**result)
+
+
+@router.post("/inspect")
+def inspect_olie_pipeline(
+    payload: NLPInspectRequest,
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    custom_rules: list[dict[str, Any]] = []
+    if payload.use_custom_dictionary:
+        rows = (
+            db.execute(
+                select(PronunciationRule).where(
+                    PronunciationRule.is_enabled.is_(True),
+                    PronunciationRule.language == payload.language,
+                )
+            )
+            .scalars()
+            .all()
+        )
+        custom_rules = [
+            {
+                "pattern": r.pattern,
+                "replacement": r.replacement,
+                "rule_type": r.rule_type,
+                "language": r.language,
+                "category": r.category,
+                "source": r.source,
+                "verification_status": r.verification_status,
+                "variants": list(r.variants or []),
+                "context_before": list(r.context_before or []),
+                "context_after": list(r.context_after or []),
+                "project_id": r.project_id,
+                "is_enabled": r.is_enabled,
+                "notes": r.notes,
+            }
+            for r in rows
+        ]
+
+    try:
+        res = run_olie_pipeline(
+            payload.text,
+            language=payload.language,
+            custom_rules=custom_rules,
+            project_id=payload.project_id,
+            profile_id=payload.profile_id,
+            model_slug=payload.model_slug,
+        )
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "LANGUAGE_PACK_NOT_FOUND", "message": str(exc)},
+        ) from exc
+    except NotImplementedError as exc:
+        raise HTTPException(
+            status_code=501,
+            detail={"code": "LANGUAGE_PACK_PLANNED", "message": str(exc)},
+        ) from exc
+
+    return dict(res.to_dict())
+
+
+@router.post("/analyze-risks")
+def analyze_olie_risks(payload: NLPNormalizeRequest) -> dict[str, Any]:
+    text = payload.text
+    risks: list[dict[str, str]] = []
+    for match in _ACRONYM_RE.finditer(text):
+        risks.append({"token": match.group(0), "category": "acronym"})
+    for match in _CURRENCY_RE.finditer(text):
+        risks.append({"token": match.group(0), "category": "currency"})
+    for match in _ABBR_RE.finditer(text):
+        risks.append({"token": match.group(0), "category": "abbreviation"})
+
+    pack = get_language_pack_registry().get(payload.language)
+    norm = pack.normalize_text(text)
+    return {
+        "risk_count": len(risks),
+        "risks": risks,
+        "normalized_preview": norm["normalized_text"],
+    }

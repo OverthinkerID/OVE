@@ -8,8 +8,8 @@ import { ToastProvider, useToast } from "./components/ToastContext";
 import { AudioEditorPage } from "./pages/AudioEditorPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EnginesPage } from "./pages/EnginesPage";
-import { IndonesianNlpStudioPage } from "./pages/IndonesianNlpStudioPage";
 import { IntegratedStudioPage } from "./pages/IntegratedStudioPage";
+import { OLIEStudioPage } from "./pages/OLIEStudioPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TextToSpeechPage } from "./pages/TextToSpeechPage";
@@ -169,8 +169,9 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
         return <ProjectsPage />;
       case "voice-library":
         return <VoiceLibraryPage />;
+      case "olie":
       case "indonesian-nlp":
-        return <IndonesianNlpStudioPage />;
+        return <OLIEStudioPage />;
       case "ai-engines":
         return <EnginesPage />;
       case "settings":
@@ -411,7 +412,7 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
                 VoxCPM 2 (48 kHz)
               </span>
               <span className="rounded-md bg-[var(--ove-surface-alt)] px-2 py-0.5 text-[var(--ove-text-secondary)]">
-                Indonesian NLP (id-ID)
+                OLIE (id-ID Pack)
               </span>
             </div>
           </footer>

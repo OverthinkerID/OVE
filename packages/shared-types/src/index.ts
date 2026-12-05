@@ -3,6 +3,7 @@ export type StudioRouteId =
   | "integrated-studio"
   | "voice-cloning"
   | "voice-library"
+  | "olie"
   | "indonesian-nlp"
   | "text-to-speech"
   | "voice-direction"
