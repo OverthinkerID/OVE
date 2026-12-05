@@ -76,11 +76,12 @@ export const useStudioStore = create<StudioState>()(
       },
 
       refreshAll: async () => {
-        client.setBaseUrl(get().apiBaseUrl);
+        const baseUrl = get().apiBaseUrl;
+        client.setBaseUrl(baseUrl);
         set({ isLoading: true, errorMessage: null });
         try {
-          const [systemStatus, engines, voices, projects, pronunciationRules] = await Promise.all([
-            client.getSystemStatus(),
+          const systemStatus = await client.getSystemStatus();
+          const [engines, voices, projects, pronunciationRules] = await Promise.all([
             client.listEngines(),
             client.listVoices(),
             client.listProjects(),
@@ -95,7 +96,13 @@ export const useStudioStore = create<StudioState>()(
             isLoading: false,
           });
         } catch (err) {
-          const message = err instanceof Error ? err.message : "Failed to connect to local OVE backend";
+          const raw = err instanceof Error ? err.message : "";
+          const isOffline =
+            !raw ||
+            /failed to fetch|networkerror|connection|refused|offline/i.test(raw);
+          const message = isOffline
+            ? `Backend lokal tidak aktif di ${baseUrl}. Jalankan ./scripts/setup/dev.sh untuk menyalakan API + Web Studio.`
+            : raw;
           set({ isLoading: false, errorMessage: message });
         }
       },

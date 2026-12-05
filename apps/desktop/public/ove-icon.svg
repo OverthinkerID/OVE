@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="ove-icon-title ove-icon-desc">
+  <title id="ove-icon-title">Overthinker Voice Engine Official OVE Icon</title>
+  <desc id="ove-icon-desc">Official square OVE icon featuring the unified OVE monogram directly on a single rounded navy container</desc>
+  <defs>
+    <style>
+      .ove-card { fill: #0F172A; }
+      .ove-o-ring { fill: none; stroke: #10B981; stroke-width: 3.2; }
+      .ove-wave { fill: none; stroke: #10B981; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-wave-sub { fill: none; stroke: #34D399; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-node { fill: #F59E0B; }
+      .ove-v-outer { fill: none; stroke: #10B981; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-v-inner { fill: none; stroke: #34D399; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-e-spine { fill: none; stroke: #10B981; stroke-width: 3.2; stroke-linecap: round; }
+      .ove-e-bar { fill: none; stroke: #10B981; stroke-width: 2.8; stroke-linecap: round; }
+      .ove-e-bar-sub { fill: none; stroke: #34D399; stroke-width: 2.4; stroke-linecap: round; }
+    </style>
+  </defs>
+  <rect class="ove-card" x="0" y="0" width="160" height="160" rx="36" />
+
+  <g id="logo-ove-monogram" transform="translate(8, 50)">
+    <!-- O: Symmetric 5-bar acoustic waveform inside circular ring -->
+    <circle class="ove-o-ring" cx="30" cy="30" r="18" />
+    <line class="ove-wave-sub" x1="20" y1="26" x2="20" y2="34" />
+    <line class="ove-wave" x1="25" y1="22" x2="25" y2="38" />
+    <line class="ove-wave" x1="30" y1="18" x2="30" y2="42" />
+    <line class="ove-wave" x1="35" y1="22" x2="35" y2="38" />
+    <line class="ove-wave-sub" x1="40" y1="26" x2="40" y2="34" />
+    <circle class="ove-node" cx="30" cy="18" r="2.2" />
+
+    <!-- V: Dual-wave acoustic valley + frequency ticks -->
+    <path class="ove-v-outer" d="M56 16 L70 44 L84 16" />
+    <path class="ove-v-inner" d="M62.5 16 L70 32 L77.5 16" />
+    <line class="ove-wave-sub" x1="56" y1="27" x2="56" y2="33" />
+    <line class="ove-wave-sub" x1="84" y1="27" x2="84" y2="33" />
+    <circle class="ove-node" cx="70" cy="44" r="2.3" />
+
+    <!-- E: Unified emerald audio-wave equalizer bars -->
+    <line class="ove-e-spine" x1="96" y1="16" x2="96" y2="44" />
+    <line class="ove-e-bar" x1="96" y1="16" x2="118" y2="16" />
+    <line class="ove-e-bar-sub" x1="123" y1="16" x2="127" y2="16" />
+    <line class="ove-e-bar" x1="96" y1="30" x2="113" y2="30" />
+    <line class="ove-e-bar-sub" x1="118" y1="30" x2="123" y2="30" />
+    <circle class="ove-node" cx="128" cy="30" r="2.2" />
+    <line class="ove-e-bar" x1="96" y1="44" x2="118" y2="44" />
+    <line class="ove-e-bar-sub" x1="123" y1="44" x2="127" y2="44" />
+  </g>
+</svg>
