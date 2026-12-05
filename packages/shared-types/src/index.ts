@@ -102,6 +102,7 @@ export interface VoiceReferenceSummary {
   duration_seconds: number;
   transcript: string | null;
   quality_metrics: Record<string, unknown>;
+  is_primary?: boolean;
   reference_audio_url: string;
 }
 

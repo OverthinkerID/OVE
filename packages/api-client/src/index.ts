@@ -193,8 +193,9 @@ export class OVEApiClient {
     });
   }
 
-  listVoices(): Promise<VoiceProfile[]> {
-    return this.request<VoiceProfile[]>("/api/v1/voices");
+  listVoices(includeArchived = false): Promise<VoiceProfile[]> {
+    const query = includeArchived ? "?include_archived=true" : "";
+    return this.request<VoiceProfile[]>(`/api/v1/voices${query}`);
   }
 
   createVoice(formData: FormData): Promise<VoiceProfile> {
@@ -202,6 +203,51 @@ export class OVEApiClient {
       method: "POST",
       body: formData,
     });
+  }
+
+  addVoiceReference(voiceId: string, formData: FormData): Promise<VoiceProfile> {
+    return this.request<VoiceProfile>(
+      `/api/v1/voices/${encodeURIComponent(voiceId)}/references`,
+      {
+        method: "POST",
+        body: formData,
+      },
+    );
+  }
+
+  setPrimaryVoiceReference(voiceId: string, refId: string): Promise<VoiceProfile> {
+    return this.request<VoiceProfile>(
+      `/api/v1/voices/${encodeURIComponent(voiceId)}/references/${encodeURIComponent(refId)}/primary`,
+      { method: "PATCH" },
+    );
+  }
+
+  deleteVoiceReference(voiceId: string, refId: string): Promise<void> {
+    return this.request<void>(
+      `/api/v1/voices/${encodeURIComponent(voiceId)}/references/${encodeURIComponent(refId)}`,
+      { method: "DELETE" },
+    );
+  }
+
+  evaluateVoiceIdentity(
+    voiceId: string,
+    audioAssetId?: string,
+  ): Promise<{
+    voice_profile_id: string;
+    audio_asset_id: string;
+    similarity_score: number;
+    spectral_similarity: number;
+    pitch_proximity: number;
+    verdict: string;
+    details: Record<string, unknown>;
+  }> {
+    return this.request(
+      `/api/v1/voices/${encodeURIComponent(voiceId)}/evaluate-identity`,
+      {
+        method: "POST",
+        body: JSON.stringify(audioAssetId ? { audio_asset_id: audioAssetId } : {}),
+      },
+    );
   }
 
   previewVoice(voiceId: string, text?: string): Promise<GenerationJob> {
@@ -220,6 +266,7 @@ export class OVEApiClient {
       category?: string;
       model_slug?: string;
       transcript?: string;
+      is_archived?: boolean;
     },
   ): Promise<VoiceProfile> {
     return this.request<VoiceProfile>(`/api/v1/voices/${encodeURIComponent(voiceId)}`, {

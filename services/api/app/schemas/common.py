@@ -138,6 +138,7 @@ class VoiceReferenceSummary(BaseModel):
     duration_seconds: float
     transcript: str | None = None
     quality_metrics: dict[str, Any] = Field(default_factory=dict)
+    is_primary: bool = True
     reference_audio_url: str
 
 
@@ -176,6 +177,7 @@ class VoiceUpdateRequest(BaseModel):
     category: str | None = Field(default=None, max_length=100)
     model_slug: str | None = Field(default=None, min_length=1, max_length=100)
     transcript: str | None = None
+    is_archived: bool | None = None
 
 
 class VoicePreviewRequest(BaseModel):

@@ -148,7 +148,12 @@ def _serialize_voice(db: Session, profile: VoiceProfile) -> VoiceProfileResponse
                 duration_seconds=r.duration_seconds,
                 transcript=r.transcript,
                 quality_metrics=dict(r.quality_metrics or {}),
-                reference_audio_url=f"/api/v1/voices/{profile.id}/reference",
+                is_primary=r.is_primary,
+                reference_audio_url=(
+                    f"/api/v1/voices/{profile.id}/reference"
+                    if r.is_primary
+                    else f"/api/v1/voices/{profile.id}/reference?ref_id={r.id}"
+                ),
             )
             for r in refs
         ],
@@ -175,9 +180,12 @@ def list_voices(
     q: str | None = Query(default=None),
     language: str | None = Query(default=None),
     category: str | None = Query(default=None),
+    include_archived: bool = Query(default=False),
     db: Session = Depends(get_db_session),
 ) -> list[VoiceProfileResponse]:
-    stmt = select(VoiceProfile).where(VoiceProfile.is_archived.is_(False))
+    stmt = select(VoiceProfile)
+    if not include_archived:
+        stmt = stmt.where(VoiceProfile.is_archived.is_(False))
     if language:
         stmt = stmt.where(VoiceProfile.language == language)
     if category:
@@ -413,6 +421,8 @@ def update_voice(
         profile.category = payload.category.strip() or None
     if payload.model_slug is not None:
         profile.model_slug = payload.model_slug
+    if payload.is_archived is not None:
+        profile.is_archived = payload.is_archived
 
     if payload.transcript is not None:
         ref = (
@@ -514,23 +524,188 @@ def update_voice_consent(
 def get_voice_reference_audio(
     voice_id: str,
     request: Request,
+    ref_id: str | None = Query(default=None),
     db: Session = Depends(get_db_session),
 ) -> FileResponse:
-    ref = (
-        db.execute(
-            select(VoiceReference)
-            .where(VoiceReference.voice_profile_id == voice_id)
-            .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+    if ref_id:
+        ref = db.execute(
+            select(VoiceReference).where(
+                VoiceReference.id == ref_id,
+                VoiceReference.voice_profile_id == voice_id,
+            )
+        ).scalar_one_or_none()
+    else:
+        ref = (
+            db.execute(
+                select(VoiceReference)
+                .where(VoiceReference.voice_profile_id == voice_id)
+                .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+            )
+            .scalars()
+            .first()
         )
-        .scalars()
-        .first()
-    )
     if ref is None:
-        raise NotFoundError("VoiceReference", voice_id)
+        raise NotFoundError("VoiceReference", ref_id or voice_id)
     resolved = safe_resolve_within(request.app.state.storage_paths.voices, ref.storage_path)
     if not resolved.exists():
-        raise NotFoundError("VoiceReference", voice_id)
-    return FileResponse(path=resolved, media_type="audio/wav", filename="reference.wav")
+        raise NotFoundError("VoiceReference", ref_id or voice_id)
+    return FileResponse(path=resolved, media_type="audio/wav", filename=resolved.name)
+
+
+@router.post("/{voice_id}/references", response_model=VoiceProfileResponse, status_code=201)
+async def add_voice_reference(
+    voice_id: str,
+    request: Request,
+    file: UploadFile = File(...),
+    transcript: str | None = Form(default=None),
+    set_primary: bool = Form(default=False),
+    enhance: bool = Form(default=False),
+    db: Session = Depends(get_db_session),
+) -> VoiceProfileResponse:
+    profile = db.execute(
+        select(VoiceProfile).where(VoiceProfile.id == voice_id)
+    ).scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError("VoiceProfile", voice_id)
+
+    filename = sanitize_filename(file.filename, fallback="reference.wav")
+    suffix = Path(filename).suffix.lower()
+    raw = await _read_upload_chunked(file, request.app.state.settings.max_upload_bytes, filename)
+
+    ref_id = str(uuid.uuid4())
+    storage_paths = request.app.state.storage_paths
+    voice_dir: Path = safe_resolve_within(storage_paths.voices, voice_id)
+    voice_dir.mkdir(parents=True, exist_ok=True)
+    raw_path = voice_dir / f"original_{ref_id}{suffix}"
+    ref_wav_path = voice_dir / f"reference_{ref_id}.wav"
+
+    try:
+        raw_path.write_bytes(raw)
+        analysis = analyze_audio_file(raw_path, original_filename=filename)
+        prepared = prepare_reference_audio(
+            raw_path, ref_wav_path, target_sample_rate=16000, enhance=enhance
+        )
+    except AudioValidationError as exc:
+        raw_path.unlink(missing_ok=True)
+        ref_wav_path.unlink(missing_ok=True)
+        raise OVEError(
+            code="INVALID_AUDIO",
+            message=str(exc),
+            status_code=422,
+            details={"filename": filename},
+        ) from exc
+
+    if set_primary:
+        existing_refs = (
+            db.execute(select(VoiceReference).where(VoiceReference.voice_profile_id == voice_id))
+            .scalars()
+            .all()
+        )
+        for existing in existing_refs:
+            existing.is_primary = False
+
+    new_ref = VoiceReference(
+        id=ref_id,
+        voice_profile_id=voice_id,
+        storage_path=str(ref_wav_path),
+        original_filename=filename,
+        audio_format="wav",
+        sample_rate=int(prepared["sample_rate"]),
+        duration_seconds=float(prepared["duration_seconds"]),
+        transcript=transcript.strip() if transcript and transcript.strip() else None,
+        quality_metrics=analysis.to_dict(),
+        is_primary=set_primary,
+    )
+    db.add(new_ref)
+    db.add(
+        AuditLog(
+            action="voice_reference.added",
+            resource_type="voice_profile",
+            resource_id=voice_id,
+            details={"ref_id": ref_id, "set_primary": set_primary},
+        )
+    )
+    db.commit()
+    db.refresh(profile)
+    return _serialize_voice(db, profile)
+
+
+@router.patch("/{voice_id}/references/{ref_id}/primary", response_model=VoiceProfileResponse)
+def set_primary_voice_reference(
+    voice_id: str,
+    ref_id: str,
+    db: Session = Depends(get_db_session),
+) -> VoiceProfileResponse:
+    profile = db.execute(
+        select(VoiceProfile).where(VoiceProfile.id == voice_id)
+    ).scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError("VoiceProfile", voice_id)
+
+    refs = (
+        db.execute(select(VoiceReference).where(VoiceReference.voice_profile_id == voice_id))
+        .scalars()
+        .all()
+    )
+    target = next((r for r in refs if r.id == ref_id), None)
+    if target is None:
+        raise NotFoundError("VoiceReference", ref_id)
+
+    for r in refs:
+        r.is_primary = r.id == ref_id
+
+    db.add(
+        AuditLog(
+            action="voice_reference.primary_changed",
+            resource_type="voice_profile",
+            resource_id=voice_id,
+            details={"ref_id": ref_id},
+        )
+    )
+    db.commit()
+    db.refresh(profile)
+    return _serialize_voice(db, profile)
+
+
+@router.delete("/{voice_id}/references/{ref_id}", status_code=204)
+def delete_voice_reference(
+    voice_id: str,
+    ref_id: str,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> None:
+    refs = (
+        db.execute(select(VoiceReference).where(VoiceReference.voice_profile_id == voice_id))
+        .scalars()
+        .all()
+    )
+    target = next((r for r in refs if r.id == ref_id), None)
+    if target is None:
+        raise NotFoundError("VoiceReference", ref_id)
+    if len(refs) <= 1:
+        raise ConflictError(
+            "Cannot delete the sole remaining reference audio for a voice profile.",
+            {"voice_id": voice_id, "ref_id": ref_id},
+        )
+
+    resolved = safe_resolve_within(request.app.state.storage_paths.voices, target.storage_path)
+    if target.is_primary:
+        fallback = next(r for r in refs if r.id != ref_id)
+        fallback.is_primary = True
+
+    db.add(
+        AuditLog(
+            action="voice_reference.deleted",
+            resource_type="voice_profile",
+            resource_id=voice_id,
+            details={"ref_id": ref_id},
+        )
+    )
+    db.delete(target)
+    db.commit()
+
+    if resolved.exists():
+        resolved.unlink(missing_ok=True)
 
 
 @router.delete("/{voice_id}", status_code=204)
