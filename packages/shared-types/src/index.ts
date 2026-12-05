@@ -398,3 +398,23 @@ export interface ModelCapabilityDeclaration {
   license: string;
   known_limitations: string[];
 }
+
+export interface DirectionTimelineCue {
+  cue_id?: string;
+  at_ms: number;
+  segment_index?: number | null;
+  style?: string;
+  emotion?: string;
+  speaking_rate?: number;
+  intensity?: number;
+  pause_ms?: number;
+  emphasis?: string;
+  note?: string | null;
+}
+
+export interface DirectionTimelinePlan {
+  model_slug: string;
+  cue_count: number;
+  cues: Array<DirectionTimelineCue & { plan: DirectionPlan }>;
+  unsupported_controls: string[];
+}

@@ -8,6 +8,8 @@ import type {
   DirectionPlan,
   DirectionProfile,
   DirectionSettings,
+  DirectionTimelineCue,
+  DirectionTimelinePlan,
   EngineInfo,
   GenerationJob,
   HybridInfraConfig,
@@ -728,5 +730,29 @@ export class OVEApiClient {
     return this.request<void>(`/api/v1/direction/profiles/${encodeURIComponent(profileId)}`, {
       method: "DELETE",
     });
+  }
+
+  validateDirectionTimeline(
+    model_slug: string,
+    base_settings: DirectionSettings,
+    timeline_cues: DirectionTimelineCue[],
+  ): Promise<DirectionTimelinePlan> {
+    return this.request<DirectionTimelinePlan>("/api/v1/direction/timeline/validate", {
+      method: "POST",
+      body: JSON.stringify({ model_slug, base_settings, timeline_cues }),
+    });
+  }
+
+  updateDirectionProfileTimeline(
+    profileId: string,
+    timeline_cues: DirectionTimelineCue[],
+  ): Promise<DirectionProfile> {
+    return this.request<DirectionProfile>(
+      `/api/v1/direction/profiles/${encodeURIComponent(profileId)}/timeline`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ timeline_cues }),
+      },
+    );
   }
 }

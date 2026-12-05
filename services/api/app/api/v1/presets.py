@@ -17,6 +17,8 @@ from app.schemas.common import (
     DirectionProfileCreateRequest,
     DirectionProfileSchema,
     DirectionProfileUpdateRequest,
+    DirectionTimelineUpdateRequest,
+    DirectionTimelineValidateRequest,
     DirectionValidateRequest,
     VoicePresetCreateRequest,
     VoicePresetResponse,
@@ -30,6 +32,7 @@ sys.modules["ove_voice_director"] = _DIRECTOR
 _SPEC.loader.exec_module(_DIRECTOR)
 
 resolve_direction_plan = _DIRECTOR.resolve_direction_plan
+resolve_timeline_plan = _DIRECTOR.resolve_timeline_plan
 DELIVERY_STYLES = _DIRECTOR.DELIVERY_STYLES
 EMOTION_DESCRIPTORS = _DIRECTOR.EMOTION_DESCRIPTORS
 MODEL_DIRECTION_CAPABILITIES = _DIRECTOR.MODEL_DIRECTION_CAPABILITIES
@@ -219,3 +222,39 @@ def delete_direction_profile(profile_id: str, db: Session = Depends(get_db_sessi
         raise NotFoundError("DirectionProfile", profile_id)
     db.delete(profile)
     db.commit()
+
+
+@direction_router.post("/timeline/validate")
+def validate_direction_timeline(payload: DirectionTimelineValidateRequest) -> dict[str, Any]:
+    return dict(
+        resolve_timeline_plan(
+            payload.model_slug,
+            payload.base_settings.model_dump(),
+            [c.model_dump() for c in payload.timeline_cues],
+        )
+    )
+
+
+@direction_router.put("/profiles/{profile_id}/timeline", response_model=DirectionProfileSchema)
+def update_direction_profile_timeline(
+    profile_id: str,
+    payload: DirectionTimelineUpdateRequest,
+    db: Session = Depends(get_db_session),
+) -> DirectionProfileSchema:
+    profile = db.execute(
+        select(DirectionProfile).where(DirectionProfile.id == profile_id)
+    ).scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError("DirectionProfile", profile_id)
+
+    sorted_cues = sorted(
+        [c.model_dump() for c in payload.timeline_cues],
+        key=lambda c: (
+            int(c["segment_index"]) if c.get("segment_index") is not None else 0,
+            int(c.get("at_ms", 0)),
+        ),
+    )
+    profile.timeline_cues = sorted_cues
+    db.commit()
+    db.refresh(profile)
+    return _serialize_direction_profile(profile)

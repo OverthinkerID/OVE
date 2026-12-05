@@ -302,6 +302,29 @@ class DirectionProfileUpdateRequest(BaseModel):
     timeline_cues: list[dict[str, Any]] | None = None
 
 
+class DirectionTimelineCueInput(BaseModel):
+    cue_id: str | None = None
+    at_ms: int = Field(default=0, ge=0)
+    segment_index: int | None = Field(default=None, ge=0)
+    style: str | None = None
+    emotion: str | None = None
+    speaking_rate: float | None = Field(default=None, ge=0.75, le=1.35)
+    intensity: float | None = Field(default=None, ge=0.0, le=1.0)
+    pause_ms: int | None = Field(default=None, ge=0, le=2000)
+    emphasis: str | None = None
+    note: str | None = None
+
+
+class DirectionTimelineValidateRequest(BaseModel):
+    model_slug: str = Field(default="voxcpm-2")
+    base_settings: DirectionSettings = Field(default_factory=DirectionSettings)
+    timeline_cues: list[DirectionTimelineCueInput] = Field(default_factory=list)
+
+
+class DirectionTimelineUpdateRequest(BaseModel):
+    timeline_cues: list[DirectionTimelineCueInput] = Field(default_factory=list)
+
+
 class VoicePresetCreateRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=150)
     style: str = Field(default="documentary", max_length=80)

@@ -243,3 +243,92 @@ def apply_post_processing(
         arr = (arr * (0.95 / peak)).astype(np.float32)
 
     return arr
+
+
+@dataclass(frozen=True)
+class DirectionTimelineCue:
+    cue_id: str
+    at_ms: int
+    segment_index: int | None
+    emotion: str
+    style: str
+    speaking_rate: float
+    intensity: float
+    pause_ms: int
+    emphasis: str
+    note: str | None
+    plan: DirectionPlan
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def resolve_timeline_plan(
+    model_slug: str,
+    base_settings: dict[str, Any] | None,
+    cues: list[dict[str, Any]] | None,
+) -> dict[str, Any]:
+    base = dict(base_settings or {})
+    sorted_cues = sorted(
+        list(cues or []),
+        key=lambda c: (
+            int(c["segment_index"]) if c.get("segment_index") is not None else 0,
+            int(c.get("at_ms", 0)),
+        ),
+    )
+
+    resolved_cues: list[dict[str, Any]] = []
+    aggregated_unsupported: list[str] = []
+
+    for idx, cue in enumerate(sorted_cues):
+        merged = {
+            **base,
+            **{k: v for k, v in cue.items() if v is not None},
+        }
+        plan = resolve_direction_plan(model_slug, merged)
+        for msg in plan.unsupported_controls:
+            if msg not in aggregated_unsupported:
+                aggregated_unsupported.append(msg)
+        item = DirectionTimelineCue(
+            cue_id=str(cue.get("cue_id") or f"cue_{idx + 1}"),
+            at_ms=max(0, int(cue.get("at_ms", 0))),
+            segment_index=(
+                int(cue["segment_index"]) if cue.get("segment_index") is not None else None
+            ),
+            emotion=plan.emotion,
+            style=plan.style,
+            speaking_rate=plan.pace,
+            intensity=plan.intensity,
+            pause_ms=plan.pause_ms,
+            emphasis=plan.emphasis,
+            note=str(cue.get("note") or "").strip() or None,
+            plan=plan,
+        )
+        resolved_cues.append(item.to_dict())
+
+    return {
+        "model_slug": model_slug,
+        "cue_count": len(resolved_cues),
+        "cues": resolved_cues,
+        "unsupported_controls": aggregated_unsupported,
+    }
+
+
+def resolve_segment_direction(
+    base_settings: dict[str, Any] | None,
+    cues: list[dict[str, Any]] | None,
+    segment_index: int,
+) -> dict[str, Any]:
+    base = dict(base_settings or {})
+    matching = [
+        c
+        for c in (cues or [])
+        if c.get("segment_index") is not None and int(c["segment_index"]) == segment_index
+    ]
+    if not matching:
+        return base
+    cue = matching[-1]
+    return {
+        **base,
+        **{k: v for k, v in cue.items() if v is not None},
+    }
