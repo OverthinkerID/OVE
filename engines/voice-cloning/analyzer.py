@@ -30,6 +30,8 @@ class AudioAnalysisResult:
     speech_rms_dbfs: float
     estimated_snr_db: float
     silence_ratio: float
+    quality_score: float
+    readiness: str
     warnings: list[str]
 
     def to_dict(self) -> dict:
@@ -106,6 +108,27 @@ def analyze_audio_file(
     if silence_ratio > 0.6:
         warnings.append("Over 60% of the recording is silence.")
 
+    # Compute deterministic 0-100 quality score for voice cloning suitability
+    score = 100.0
+    if duration_seconds < 5.0:
+        score -= (5.0 - duration_seconds) * 5.0
+    if is_clipping:
+        score -= min(35.0, clipped_ratio * 2000.0 + 15.0)
+    if estimated_snr_db < 25.0:
+        score -= min(35.0, (25.0 - estimated_snr_db) * 1.8)
+    if silence_ratio > 0.35:
+        score -= min(20.0, (silence_ratio - 0.35) * 40.0)
+    quality_score = round(max(0.0, min(100.0, score)), 1)
+
+    if quality_score >= 85.0:
+        readiness = "excellent"
+    elif quality_score >= 70.0:
+        readiness = "good"
+    elif quality_score >= 50.0:
+        readiness = "acceptable"
+    else:
+        readiness = "poor"
+
     return AudioAnalysisResult(
         audio_format=ext.lstrip("."),
         sample_rate=int(sample_rate),
@@ -118,6 +141,8 @@ def analyze_audio_file(
         speech_rms_dbfs=round(speech_rms_dbfs, 2),
         estimated_snr_db=round(estimated_snr_db, 2),
         silence_ratio=round(silence_ratio, 3),
+        quality_score=quality_score,
+        readiness=readiness,
         warnings=warnings,
     )
 
@@ -130,6 +155,10 @@ def prepare_reference_audio(
 ) -> dict[str, float | int]:
     data, sample_rate = sf.read(str(source_path), dtype="float32", always_2d=False)
     mono = _to_mono(data)
+
+    # Remove DC offset before filtering/normalization
+    if mono.size > 0:
+        mono = (mono - float(np.mean(mono))).astype(np.float32)
 
     if enhance and mono.size > 32 and sample_rate > 400:
         b, a = butter(2, 80.0 / (sample_rate / 2.0), btype="highpass")

@@ -32,6 +32,8 @@ from app.schemas.common import (
     JobStatusResponse,
     VoiceConsentSummary,
     VoiceConsentUpdateRequest,
+    VoiceIdentityEvaluationRequest,
+    VoiceIdentityEvaluationResponse,
     VoicePreviewRequest,
     VoiceProfileResponse,
     VoiceReferenceSummary,
@@ -45,9 +47,17 @@ _ANALYZER = importlib.util.module_from_spec(_SPEC)
 sys.modules["ove_voice_analyzer"] = _ANALYZER
 _SPEC.loader.exec_module(_ANALYZER)
 
+_IDENTITY_PATH = Path(__file__).resolve().parents[5] / "engines" / "voice-cloning" / "identity.py"
+_ISPEC = importlib.util.spec_from_file_location("ove_voice_identity", _IDENTITY_PATH)
+assert _ISPEC is not None and _ISPEC.loader is not None
+_IDENTITY = importlib.util.module_from_spec(_ISPEC)
+sys.modules["ove_voice_identity"] = _IDENTITY
+_ISPEC.loader.exec_module(_IDENTITY)
+
 AudioValidationError = _ANALYZER.AudioValidationError
 analyze_audio_file = _ANALYZER.analyze_audio_file
 prepare_reference_audio = _ANALYZER.prepare_reference_audio
+evaluate_speaker_identity = _IDENTITY.evaluate_speaker_identity
 
 router = APIRouter(prefix="/voices", tags=["voices"])
 
@@ -589,4 +599,85 @@ def preview_voice(
         audio_asset_id=None,
         error_message=job.error_message,
         created_at=job.created_at,
+    )
+
+
+@router.post("/{voice_id}/evaluate-identity", response_model=VoiceIdentityEvaluationResponse)
+def evaluate_voice_identity(
+    voice_id: str,
+    payload: VoiceIdentityEvaluationRequest,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> VoiceIdentityEvaluationResponse:
+    profile = db.execute(
+        select(VoiceProfile).where(VoiceProfile.id == voice_id)
+    ).scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError("VoiceProfile", voice_id)
+
+    ref = (
+        db.execute(
+            select(VoiceReference)
+            .where(VoiceReference.voice_profile_id == voice_id)
+            .order_by(VoiceReference.is_primary.desc(), VoiceReference.created_at.desc())
+        )
+        .scalars()
+        .first()
+    )
+    if ref is None:
+        raise NotFoundError("VoiceReference", voice_id)
+
+    storage_paths = request.app.state.storage_paths
+    ref_path = safe_resolve_within(storage_paths.voices, ref.storage_path)
+    if not ref_path.exists():
+        raise NotFoundError("VoiceReference", voice_id)
+
+    if payload.audio_asset_id:
+        asset = db.execute(
+            select(AudioAsset).where(AudioAsset.id == payload.audio_asset_id)
+        ).scalar_one_or_none()
+    else:
+        asset = (
+            db.execute(
+                select(AudioAsset)
+                .join(GenerationJob, AudioAsset.generation_job_id == GenerationJob.id)
+                .where(
+                    GenerationJob.voice_profile_id == voice_id,
+                    GenerationJob.status == "completed",
+                )
+                .order_by(AudioAsset.created_at.desc())
+            )
+            .scalars()
+            .first()
+        )
+    if asset is None:
+        raise NotFoundError("AudioAsset", payload.audio_asset_id or "latest_preview")
+
+    cand_path = safe_resolve_within(storage_paths.root, asset.storage_path)
+    if not cand_path.exists():
+        raise NotFoundError("AudioFile", asset.id)
+
+    result = evaluate_speaker_identity(ref_path, cand_path)
+    db.add(
+        AuditLog(
+            action="voice_identity.evaluated",
+            resource_type="voice_profile",
+            resource_id=voice_id,
+            details={
+                "audio_asset_id": asset.id,
+                "similarity_score": result.similarity_score,
+                "verdict": result.verdict,
+            },
+        )
+    )
+    db.commit()
+
+    return VoiceIdentityEvaluationResponse(
+        voice_profile_id=voice_id,
+        audio_asset_id=asset.id,
+        similarity_score=result.similarity_score,
+        spectral_similarity=result.spectral_similarity,
+        pitch_proximity=result.pitch_proximity,
+        verdict=result.verdict,
+        details=result.details,
     )

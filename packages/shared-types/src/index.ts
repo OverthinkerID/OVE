@@ -79,7 +79,19 @@ export interface AudioAnalysis {
   speech_rms_dbfs: number;
   estimated_snr_db: number;
   silence_ratio: number;
+  quality_score?: number;
+  readiness?: string;
   warnings: string[];
+}
+
+export interface VoiceIdentityEvaluation {
+  voice_profile_id: string;
+  audio_asset_id: string;
+  similarity_score: number;
+  spectral_similarity: number;
+  pitch_proximity: number;
+  verdict: string;
+  details: Record<string, unknown>;
 }
 
 export interface VoiceReferenceSummary {

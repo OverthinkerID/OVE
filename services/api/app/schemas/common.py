@@ -111,7 +111,23 @@ class AudioAnalysisResponse(BaseModel):
     speech_rms_dbfs: float
     estimated_snr_db: float
     silence_ratio: float
+    quality_score: float = 0.0
+    readiness: str = "acceptable"
     warnings: list[str] = Field(default_factory=list)
+
+
+class VoiceIdentityEvaluationRequest(BaseModel):
+    audio_asset_id: str | None = None
+
+
+class VoiceIdentityEvaluationResponse(BaseModel):
+    voice_profile_id: str
+    audio_asset_id: str
+    similarity_score: float
+    spectral_similarity: float
+    pitch_proximity: float
+    verdict: str
+    details: dict[str, Any] = Field(default_factory=dict)
 
 
 class VoiceReferenceSummary(BaseModel):
