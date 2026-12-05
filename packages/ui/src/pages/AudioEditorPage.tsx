@@ -16,6 +16,7 @@ export function AudioEditorPage() {
   const [projectId, setProjectId] = useState("");
   const [assets, setAssets] = useState<AudioAssetItem[]>([]);
   const [selectedAsset, setSelectedAsset] = useState<AudioAssetItem | null>(null);
+  const [compareSourceId, setCompareSourceId] = useState<string | null>(null);
   const [selectedForMerge, setSelectedForMerge] = useState<string[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playheadSec, setPlayheadSec] = useState(0);
@@ -94,8 +95,10 @@ export function AudioEditorPage() {
     setBusy(true);
     setError(null);
     try {
-      const created = await client.editAudioAsset(selectedAsset.id, editParams);
+      const sourceId = selectedAsset.id;
+      const created = await client.editAudioAsset(sourceId, editParams);
       setAssets((prev) => [created, ...prev]);
+      setCompareSourceId(sourceId);
       setSelectedAsset(created);
       showToast(`Ekspor ${created.audio_format.toUpperCase()} selesai dibuat.`, "success");
     } catch (err) {
@@ -202,6 +205,21 @@ export function AudioEditorPage() {
                     >
                       Mark End ({Math.round(playheadSec * 1000)}ms)
                     </button>
+                    {compareSourceId ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const target = assets.find((a) => a.id === compareSourceId);
+                          if (target && selectedAsset) {
+                            setCompareSourceId(selectedAsset.id);
+                            setSelectedAsset(target);
+                          }
+                        }}
+                        className="rounded-xl border border-[var(--ove-accent)]/50 bg-[var(--ove-accent)]/10 px-2.5 py-1.5 text-[11px] font-medium text-[var(--ove-accent)]"
+                      >
+                        A/B Compare
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       onClick={handleTogglePlay}

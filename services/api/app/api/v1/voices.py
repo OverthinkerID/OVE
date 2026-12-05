@@ -187,6 +187,25 @@ def list_voices(
     return [_serialize_voice(db, p) for p in profiles]
 
 
+async def _read_upload_chunked(file: UploadFile, max_bytes: int, filename: str) -> bytes:
+    buf = bytearray()
+    chunk_size = 1024 * 1024
+    while True:
+        chunk = await file.read(chunk_size)
+        if not chunk:
+            break
+        buf.extend(chunk)
+        if len(buf) > max_bytes:
+            raise OVEError(
+                code="PAYLOAD_TOO_LARGE",
+                message=f"Uploaded file '{filename}' exceeds limit of {max_bytes} bytes.",
+                status_code=413,
+            )
+    raw = bytes(buf)
+    validate_upload_bytes(raw, max_bytes, filename)
+    return raw
+
+
 @router.post("/analyze", response_model=AudioAnalysisResponse)
 async def analyze_voice_reference(
     request: Request,
@@ -194,8 +213,7 @@ async def analyze_voice_reference(
 ) -> AudioAnalysisResponse:
     filename = sanitize_filename(file.filename, fallback="upload.wav")
     suffix = Path(filename).suffix.lower()
-    raw = await file.read()
-    validate_upload_bytes(raw, request.app.state.settings.max_upload_bytes, filename)
+    raw = await _read_upload_chunked(file, request.app.state.settings.max_upload_bytes, filename)
 
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as tmp:
         tmp.write(raw)
@@ -247,8 +265,7 @@ async def create_voice(
 
     filename = sanitize_filename(file.filename, fallback="reference.wav")
     suffix = Path(filename).suffix.lower()
-    raw = await file.read()
-    validate_upload_bytes(raw, request.app.state.settings.max_upload_bytes, filename)
+    raw = await _read_upload_chunked(file, request.app.state.settings.max_upload_bytes, filename)
 
     voice_id = str(uuid.uuid4())
     storage_paths = request.app.state.storage_paths

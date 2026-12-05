@@ -2,6 +2,17 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.2] - 2026-12-05 — Pre-Release Hardening, Curated Presets & A/B Audio Tools
+
+### Added
+- **Voice Direction Curated Indonesian Presets (`VoiceDirectionPage.tsx`):** Tombol cepat kurasi bahasa Indonesia (*Podcast Santai*, *Dokumenter Investigasi*, *Audiobook*, *Iklan Komersial*) dengan notifikasi toast.
+- **Audio Studio A/B Comparison (`AudioEditorPage.tsx`):** Tombol **A/B Compare** untuk membandingkan audio asli dan hasil ekspor editan dalam satu klik.
+- **Indonesian NLP Scale & Currency Guards (`normalizer.py`):** Menambahkan skala `kuadriliun` dan dukungan nominal USD bertanda kurung/kutip (`($100)`).
+
+### Fixed
+- **Chunked Upload Streaming Guard (`services/api/app/api/v1/voices.py`):** Membaca berkas audio bertahap (1 MB/chunk) dan menghentikan langsung dengan `413 UPLOAD_TOO_LARGE` bila melewati batas ukuran agar tidak membebani RAM.
+- **Regression Test Coverage (`test_improvements_and_fixes.py`):** Menambahkan uji otomatis untuk status `404` `voice_profile_id` hilang, normalisasi persentase, gelar `dr.`/`Dr.`, jam tanpa zona waktu, dan skala `kuadriliun`.
+
 ## [0.1.1] - 2026-12-05 — Stability, Security & Audio Pipeline Fixes
 
 ### Fixed

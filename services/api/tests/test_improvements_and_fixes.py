@@ -146,3 +146,29 @@ def test_pronunciation_import_export_risk_analyzer_backup_telemetry_and_ws(
         with client.websocket_connect("/ws/jobs/nonexistent-job") as ws:
             msg = ws.receive_json()
             assert msg["error"] == "NOT_FOUND"
+
+        # Missing voice_profile_id on /generations must return 404 NOT_FOUND
+        missing_voice = client.post(
+            "/api/v1/generations",
+            json={"model_slug": "voxcpm-2", "text": "Halo", "voice_profile_id": "missing-id"},
+        )
+        assert missing_voice.status_code == 404
+
+        # Verify Indonesian NLP fixes (percent, dr./Dr., standalone time, kuadriliun)
+        nlp = client.post(
+            "/api/v1/nlp/normalize",
+            json={
+                "text": (
+                    "Kenaikan 12,5% untuk dr. Strange dan Dr. Fate "
+                    "pukul 08.30 sebesar 1.000.000.000.000.000."
+                ),
+                "language": "id-ID",
+            },
+        )
+        assert nlp.status_code == 200
+        norm = nlp.json()["normalized_text"]
+        assert "dua belas koma lima persen" in norm
+        assert "dokter Strange" in norm
+        assert "Doktor Fate" in norm
+        assert "pukul delapan lewat tiga puluh menit" in norm
+        assert "satu kuadriliun" in norm

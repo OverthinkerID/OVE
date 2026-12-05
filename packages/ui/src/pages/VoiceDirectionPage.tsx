@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AppIcon } from "../components/AppIcon";
 import { ReelsSelect, ReelsSlider } from "../components/ReelsControls";
 import { StatusBadge } from "../components/StatusBadge";
+import { useToast } from "../components/ToastContext";
 import { useStudioStore } from "../store/useStudioStore";
 
 const STYLES = [
@@ -22,8 +23,28 @@ const STYLES = [
   "whispering",
 ];
 
+const INDONESIAN_CURATED_PRESETS: Array<{ label: string; settings: DirectionSettings }> = [
+  {
+    label: "Podcast Santai",
+    settings: { style: "conversational", pace: 1.0, intensity: 0.45, pause_ms: 250, emphasis: "moderate", paragraph_direction: "warm conversational tone" },
+  },
+  {
+    label: "Dokumenter Investigasi",
+    settings: { style: "documentary", pace: 0.95, intensity: 0.6, pause_ms: 400, emphasis: "strong", paragraph_direction: "calm analytical pacing" },
+  },
+  {
+    label: "Audiobook",
+    settings: { style: "storytelling", pace: 0.9, intensity: 0.55, pause_ms: 450, emphasis: "moderate", paragraph_direction: "clear narrative flow" },
+  },
+  {
+    label: "Iklan Komersial",
+    settings: { style: "excited", pace: 1.1, intensity: 0.8, pause_ms: 150, emphasis: "strong", paragraph_direction: "energetic punchy delivery" },
+  },
+];
+
 export function VoiceDirectionPage() {
   const { engines, apiBaseUrl } = useStudioStore();
+  const { showToast } = useToast();
   const [modelSlug, setModelSlug] = useState("voxcpm-2");
   const [settings, setSettings] = useState<DirectionSettings>({
     style: "documentary",
@@ -106,6 +127,21 @@ export function VoiceDirectionPage() {
             <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
               Expression &amp; Delivery Controls
             </h2>
+            <div className="flex flex-wrap gap-1.5">
+              {INDONESIAN_CURATED_PRESETS.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => {
+                    setSettings(item.settings);
+                    showToast(`Preset "${item.label}" diterapkan.`, "info");
+                  }}
+                  className="rounded-full border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1 text-[11px] text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)] hover:text-[var(--ove-accent)]"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
             <ReelsSelect
               ariaLabel="Target Engine"
               value={modelSlug}

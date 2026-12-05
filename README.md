@@ -235,6 +235,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
 
+### v0.1.2 (2026-12-05) — Pre-Release Hardening, Curated Presets &amp; A/B Audio Tools
+- **Studio &amp; Audio:** Tombol preset kurasi Bahasa Indonesia (*Podcast Santai*, *Dokumenter Investigasi*, *Audiobook*, *Iklan Komersial*) dan tombol **A/B Compare** di Audio Editor.
+- **Keamanan &amp; NLP:** Pembacaan upload chunked 1 MB (`413 UPLOAD_TOO_LARGE`), skala `kuadriliun`, nominal USD bertanda kurung, serta uji regresi otomatis.
+
 ### v0.1.1 (2026-12-05) — Stability, Security &amp; Audio Pipeline Fixes
 - **Backend &amp; Keamanan:** Guard WebSocket disconnect, validasi `safe_resolve_within` pada edit/merge audio, status `404` untuk profil suara hilang, dan penolakan nama kosong pada `PATCH /voices/{id}`.
 - **Indonesian NLP:** Pemisahan `dr.` vs `Dr.`, normalisasi persen (`%`), serta format jam `pukul/jam HH.MM` tanpa zona waktu.

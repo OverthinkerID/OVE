@@ -145,6 +145,7 @@ def number_to_indonesian(n: int) -> str:
         return f"seribu {number_to_indonesian(rem)}" if rem else "seribu"
 
     scales = [
+        (1_000_000_000_000_000, "kuadriliun"),
         (1_000_000_000_000, "triliun"),
         (1_000_000_000, "miliar"),
         (1_000_000, "juta"),
@@ -233,7 +234,7 @@ def _normalize_currency(text: str, applied: list[str]) -> str:
 
     text = rp_re.sub(_repl_rp, text)
 
-    usd_re = re.compile(r"\$\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?!\d)")
+    usd_re = re.compile(r"(?<!\w)\$\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?(?!\d)")
 
     def _repl_usd(match: re.Match[str]) -> str:
         whole = int(match.group(1).replace(",", ""))
