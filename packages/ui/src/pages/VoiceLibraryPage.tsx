@@ -70,6 +70,36 @@ export function VoiceLibraryPage() {
     showToast(`Profil "${voice.name}" dihapus.`, "info");
   };
 
+  const handleToggleConsent = async (voice: VoiceProfile) => {
+    const nextStatus = voice.consent?.consent_status === "authorized" ? "revoked" : "authorized";
+    try {
+      await client.updateVoiceConsent(voice.id, {
+        consent_status: nextStatus,
+        consent_scope: voice.consent?.consent_scope ?? "local_synthesis",
+      });
+      await useStudioStore.getState().refreshAll();
+      showToast(
+        nextStatus === "authorized"
+          ? `Izin suara "${voice.name}" diaktifkan.`
+          : `Izin suara "${voice.name}" dicabut (revoked).`,
+        nextStatus === "authorized" ? "success" : "info",
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal mengubah status izin", "error");
+    }
+  };
+
+  const handleExportVoiceJson = (voice: VoiceProfile) => {
+    const blob = new Blob([JSON.stringify(voice, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${voice.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-voice.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Metadata profil suara diekspor.", "success");
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
@@ -305,7 +335,25 @@ export function VoiceLibraryPage() {
                   <span className="font-mono text-xs tabular-nums text-[var(--ove-text-muted)]">
                     {new Date(voice.created_at).toLocaleDateString()}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleConsent(voice)}
+                      className={`rounded-md px-2 py-1 text-xs transition-colors ${
+                        voice.consent?.consent_status === "authorized"
+                          ? "text-amber-400 hover:bg-amber-500/10"
+                          : "text-emerald-400 hover:bg-emerald-500/10"
+                      }`}
+                    >
+                      {voice.consent?.consent_status === "authorized" ? "Revoke" : "Authorize"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportVoiceJson(voice)}
+                      className="rounded-md px-2 py-1 text-xs text-[var(--ove-text-secondary)] transition-colors hover:bg-[var(--ove-surface-alt)] hover:text-[var(--ove-accent)]"
+                    >
+                      JSON
+                    </button>
                     <button
                       type="button"
                       onClick={() => startEdit(voice)}

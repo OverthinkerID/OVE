@@ -29,6 +29,23 @@ export function DashboardPage() {
     }
   };
 
+  const handleExportDiagnostics = async () => {
+    try {
+      const apiClient = new OVEApiClient(apiBaseUrl);
+      const diag = await apiClient.getDiagnostics();
+      const blob = new Blob([JSON.stringify(diag, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `ove-diagnostics-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setBackupMsg("Diagnostics JSON exported.");
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? err.message : "Diagnostics export failed");
+    }
+  };
+
   const installedCount = engines.filter((e) => e.installation_status === "installed").length;
 
   return (
@@ -189,6 +206,14 @@ export function DashboardPage() {
                 >
                   <AppIcon name="Archive" size={14} />
                   Create Workspace Backup (.zip)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleExportDiagnostics()}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-2 text-xs font-medium text-[var(--ove-accent)] hover:border-[var(--ove-accent)]"
+                >
+                  <AppIcon name="Download" size={14} />
+                  Export Diagnostics (.json)
                 </button>
                 {backupMsg ? (
                   <p className="mt-2 text-[11px] text-[var(--ove-text-secondary)]">{backupMsg}</p>

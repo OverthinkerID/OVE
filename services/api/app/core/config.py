@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 
     env: str = Field(default="development")
     app_name: str = Field(default="Overthinker Voice Engine")
-    app_version: str = Field(default="0.1.5")
+    app_version: str = Field(default="0.1.6")
     log_level: str = Field(default="INFO")
 
     api_host: str = Field(default="127.0.0.1")

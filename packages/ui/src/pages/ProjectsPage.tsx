@@ -22,6 +22,10 @@ export function ProjectsPage() {
   const [rawText, setRawText] = useState("");
   const [importFormat, setImportFormat] = useState<"plain" | "markdown" | "csv">("plain");
   const [voiceId, setVoiceId] = useState("");
+  const [mergePauseMs, setMergePauseMs] = useState(200);
+  const [segmentFilter, setSegmentFilter] = useState<"all" | "completed" | "pending" | "failed">(
+    "all",
+  );
   const [mergedResult, setMergedResult] = useState<ScriptMergeResult | null>(null);
 
   const client = useMemo(() => new OVEApiClient(apiBaseUrl), [apiBaseUrl]);
@@ -134,14 +138,32 @@ export function ProjectsPage() {
     if (!activeScript) return;
     setError(null);
     try {
-      const res = await client.mergeScriptAudio(activeScript.id, 200);
+      const res = await client.mergeScriptAudio(activeScript.id, mergePauseMs);
       setMergedResult(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to merge segments");
     }
   };
 
+  const handleExportMarkdown = () => {
+    if (!activeScript) return;
+    const md = activeScript.segments
+      .map((s) => `## Scene ${s.scene_index + 1} · Segment ${s.segment_index + 1}\n\n${s.text}`)
+      .join("\n\n");
+    const blob = new Blob([`# ${activeScript.title}\n\n${md}\n`], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${activeScript.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (activeProject) {
+    const visibleSegments = (activeScript?.segments ?? []).filter(
+      (s) => segmentFilter === "all" || s.status === segmentFilter,
+    );
+
     return (
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-5">
@@ -158,7 +180,7 @@ export function ProjectsPage() {
             </h2>
           </div>
           {activeScript ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => void refreshActiveScript()}
@@ -180,12 +202,32 @@ export function ProjectsPage() {
               >
                 Generate Pending
               </button>
+              <label className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-2.5 py-1 text-[11px] text-[var(--ove-text-secondary)]">
+                <span>Pause</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={2000}
+                  step={50}
+                  value={mergePauseMs}
+                  onChange={(e) => setMergePauseMs(Number(e.target.value) || 0)}
+                  className="w-14 bg-transparent font-mono text-xs text-[var(--ove-text-primary)] outline-none"
+                />
+                <span>ms</span>
+              </label>
               <button
                 type="button"
                 onClick={() => void handleMerge()}
                 className="rounded-xl border border-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-[var(--ove-accent)]"
               >
                 Merge Narration
+              </button>
+              <button
+                type="button"
+                onClick={handleExportMarkdown}
+                className="rounded-xl border border-[var(--ove-border)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)]"
+              >
+                Export MD
               </button>
               <a
                 href={client.getScriptSubtitleUrl(activeScript.id, "srt")}
@@ -280,25 +322,43 @@ export function ProjectsPage() {
 
         {activeScript ? (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-medium text-[var(--ove-text-primary)]">
-                Segments ({activeScript.segments.length})
+                Segments ({visibleSegments.length} / {activeScript.segments.length})
               </h3>
-              {scripts.length > 1 ? (
-                <ReelsSelect
-                  ariaLabel="Select Script"
-                  value={activeScript.id}
-                  onChange={(id) => {
-                    const found = scripts.find((s) => s.id === id);
-                    if (found) setActiveScript(found);
-                  }}
-                  className="min-w-[200px]"
-                  options={scripts.map((s) => ({ value: s.id, label: s.title }))}
-                />
-              ) : null}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-0.5 text-[11px]">
+                  {(["all", "completed", "pending", "failed"] as const).map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setSegmentFilter(status)}
+                      className={`rounded-lg px-2.5 py-1 capitalize ${
+                        segmentFilter === status
+                          ? "bg-[var(--ove-surface)] font-medium text-[var(--ove-accent)]"
+                          : "text-[var(--ove-text-muted)]"
+                      }`}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+                {scripts.length > 1 ? (
+                  <ReelsSelect
+                    ariaLabel="Select Script"
+                    value={activeScript.id}
+                    onChange={(id) => {
+                      const found = scripts.find((s) => s.id === id);
+                      if (found) setActiveScript(found);
+                    }}
+                    className="min-w-[200px]"
+                    options={scripts.map((s) => ({ value: s.id, label: s.title }))}
+                  />
+                ) : null}
+              </div>
             </div>
 
-            {activeScript.segments.map((seg) => (
+            {visibleSegments.map((seg) => (
               <div
                 key={seg.id}
                 className="space-y-2 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface)] p-4"

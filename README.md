@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.1.5" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.1.6" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,11 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.6 (2026-12-05) — Consent Governance UI, Diagnostics Export, Audio Asset Delete &amp; NLP Ordinals
+- **Voice Library &amp; Audio Studio:** Tombol **Revoke / Authorize** izin suara dan ekspor metadata **JSON** di Voice Library, serta endpoint `DELETE /api/v1/audio/{audio_id}` dengan tombol hapus versi di Audio Studio.
+- **Narasi Panjang &amp; Diagnostik:** Filter status segmen, jeda antar-segmen (*Pause ms*), ekspor **MD** di `ProjectsPage`, serta `GET /api/v1/system/diagnostics` + tombol **Export Diagnostics (.json)** di Dashboard.
+- **Indonesian NLP:** Normalisasi bilangan ordinal (`ke-1`, `ke-2`), durasi ringkas (`1j 30m`), dan rentang angka (`10-20`).
 
 ### v0.1.5 (2026-12-05) — BGM Auto-Ducking Studio, Job Queue, Seed Control &amp; Indonesian NLP Units
 - **Audio Studio &amp; Job Queue:** Endpoint `POST /api/v1/audio/{audio_id}/mix-bgm` + panel **Mix Background Music (Auto-Ducking)** di Audio Studio, `GET /api/v1/jobs` + drawer **Jobs**, serta ekspor audit log `.json`.

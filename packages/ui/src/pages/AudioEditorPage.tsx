@@ -501,7 +501,31 @@ export function AudioEditorPage() {
                         </div>
                       </button>
                     </div>
-                    <StatusBadge tone="neutral" label={asset.audio_format.toUpperCase()} />
+                    <div className="flex items-center gap-1.5">
+                      <StatusBadge tone="neutral" label={asset.audio_format.toUpperCase()} />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await client.deleteAudioAsset(asset.id);
+                            setAssets((prev) => prev.filter((a) => a.id !== asset.id));
+                            if (selectedAsset?.id === asset.id) {
+                              setSelectedAsset(null);
+                            }
+                            showToast("Versi audio dihapus.", "info");
+                          } catch (err) {
+                            showToast(
+                              err instanceof Error ? err.message : "Gagal menghapus aset audio",
+                              "error",
+                            );
+                          }
+                        }}
+                        aria-label={`Delete ${asset.id}`}
+                        className="rounded-lg p-1 text-[var(--ove-text-muted)] hover:bg-rose-500/10 hover:text-rose-400"
+                      >
+                        <AppIcon name="Trash2" size={13} />
+                      </button>
+                    </div>
                   </div>
                 );
               })}

@@ -268,6 +268,38 @@ def stream_audio_file(
     return FileResponse(path=str(path), media_type=media_type, filename=path.name)
 
 
+@audio_router.delete("/{audio_id}", status_code=204)
+def delete_audio_asset(
+    audio_id: str,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> None:
+    from database.schemas.models import AuditLog
+
+    asset = db.execute(select(AudioAsset).where(AudioAsset.id == audio_id)).scalar_one_or_none()
+    if asset is None:
+        raise NotFoundError("AudioAsset", audio_id)
+
+    storage_paths = request.app.state.storage_paths
+    resolved = safe_resolve_within(storage_paths.root, asset.storage_path)
+    if resolved.exists():
+        resolved.unlink(missing_ok=True)
+    prov_path = resolved.with_suffix(resolved.suffix + ".provenance.json")
+    if prov_path.exists():
+        prov_path.unlink(missing_ok=True)
+
+    db.add(
+        AuditLog(
+            action="audio_asset.deleted",
+            resource_type="audio_asset",
+            resource_id=audio_id,
+            details={"asset_type": asset.asset_type},
+        )
+    )
+    db.delete(asset)
+    db.commit()
+
+
 @audio_router.post("/{audio_id}/edit", response_model=AudioAssetResponse, status_code=201)
 def edit_and_export_audio(
     audio_id: str,

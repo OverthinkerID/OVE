@@ -2,6 +2,15 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.6] - 2026-12-05 — Consent Governance UI, Diagnostics Export, Audio Asset Delete & NLP Ordinals
+
+### Added
+- **Voice Consent Governance & Metadata Export (`VoiceLibraryPage.tsx`, `api-client`):** Menambahkan tombol **Revoke / Authorize** untuk mencabut atau mengaktifkan ulang izin suara langsung dari Voice Library serta tombol **JSON** untuk mengekspor metadata profil suara.
+- **Audio Asset Deletion (`generations.py`, `AudioEditorPage.tsx`, `api-client`):** Menambahkan endpoint `DELETE /api/v1/audio/{audio_id}` (membersihkan berkas fisik, metadata provenance, dan mencatat `AuditLog`) beserta tombol hapus pada daftar versi Audio Studio.
+- **Long-Form Narration Controls (`ProjectsPage.tsx`):** Menambahkan filter status segmen (`all`, `completed`, `pending`, `failed`), pengaturan jeda antar-segmen saat merge (`Pause ms`), serta tombol **Export MD**.
+- **System Diagnostics Export (`system.py`, `DashboardPage.tsx`, `api-client`):** Menambahkan endpoint `GET /api/v1/system/diagnostics` dan tombol **Export Diagnostics (.json)** di Dashboard.
+- **Indonesian NLP Ordinals, Compacts & Ranges (`engines/indonesian-nlp/normalizer.py`):** Menambahkan normalisasi bilangan ordinal (`ke-1` → `kesatu`, `ke-2` → `kedua`), durasi ringkas (`1j 30m` → `satu jam tiga puluh menit`), dan rentang angka (`10-20` → `sepuluh sampai dua puluh`).
+
 ## [0.1.5] - 2026-12-05 — BGM Auto-Ducking Studio, Job Queue, Seed Control & Indonesian NLP Units
 
 ### Added

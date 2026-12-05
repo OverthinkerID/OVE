@@ -251,3 +251,29 @@ def test_v015_units_roman_length_warning_jobs_and_mix_bgm(tmp_path: Path) -> Non
         assert out_path.exists()
         assert meta["audio_format"] == "wav"
         assert meta["sample_rate"] == 48000
+
+
+def test_v016_ordinals_durations_ranges_diagnostics_and_audio_delete(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=str(tmp_path / "OVE-Data")))
+    with TestClient(app) as client:
+        nlp = client.post(
+            "/api/v1/nlp/normalize",
+            json={
+                "text": "Episode ke-1 dan ke-2 berdurasi 1j 30m untuk halaman 10-20.",
+                "language": "id-ID",
+            },
+        )
+        assert nlp.status_code == 200
+        norm = nlp.json()["normalized_text"]
+        assert "kesatu" in norm
+        assert "kedua" in norm
+        assert "satu jam tiga puluh menit" in norm
+        assert "sepuluh sampai dua puluh" in norm
+
+        diag = client.get("/api/v1/system/diagnostics")
+        assert diag.status_code == 200
+        assert "hardware" in diag.json()
+        assert "counts" in diag.json()
+
+        missing_del = client.delete("/api/v1/audio/nonexistent-audio-id")
+        assert missing_del.status_code == 404

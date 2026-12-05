@@ -491,4 +491,31 @@ export class OVEApiClient {
       body: JSON.stringify(items),
     });
   }
+
+  deleteAudioAsset(audioId: string): Promise<void> {
+    return this.request<void>(`/api/v1/audio/${encodeURIComponent(audioId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  updateVoiceConsent(
+    voiceId: string,
+    payload: {
+      consent_status: "authorized" | "revoked";
+      consent_scope?: string;
+      notes?: string;
+    },
+  ): Promise<VoiceProfile> {
+    return this.request<VoiceProfile>(
+      `/api/v1/voices/${encodeURIComponent(voiceId)}/consent`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  getDiagnostics(): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>("/api/v1/system/diagnostics");
+  }
 }

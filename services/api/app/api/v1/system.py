@@ -179,3 +179,34 @@ def clear_workspace_cache(
     )
     db.commit()
     return {"removed_files": removed_files, "reclaimed_bytes": reclaimed_bytes}
+
+
+@router.get("/diagnostics")
+def get_system_diagnostics(
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    from database.schemas.models import ModelRecord, Project, VoiceProfile
+
+    settings = request.app.state.settings
+    sp = request.app.state.storage_paths
+    hw = detect_hardware(sp.root).to_dict()
+    models_count = len(db.execute(select(ModelRecord)).scalars().all())
+    voices_count = len(db.execute(select(VoiceProfile)).scalars().all())
+    projects_count = len(db.execute(select(Project)).scalars().all())
+    jobs_count = len(db.execute(select(GenerationJob)).scalars().all())
+    return {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "app_name": settings.app_name,
+        "version": settings.app_version,
+        "environment": settings.env,
+        "local_only": settings.local_only,
+        "hardware": hw,
+        "storage": get_storage_usage(request),
+        "counts": {
+            "models": models_count,
+            "voices": voices_count,
+            "projects": projects_count,
+            "jobs": jobs_count,
+        },
+    }

@@ -430,6 +430,39 @@ def _normalize_roman_numerals(text: str, applied: list[str]) -> str:
     return roman_re.sub(_repl_roman, text)
 
 
+def _normalize_ordinals_and_ranges(text: str, applied: list[str]) -> str:
+    ord_re = re.compile(r"\bke-(\d{1,4})\b", re.IGNORECASE)
+
+    def _repl_ord(match: re.Match[str]) -> str:
+        val = int(match.group(1))
+        applied.append("ordinal_number")
+        if val == 1:
+            return "kesatu"
+        return f"ke{number_to_indonesian(val)}"
+
+    text = ord_re.sub(_repl_ord, text)
+
+    dur_re = re.compile(r"(?<!\w)(\d{1,2})j\s*(\d{1,2})m(?!\w)", re.IGNORECASE)
+
+    def _repl_dur(match: re.Match[str]) -> str:
+        applied.append("duration_compact")
+        hrs = number_to_indonesian(int(match.group(1)))
+        mins = number_to_indonesian(int(match.group(2)))
+        return f"{hrs} jam {mins} menit"
+
+    text = dur_re.sub(_repl_dur, text)
+
+    range_re = re.compile(r"(?<!\d)(\d{1,6})\s*-\s*(\d{1,6})(?!\d)")
+
+    def _repl_range(match: re.Match[str]) -> str:
+        applied.append("numeric_range")
+        start = number_to_indonesian(int(match.group(1)))
+        end = number_to_indonesian(int(match.group(2)))
+        return f"{start} sampai {end}"
+
+    return range_re.sub(_repl_range, text)
+
+
 def _apply_dictionaries(
     text: str,
     custom_rules: list[dict[str, str]] | None,
@@ -554,6 +587,7 @@ def normalize_indonesian_text(
     working = _normalize_time(working, applied)
     working = _normalize_units(working, applied)
     working = _normalize_roman_numerals(working, applied)
+    working = _normalize_ordinals_and_ranges(working, applied)
     working = _normalize_numbers_and_decimals(working, applied)
     working = _apply_dictionaries(working, custom_rules, applied)
 
