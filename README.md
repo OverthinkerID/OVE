@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.1.9" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.2.0" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.2.0 (2026-12-05) — Indonesian NLP Engine 12-Module Upgrade, 9 Profiles &amp; 500-Sentence Evaluation
+- **Indonesian NLP 12-Module &amp; 7-Stage Pipeline:** Pemecahan arsitektur menjadi 12 modul (`text_cleaner`, `normalizer`, `number_normalizer`, `abbreviation_resolver`, `pronunciation_dict`, `g2p_id`, `context_resolver`, `foreign_resolver`, `segmentation`, `prosody_planner`, `tts_adapter`, `evaluation`), G2P native Indonesia, 9 profil konten, dan adapter kapabilitas TTS.
+- **Indonesian NLP Studio &amp; Benchmark 500 Kalimat:** Halaman UI inspeksi interaktif 7 tahap, migrasi kamus kontekstual SQLite (`0002_nlp_dictionary_fields`), integrasi ke worker `InferenceManager` (`raw_text` vs `final_tts_text`), serta dataset evaluasi 500 kalimat (`tests/fixtures/indonesian_nlp_eval_500.json`).
 
 ### v0.1.9 (2026-12-05) — Inline Segment Edit, TTS Sample Presets, Download WAV &amp; NLP Email/Time Range
 - **Studio &amp; Narasi Panjang:** Editor teks segmen inline (*Edit* / *Save Text*) di `ProjectsPage`, pil contoh kalimat cepat (*Dokumenter*, *Satuan &amp; Pecahan*, *Jadwal &amp; Email*), serta tombol **Download WAV** di Text-to-Speech.

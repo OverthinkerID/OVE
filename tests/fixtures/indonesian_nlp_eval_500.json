@@ -1,0 +1,3307 @@
+{
+  "version": "1.0.0",
+  "description": "OVE 500-sentence Indonesian NLP evaluation baseline",
+  "total_cases": 500,
+  "cases": [
+    {
+      "id": "num_001",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp10.000 per unit.",
+      "expected_normalized_text": "Harganya sepuluh ribu rupiah per unit."
+    },
+    {
+      "id": "num_002",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 1,3 juta.",
+      "expected_normalized_text": "Total anggaran mencapai satu koma tiga juta rupiah."
+    },
+    {
+      "id": "num_003",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 5% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar lima persen berlaku hari ini."
+    },
+    {
+      "id": "num_004",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 18°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat delapan belas derajat celsius."
+    },
+    {
+      "id": "num_005",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 2 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar dua kilometer dari kota."
+    },
+    {
+      "id": "num_006",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 1 kg.",
+      "expected_normalized_text": "Berat paket ini satu kilogram."
+    },
+    {
+      "id": "num_007",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 07.10 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul tujuh lewat sepuluh menit we i be."
+    },
+    {
+      "id": "num_008",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v1.0.1.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi satu titik nol titik satu."
+    },
+    {
+      "id": "num_009",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7800 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan nol nol sekarang."
+    },
+    {
+      "id": "num_010",
+      "category": "numbers_symbols",
+      "input_text": "Bab I membahas sejarah awal.",
+      "expected_normalized_text": "Bab satu membahas sejarah awal."
+    },
+    {
+      "id": "num_011",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp12.000 per unit.",
+      "expected_normalized_text": "Harganya dua belas ribu rupiah per unit."
+    },
+    {
+      "id": "num_012",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 2,4 juta.",
+      "expected_normalized_text": "Total anggaran mencapai dua koma empat juta rupiah."
+    },
+    {
+      "id": "num_013",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 10% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar sepuluh persen berlaku hari ini."
+    },
+    {
+      "id": "num_014",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 20°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat dua puluh derajat celsius."
+    },
+    {
+      "id": "num_015",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 5 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar lima kilometer dari kota."
+    },
+    {
+      "id": "num_016",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 2 kg.",
+      "expected_normalized_text": "Berat paket ini dua kilogram."
+    },
+    {
+      "id": "num_017",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 08.15 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul delapan lewat lima belas menit we i be."
+    },
+    {
+      "id": "num_018",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v2.1.2.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi dua titik satu titik dua."
+    },
+    {
+      "id": "num_019",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7810 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan satu nol sekarang."
+    },
+    {
+      "id": "num_020",
+      "category": "numbers_symbols",
+      "input_text": "Bab II membahas sejarah awal.",
+      "expected_normalized_text": "Bab dua membahas sejarah awal."
+    },
+    {
+      "id": "num_021",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp15.000 per unit.",
+      "expected_normalized_text": "Harganya lima belas ribu rupiah per unit."
+    },
+    {
+      "id": "num_022",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 3,5 juta.",
+      "expected_normalized_text": "Total anggaran mencapai tiga koma lima juta rupiah."
+    },
+    {
+      "id": "num_023",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 15% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar lima belas persen berlaku hari ini."
+    },
+    {
+      "id": "num_024",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 21°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat dua puluh satu derajat celsius."
+    },
+    {
+      "id": "num_025",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 10 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar sepuluh kilometer dari kota."
+    },
+    {
+      "id": "num_026",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 3 kg.",
+      "expected_normalized_text": "Berat paket ini tiga kilogram."
+    },
+    {
+      "id": "num_027",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 09.20 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul sembilan lewat dua puluh menit we i be."
+    },
+    {
+      "id": "num_028",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v3.2.3.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi tiga titik dua titik tiga."
+    },
+    {
+      "id": "num_029",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7820 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan dua nol sekarang."
+    },
+    {
+      "id": "num_030",
+      "category": "numbers_symbols",
+      "input_text": "Bab III membahas sejarah awal.",
+      "expected_normalized_text": "Bab tiga membahas sejarah awal."
+    },
+    {
+      "id": "num_031",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp20.000 per unit.",
+      "expected_normalized_text": "Harganya dua puluh ribu rupiah per unit."
+    },
+    {
+      "id": "num_032",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 4,6 juta.",
+      "expected_normalized_text": "Total anggaran mencapai empat koma enam juta rupiah."
+    },
+    {
+      "id": "num_033",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 20% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar dua puluh persen berlaku hari ini."
+    },
+    {
+      "id": "num_034",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 22°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat dua puluh dua derajat celsius."
+    },
+    {
+      "id": "num_035",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 12 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar dua belas kilometer dari kota."
+    },
+    {
+      "id": "num_036",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 4 kg.",
+      "expected_normalized_text": "Berat paket ini empat kilogram."
+    },
+    {
+      "id": "num_037",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 10.25 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul sepuluh lewat dua puluh lima menit we i be."
+    },
+    {
+      "id": "num_038",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v1.3.4.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi satu titik tiga titik empat."
+    },
+    {
+      "id": "num_039",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7830 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan tiga nol sekarang."
+    },
+    {
+      "id": "num_040",
+      "category": "numbers_symbols",
+      "input_text": "Bab IV membahas sejarah awal.",
+      "expected_normalized_text": "Bab empat membahas sejarah awal."
+    },
+    {
+      "id": "num_041",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp25.000 per unit.",
+      "expected_normalized_text": "Harganya dua puluh lima ribu rupiah per unit."
+    },
+    {
+      "id": "num_042",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 5,7 juta.",
+      "expected_normalized_text": "Total anggaran mencapai lima koma tujuh juta rupiah."
+    },
+    {
+      "id": "num_043",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 25% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar dua puluh lima persen berlaku hari ini."
+    },
+    {
+      "id": "num_044",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 25°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat dua puluh lima derajat celsius."
+    },
+    {
+      "id": "num_045",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 15 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar lima belas kilometer dari kota."
+    },
+    {
+      "id": "num_046",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 5 kg.",
+      "expected_normalized_text": "Berat paket ini lima kilogram."
+    },
+    {
+      "id": "num_047",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 11.30 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul sebelas lewat tiga puluh menit we i be."
+    },
+    {
+      "id": "num_048",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v2.4.5.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi dua titik empat titik lima."
+    },
+    {
+      "id": "num_049",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7840 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan empat nol sekarang."
+    },
+    {
+      "id": "num_050",
+      "category": "numbers_symbols",
+      "input_text": "Bab V membahas sejarah awal.",
+      "expected_normalized_text": "Bab lima membahas sejarah awal."
+    },
+    {
+      "id": "num_051",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp30.000 per unit.",
+      "expected_normalized_text": "Harganya tiga puluh ribu rupiah per unit."
+    },
+    {
+      "id": "num_052",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 6,8 juta.",
+      "expected_normalized_text": "Total anggaran mencapai enam koma delapan juta rupiah."
+    },
+    {
+      "id": "num_053",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 30% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar tiga puluh persen berlaku hari ini."
+    },
+    {
+      "id": "num_054",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 30°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat tiga puluh derajat celsius."
+    },
+    {
+      "id": "num_055",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 20 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar dua puluh kilometer dari kota."
+    },
+    {
+      "id": "num_056",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 6 kg.",
+      "expected_normalized_text": "Berat paket ini enam kilogram."
+    },
+    {
+      "id": "num_057",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 13.35 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul tiga belas lewat tiga puluh lima menit we i be."
+    },
+    {
+      "id": "num_058",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v3.5.6.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi tiga titik lima titik enam."
+    },
+    {
+      "id": "num_059",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7850 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan lima nol sekarang."
+    },
+    {
+      "id": "num_060",
+      "category": "numbers_symbols",
+      "input_text": "Bab VI membahas sejarah awal.",
+      "expected_normalized_text": "Bab enam membahas sejarah awal."
+    },
+    {
+      "id": "num_061",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp35.000 per unit.",
+      "expected_normalized_text": "Harganya tiga puluh lima ribu rupiah per unit."
+    },
+    {
+      "id": "num_062",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 7,9 juta.",
+      "expected_normalized_text": "Total anggaran mencapai tujuh koma sembilan juta rupiah."
+    },
+    {
+      "id": "num_063",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 35% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar tiga puluh lima persen berlaku hari ini."
+    },
+    {
+      "id": "num_064",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 35°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat tiga puluh lima derajat celsius."
+    },
+    {
+      "id": "num_065",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 25 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar dua puluh lima kilometer dari kota."
+    },
+    {
+      "id": "num_066",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 7 kg.",
+      "expected_normalized_text": "Berat paket ini tujuh kilogram."
+    },
+    {
+      "id": "num_067",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 14.40 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul empat belas lewat empat puluh menit we i be."
+    },
+    {
+      "id": "num_068",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v1.6.7.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi satu titik enam titik tujuh."
+    },
+    {
+      "id": "num_069",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7860 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan enam nol sekarang."
+    },
+    {
+      "id": "num_070",
+      "category": "numbers_symbols",
+      "input_text": "Bab VII membahas sejarah awal.",
+      "expected_normalized_text": "Bab tujuh membahas sejarah awal."
+    },
+    {
+      "id": "num_071",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp40.000 per unit.",
+      "expected_normalized_text": "Harganya empat puluh ribu rupiah per unit."
+    },
+    {
+      "id": "num_072",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 8,1 juta.",
+      "expected_normalized_text": "Total anggaran mencapai delapan koma satu juta rupiah."
+    },
+    {
+      "id": "num_073",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 40% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar empat puluh persen berlaku hari ini."
+    },
+    {
+      "id": "num_074",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 40°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat empat puluh derajat celsius."
+    },
+    {
+      "id": "num_075",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 30 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar tiga puluh kilometer dari kota."
+    },
+    {
+      "id": "num_076",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 8 kg.",
+      "expected_normalized_text": "Berat paket ini delapan kilogram."
+    },
+    {
+      "id": "num_077",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 15.45 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul lima belas lewat empat puluh lima menit we i be."
+    },
+    {
+      "id": "num_078",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v2.7.8.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi dua titik tujuh titik delapan."
+    },
+    {
+      "id": "num_079",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7870 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan tujuh nol sekarang."
+    },
+    {
+      "id": "num_080",
+      "category": "numbers_symbols",
+      "input_text": "Bab VIII membahas sejarah awal.",
+      "expected_normalized_text": "Bab delapan membahas sejarah awal."
+    },
+    {
+      "id": "num_081",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp45.000 per unit.",
+      "expected_normalized_text": "Harganya empat puluh lima ribu rupiah per unit."
+    },
+    {
+      "id": "num_082",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 9,2 juta.",
+      "expected_normalized_text": "Total anggaran mencapai sembilan koma dua juta rupiah."
+    },
+    {
+      "id": "num_083",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 45% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar empat puluh lima persen berlaku hari ini."
+    },
+    {
+      "id": "num_084",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 45°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat empat puluh lima derajat celsius."
+    },
+    {
+      "id": "num_085",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 40 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar empat puluh kilometer dari kota."
+    },
+    {
+      "id": "num_086",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 9 kg.",
+      "expected_normalized_text": "Berat paket ini sembilan kilogram."
+    },
+    {
+      "id": "num_087",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 16.50 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul enam belas lewat lima puluh menit we i be."
+    },
+    {
+      "id": "num_088",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v3.8.0.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi tiga titik delapan titik nol."
+    },
+    {
+      "id": "num_089",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7880 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan delapan nol sekarang."
+    },
+    {
+      "id": "num_090",
+      "category": "numbers_symbols",
+      "input_text": "Bab IX membahas sejarah awal.",
+      "expected_normalized_text": "Bab sembilan membahas sejarah awal."
+    },
+    {
+      "id": "num_091",
+      "category": "numbers_symbols",
+      "input_text": "Harganya Rp50.000 per unit.",
+      "expected_normalized_text": "Harganya lima puluh ribu rupiah per unit."
+    },
+    {
+      "id": "num_092",
+      "category": "numbers_symbols",
+      "input_text": "Total anggaran mencapai Rp 10,3 juta.",
+      "expected_normalized_text": "Total anggaran mencapai sepuluh koma tiga juta rupiah."
+    },
+    {
+      "id": "num_093",
+      "category": "numbers_symbols",
+      "input_text": "Diskon sebesar 50% berlaku hari ini.",
+      "expected_normalized_text": "Diskon sebesar lima puluh persen berlaku hari ini."
+    },
+    {
+      "id": "num_094",
+      "category": "numbers_symbols",
+      "input_text": "Suhu ruangan tercatat 50°C.",
+      "expected_normalized_text": "Suhu ruangan tercatat lima puluh derajat celsius."
+    },
+    {
+      "id": "num_095",
+      "category": "numbers_symbols",
+      "input_text": "Jarak tempuh sekitar 50 km dari kota.",
+      "expected_normalized_text": "Jarak tempuh sekitar lima puluh kilometer dari kota."
+    },
+    {
+      "id": "num_096",
+      "category": "numbers_symbols",
+      "input_text": "Berat paket ini 10 kg.",
+      "expected_normalized_text": "Berat paket ini sepuluh kilogram."
+    },
+    {
+      "id": "num_097",
+      "category": "numbers_symbols",
+      "input_text": "Rapat dimulai pukul 19.15 WIB.",
+      "expected_normalized_text": "Rapat dimulai pukul sembilan belas lewat lima belas menit we i be."
+    },
+    {
+      "id": "num_098",
+      "category": "numbers_symbols",
+      "input_text": "Versi aplikasi saat ini v1.9.1.",
+      "expected_normalized_text": "Versi aplikasi saat ini versi satu titik sembilan titik satu."
+    },
+    {
+      "id": "num_099",
+      "category": "numbers_symbols",
+      "input_text": "Hubungi nomor 0812-3456-7890 sekarang.",
+      "expected_normalized_text": "Hubungi nomor nol delapan satu dua tiga empat lima enam tujuh delapan sembilan nol sekarang."
+    },
+    {
+      "id": "num_100",
+      "category": "numbers_symbols",
+      "input_text": "Bab X membahas sejarah awal.",
+      "expected_normalized_text": "Bab sepuluh membahas sejarah awal."
+    },
+    {
+      "id": "homo_001",
+      "category": "homographs_context",
+      "input_text": "Hari ini, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Hari ini, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_002",
+      "category": "homographs_context",
+      "input_text": "Hari ini, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Hari ini, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_003",
+      "category": "homographs_context",
+      "input_text": "Hari ini, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Hari ini, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_004",
+      "category": "homographs_context",
+      "input_text": "Hari ini, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Hari ini, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_005",
+      "category": "homographs_context",
+      "input_text": "Hari ini, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Hari ini, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_006",
+      "category": "homographs_context",
+      "input_text": "Hari ini, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Hari ini, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_007",
+      "category": "homographs_context",
+      "input_text": "Hari ini, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Hari ini, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_008",
+      "category": "homographs_context",
+      "input_text": "Hari ini, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Hari ini, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_009",
+      "category": "homographs_context",
+      "input_text": "Hari ini, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Hari ini, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_010",
+      "category": "homographs_context",
+      "input_text": "Hari ini, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Hari ini, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_011",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Kemarin pagi, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_012",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Kemarin pagi, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_013",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Kemarin pagi, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_014",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Kemarin pagi, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_015",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Kemarin pagi, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_016",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Kemarin pagi, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_017",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Kemarin pagi, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_018",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Kemarin pagi, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_019",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Kemarin pagi, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_020",
+      "category": "homographs_context",
+      "input_text": "Kemarin pagi, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Kemarin pagi, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_021",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Sejak awal, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_022",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Sejak awal, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_023",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Sejak awal, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_024",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Sejak awal, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_025",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Sejak awal, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_026",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Sejak awal, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_027",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Sejak awal, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_028",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Sejak awal, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_029",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Sejak awal, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_030",
+      "category": "homographs_context",
+      "input_text": "Sejak awal, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Sejak awal, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_031",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Dalam laporan, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_032",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Dalam laporan, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_033",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Dalam laporan, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_034",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Dalam laporan, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_035",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Dalam laporan, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_036",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Dalam laporan, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_037",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Dalam laporan, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_038",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Dalam laporan, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_039",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Dalam laporan, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_040",
+      "category": "homographs_context",
+      "input_text": "Dalam laporan, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Dalam laporan, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_041",
+      "category": "homographs_context",
+      "input_text": "Saat acara, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Saat acara, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_042",
+      "category": "homographs_context",
+      "input_text": "Saat acara, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Saat acara, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_043",
+      "category": "homographs_context",
+      "input_text": "Saat acara, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Saat acara, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_044",
+      "category": "homographs_context",
+      "input_text": "Saat acara, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Saat acara, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_045",
+      "category": "homographs_context",
+      "input_text": "Saat acara, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Saat acara, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_046",
+      "category": "homographs_context",
+      "input_text": "Saat acara, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Saat acara, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_047",
+      "category": "homographs_context",
+      "input_text": "Saat acara, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Saat acara, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_048",
+      "category": "homographs_context",
+      "input_text": "Saat acara, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Saat acara, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_049",
+      "category": "homographs_context",
+      "input_text": "Saat acara, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Saat acara, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_050",
+      "category": "homographs_context",
+      "input_text": "Saat acara, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Saat acara, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_051",
+      "category": "homographs_context",
+      "input_text": "Di studio, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Di studio, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_052",
+      "category": "homographs_context",
+      "input_text": "Di studio, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Di studio, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_053",
+      "category": "homographs_context",
+      "input_text": "Di studio, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Di studio, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_054",
+      "category": "homographs_context",
+      "input_text": "Di studio, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Di studio, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_055",
+      "category": "homographs_context",
+      "input_text": "Di studio, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Di studio, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_056",
+      "category": "homographs_context",
+      "input_text": "Di studio, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Di studio, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_057",
+      "category": "homographs_context",
+      "input_text": "Di studio, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Di studio, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_058",
+      "category": "homographs_context",
+      "input_text": "Di studio, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Di studio, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_059",
+      "category": "homographs_context",
+      "input_text": "Di studio, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Di studio, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_060",
+      "category": "homographs_context",
+      "input_text": "Di studio, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Di studio, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_061",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Menurut catatan, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_062",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Menurut catatan, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_063",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Menurut catatan, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_064",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Menurut catatan, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_065",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Menurut catatan, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_066",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Menurut catatan, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_067",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Menurut catatan, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_068",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Menurut catatan, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_069",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Menurut catatan, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_070",
+      "category": "homographs_context",
+      "input_text": "Menurut catatan, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Menurut catatan, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_071",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Pada akhirnya, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_072",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Pada akhirnya, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_073",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Pada akhirnya, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_074",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Pada akhirnya, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_075",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Pada akhirnya, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_076",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Pada akhirnya, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_077",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Pada akhirnya, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_078",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Pada akhirnya, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_079",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Pada akhirnya, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_080",
+      "category": "homographs_context",
+      "input_text": "Pada akhirnya, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Pada akhirnya, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_081",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Tanpa ragu, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_082",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Tanpa ragu, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_083",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Tanpa ragu, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_084",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Tanpa ragu, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_085",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Tanpa ragu, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_086",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Tanpa ragu, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_087",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Tanpa ragu, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_088",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Tanpa ragu, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_089",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Tanpa ragu, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_090",
+      "category": "homographs_context",
+      "input_text": "Tanpa ragu, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Tanpa ragu, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "homo_091",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, pasukan mengikuti apel pagi di lapangan.",
+      "expected_normalized_text": "Secara langsung, pasukan mengikuti apel pagi di lapangan.",
+      "expected_sense": "apel_upacara"
+    },
+    {
+      "id": "homo_092",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, dia memakan apel merah yang segar.",
+      "expected_normalized_text": "Secara langsung, dia memakan apel merah yang segar.",
+      "expected_sense": "apel_buah"
+    },
+    {
+      "id": "homo_093",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, saya tahu jawabannya sejak kemarin.",
+      "expected_normalized_text": "Secara langsung, saya tahu jawabannya sejak kemarin.",
+      "expected_sense": "tahu_mengerti"
+    },
+    {
+      "id": "homo_094",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, ibu membeli tahu bulat di pasar.",
+      "expected_normalized_text": "Secara langsung, ibu membeli tahu bulat di pasar.",
+      "expected_sense": "tahu_makanan"
+    },
+    {
+      "id": "homo_095",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, mereka memiliki mental baja saat bertanding.",
+      "expected_normalized_text": "Secara langsung, mereka memiliki mental baja saat bertanding.",
+      "expected_sense": "mental_psikis"
+    },
+    {
+      "id": "homo_096",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, bola itu mental jauh ke luar lapangan.",
+      "expected_normalized_text": "Secara langsung, bola itu mental jauh ke luar lapangan.",
+      "expected_sense": "mental_terpental"
+    },
+    {
+      "id": "homo_097",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, mereka duduk di teras rumah depan.",
+      "expected_normalized_text": "Secara langsung, mereka duduk di teras rumah depan.",
+      "expected_sense": "teras_rumah"
+    },
+    {
+      "id": "homo_098",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, pejabat teras pemerintah menghadiri sidang.",
+      "expected_normalized_text": "Secara langsung, pejabat teras pemerintah menghadiri sidang.",
+      "expected_sense": "teras_inti"
+    },
+    {
+      "id": "homo_099",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, saya tidak bisa datang hari ini.",
+      "expected_normalized_text": "Secara langsung, saya tidak bisa datang hari ini.",
+      "expected_sense": "bisa_dapat"
+    },
+    {
+      "id": "homo_100",
+      "category": "homographs_context",
+      "input_text": "Secara langsung, ular kobra memiliki bisa mematikan.",
+      "expected_normalized_text": "Secara langsung, ular kobra memiliki bisa mematikan.",
+      "expected_sense": "bisa_racun"
+    },
+    {
+      "id": "abbr_001",
+      "category": "abbreviations_acronyms",
+      "input_text": "Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_002",
+      "category": "abbreviations_acronyms",
+      "input_text": "Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_003",
+      "category": "abbreviations_acronyms",
+      "input_text": "Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_004",
+      "category": "abbreviations_acronyms",
+      "input_text": "Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_005",
+      "category": "abbreviations_acronyms",
+      "input_text": "Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_006",
+      "category": "abbreviations_acronyms",
+      "input_text": "Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_007",
+      "category": "abbreviations_acronyms",
+      "input_text": "Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_008",
+      "category": "abbreviations_acronyms",
+      "input_text": "Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_009",
+      "category": "abbreviations_acronyms",
+      "input_text": "Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_010",
+      "category": "abbreviations_acronyms",
+      "input_text": "Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_011",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan satu: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_012",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan satu: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_013",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan satu: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_014",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan satu: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_015",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan satu: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_016",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan satu: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_017",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan satu: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_018",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan satu: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_019",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan satu: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_020",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan satu: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan satu: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_021",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan dua: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_022",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan dua: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_023",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan dua: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_024",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan dua: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_025",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan dua: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_026",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan dua: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_027",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan dua: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_028",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan dua: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_029",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan dua: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_030",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan dua: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan dua: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_031",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan tiga: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_032",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan tiga: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_033",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan tiga: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_034",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan tiga: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_035",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan tiga: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_036",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan tiga: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_037",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan tiga: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_038",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan tiga: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_039",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan tiga: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_040",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tiga: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan tiga: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_041",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan empat: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_042",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan empat: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_043",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan empat: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_044",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan empat: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_045",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan empat: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_046",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan empat: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_047",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan empat: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_048",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan empat: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_049",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan empat: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_050",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan empat: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan empat: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_051",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan lima: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_052",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan lima: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_053",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan lima: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_054",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan lima: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_055",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan lima: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_056",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan lima: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_057",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan lima: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_058",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan lima: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_059",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan lima: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_060",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan lima: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan lima: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_061",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan enam: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_062",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan enam: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_063",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan enam: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_064",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan enam: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_065",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan enam: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_066",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan enam: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_067",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan enam: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_068",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan enam: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_069",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan enam: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_070",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan enam: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan enam: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_071",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan tujuh: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_072",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan tujuh: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_073",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan tujuh: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_074",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan tujuh: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_075",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan tujuh: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_076",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan tujuh: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_077",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan tujuh: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_078",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan tujuh: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_079",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan tujuh: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_080",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan tujuh: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan tujuh: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_081",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan delapan: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_082",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan delapan: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_083",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan delapan: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_084",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan delapan: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_085",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan delapan: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_086",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan delapan: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_087",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan delapan: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_088",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan delapan: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_089",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan delapan: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_090",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan delapan: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan delapan: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "abbr_091",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Dokumen dikirim ke Jl. Merdeka nomor lima.",
+      "expected_normalized_text": "Catatan sembilan: Dokumen dikirim ke jalan Merdeka nomor lima."
+    },
+    {
+      "id": "abbr_092",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Peserta membawa buku, pena, dll. ke kelas.",
+      "expected_normalized_text": "Catatan sembilan: Peserta membawa buku, pena, dan lain-lain ke kelas."
+    },
+    {
+      "id": "abbr_093",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Surat tertanggal tgl. lima Mei sudah diterima.",
+      "expected_normalized_text": "Catatan sembilan: Surat tertanggal tanggal lima Mei sudah diterima."
+    },
+    {
+      "id": "abbr_094",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Rapat dihadiri oleh Bpk. Budi dan Ibu Sari.",
+      "expected_normalized_text": "Catatan sembilan: Rapat dihadiri oleh bapak Budi dan Ibu Sari."
+    },
+    {
+      "id": "abbr_095",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Laporan dari KPK telah diserahkan ke pengadilan.",
+      "expected_normalized_text": "Catatan sembilan: Laporan dari ka pe ka telah diserahkan ke pengadilan."
+    },
+    {
+      "id": "abbr_096",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Tim BMKG memantau cuaca di seluruh wilayah.",
+      "expected_normalized_text": "Catatan sembilan: Tim be em ka ge memantau cuaca di seluruh wilayah."
+    },
+    {
+      "id": "abbr_097",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Proyek NASA dan OVE berjalan sangat lancar.",
+      "expected_normalized_text": "Catatan sembilan: Proyek na sa dan o ve e berjalan sangat lancar."
+    },
+    {
+      "id": "abbr_098",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Berita itu disiarkan oleh stasiun TVRI nasional.",
+      "expected_normalized_text": "Catatan sembilan: Berita itu disiarkan oleh stasiun te ve er i nasional."
+    },
+    {
+      "id": "abbr_099",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Acara dimulai sekitar pkl. delapan pagi.",
+      "expected_normalized_text": "Catatan sembilan: Acara dimulai sekitar pukul delapan pagi."
+    },
+    {
+      "id": "abbr_100",
+      "category": "abbreviations_acronyms",
+      "input_text": "Catatan sembilan: Data tersebut bersumber dari BPS pusat.",
+      "expected_normalized_text": "Catatan sembilan: Data tersebut bersumber dari be pe es pusat."
+    },
+    {
+      "id": "for_001",
+      "category": "foreign_proper_names",
+      "input_text": "Tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "məŋ.gu.na.kan"
+    },
+    {
+      "id": "for_002",
+      "category": "foreign_proper_names",
+      "input_text": "Server melakukan download dan upload data.",
+      "expected_normalized_text": "server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "mə.la.ku.kan"
+    },
+    {
+      "id": "for_003",
+      "category": "foreign_proper_names",
+      "input_text": "Budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "san.to.so"
+    },
+    {
+      "id": "for_004",
+      "category": "foreign_proper_names",
+      "input_text": "Sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "e"
+    },
+    {
+      "id": "for_005",
+      "category": "foreign_proper_names",
+      "input_text": "Rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "wi.dʒa.ja"
+    },
+    {
+      "id": "for_006",
+      "category": "foreign_proper_names",
+      "input_text": "Aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "kla.ud"
+    },
+    {
+      "id": "for_007",
+      "category": "foreign_proper_names",
+      "input_text": "Desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "in.ter.fa.tʃe"
+    },
+    {
+      "id": "for_008",
+      "category": "foreign_proper_names",
+      "input_text": "Model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "matʃ.hi.ne"
+    },
+    {
+      "id": "for_009",
+      "category": "foreign_proper_names",
+      "input_text": "Pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "mə.ŋun.duh"
+    },
+    {
+      "id": "for_010",
+      "category": "foreign_proper_names",
+      "input_text": "Sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "mi.tiŋ"
+    },
+    {
+      "id": "for_011",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian satu, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_012",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian satu, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_013",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian satu, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_014",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian satu, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_015",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian satu, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_016",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian satu, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_017",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian satu, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_018",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian satu, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_019",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian satu, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_020",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian satu, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian satu, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "sa.tu,"
+    },
+    {
+      "id": "for_021",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian dua, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_022",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian dua, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_023",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian dua, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_024",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian dua, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_025",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian dua, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_026",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian dua, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_027",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian dua, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_028",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian dua, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_029",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian dua, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_030",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian dua, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian dua, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "du.a,"
+    },
+    {
+      "id": "for_031",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian tiga, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_032",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian tiga, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_033",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian tiga, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_034",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian tiga, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_035",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian tiga, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_036",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian tiga, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_037",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian tiga, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_038",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian tiga, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_039",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian tiga, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_040",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tiga, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian tiga, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "ti.ga,"
+    },
+    {
+      "id": "for_041",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian empat, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_042",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian empat, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_043",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian empat, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_044",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian empat, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_045",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian empat, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_046",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian empat, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_047",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian empat, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_048",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian empat, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_049",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian empat, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_050",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian empat, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian empat, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "əm.pat,"
+    },
+    {
+      "id": "for_051",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian lima, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_052",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian lima, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_053",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian lima, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_054",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian lima, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_055",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian lima, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_056",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian lima, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_057",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian lima, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_058",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian lima, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_059",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian lima, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_060",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian lima, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian lima, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "li.ma,"
+    },
+    {
+      "id": "for_061",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian enam, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_062",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian enam, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_063",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian enam, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_064",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian enam, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_065",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian enam, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_066",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian enam, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_067",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian enam, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_068",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian enam, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_069",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian enam, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_070",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian enam, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian enam, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "ə.nam,"
+    },
+    {
+      "id": "for_071",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian tujuh, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_072",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian tujuh, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_073",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian tujuh, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_074",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian tujuh, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_075",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian tujuh, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_076",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian tujuh, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_077",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian tujuh, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_078",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian tujuh, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_079",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian tujuh, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_080",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian tujuh, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian tujuh, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "tu.dʒuh,"
+    },
+    {
+      "id": "for_081",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian delapan, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_082",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian delapan, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_083",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian delapan, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_084",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian delapan, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_085",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian delapan, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_086",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian delapan, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_087",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian delapan, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_088",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian delapan, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_089",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian delapan, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_090",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian delapan, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian delapan, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "də.la.pan,"
+    },
+    {
+      "id": "for_091",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, tim menggunakan framework dan pipeline baru.",
+      "expected_normalized_text": "Bagian sembilan, tim menggunakan framework dan pipeline baru.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_092",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, server melakukan download dan upload data.",
+      "expected_normalized_text": "Bagian sembilan, server melakukan daunlod dan aplod data.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_093",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, budi Santoso melakukan update pada database.",
+      "expected_normalized_text": "Bagian sembilan, budi Santoso melakukan apdet pada databeis.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_094",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, sistem AI memproses audio secara offline.",
+      "expected_normalized_text": "Bagian sembilan, sistem e ai memproses audio secara oflain.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_095",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, rina Wijaya menonton film melalui streaming.",
+      "expected_normalized_text": "Bagian sembilan, rina Wijaya menonton film melalui striming.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_096",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, aplikasi cloud membutuhkan login yang aman.",
+      "expected_normalized_text": "Bagian sembilan, aplikasi klaud membutuhkan login yang aman.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_097",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, desain interface dan dashboard sangat rapi.",
+      "expected_normalized_text": "Bagian sembilan, desain interface dan desbord sangat rapi.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_098",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, model machine learning berjalan di laptop.",
+      "expected_normalized_text": "Bagian sembilan, model machine learning berjalan di laptop.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_099",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, pengguna mengunduh file melalui browser.",
+      "expected_normalized_text": "Bagian sembilan, pengguna mengunduh file melalui brauser.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "for_100",
+      "category": "foreign_proper_names",
+      "input_text": "Bagian sembilan, sesi meeting online berlangsung sangat singkat.",
+      "expected_normalized_text": "Bagian sembilan, sesi miting onlain berlangsung sangat singkat.",
+      "expected_ipa_contains": "səm.bi.lan,"
+    },
+    {
+      "id": "long_001",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_002",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_003",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_004",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_005",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_006",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_007",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_008",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_009",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_010",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_011",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_012",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_013",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_014",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_015",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_016",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_017",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_018",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_019",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_020",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_021",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_022",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_023",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_024",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_025",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_026",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_027",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_028",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_029",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_030",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_031",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_032",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_033",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_034",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_035",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_036",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_037",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_038",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_039",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_040",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_041",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_042",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_043",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_044",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_045",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_046",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_047",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_048",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_049",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_050",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_051",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_052",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_053",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_054",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_055",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_056",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_057",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_058",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_059",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_060",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_061",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_062",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_063",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_064",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_065",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_066",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_067",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_068",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_069",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_070",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_071",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_072",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_073",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_074",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_075",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_076",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_077",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_078",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_079",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_080",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_081",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_082",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_083",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_084",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_085",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_086",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_087",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_088",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_089",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_090",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_091",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_092",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_093",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_094",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_095",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_096",
+      "category": "long_form_mixed",
+      "input_text": "Pada tanggal 17 Agustus 1945, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh BPS dan disiarkan ke seluruh dunia.",
+      "expected_normalized_text": "Pada tanggal tujuh belas Agustus seribu sembilan ratus empat puluh lima, bangsa Indonesia memproklamasikan kemerdekaan. Peristiwa bersejarah ini dicatat oleh be pe es dan disiarkan ke seluruh dunia.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_097",
+      "category": "long_form_mixed",
+      "input_text": "Tim riset menguji sistem v2.1.0 di Bandung pada pukul 09.30 WIB. Hasil pengujian menunjukkan akurasi sebesar 98% tanpa kendala berarti.",
+      "expected_normalized_text": "Tim riset menguji sistem versi dua titik satu titik nol di Bandung pada pukul sembilan lewat tiga puluh menit we i be. Hasil pengujian menunjukkan akurasi sebesar sembilan puluh delapan persen tanpa kendala berarti.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_098",
+      "category": "long_form_mixed",
+      "input_text": "Harga tiket naik dari Rp50.000 menjadi Rp75.000 per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_normalized_text": "Harga tiket naik dari lima puluh ribu rupiah menjadi tujuh puluh lima ribu rupiah per orang. Penumpang tetap memadati stasiun sejak pagi hari.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_099",
+      "category": "long_form_mixed",
+      "input_text": "Bpk. Andi membuka rapat di Jl. Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_normalized_text": "bapak Andi membuka rapat di jalan Sudirman nomor sepuluh. Seluruh peserta membahas target produksi tahun depan.",
+      "expected_segments": 2
+    },
+    {
+      "id": "long_100",
+      "category": "long_form_mixed",
+      "input_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_normalized_text": "Film dokumenter ini menampilkan apel pagi di pangkalan. Penonton juga dapat melihat proses pengolahan tahu tradisional.",
+      "expected_segments": 2
+    }
+  ]
+}

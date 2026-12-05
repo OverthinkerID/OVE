@@ -104,6 +104,7 @@ def create_generation(
             inference_timesteps=payload.inference_timesteps,
             seed=payload.seed,
             normalize_indonesian=payload.normalize_indonesian,
+            profile_id=payload.profile_id,
             execution_route=payload.execution_route,
         )
     except PermissionError as exc:
@@ -494,6 +495,27 @@ async def mix_audio_with_bgm(
     return _serialize_asset(mixed_asset)
 
 
+def _serialize_pronunciation_rule(r: PronunciationRule) -> PronunciationRuleResponse:
+    return PronunciationRuleResponse(
+        id=r.id,
+        pattern=r.pattern,
+        replacement=r.replacement,
+        rule_type=r.rule_type,
+        language=r.language,
+        category=r.category,
+        source=r.source,
+        verification_status=r.verification_status,
+        variants=list(r.variants or []),
+        context_before=list(r.context_before or []),
+        context_after=list(r.context_after or []),
+        project_id=r.project_id,
+        is_enabled=r.is_enabled,
+        notes=r.notes,
+        created_at=r.created_at,
+        updated_at=r.updated_at,
+    )
+
+
 @pronunciation_router.get("", response_model=list[PronunciationRuleResponse])
 def list_pronunciation_rules(
     db: Session = Depends(get_db_session),
@@ -503,20 +525,7 @@ def list_pronunciation_rules(
         .scalars()
         .all()
     )
-    return [
-        PronunciationRuleResponse(
-            id=r.id,
-            pattern=r.pattern,
-            replacement=r.replacement,
-            rule_type=r.rule_type,
-            language=r.language,
-            is_enabled=r.is_enabled,
-            notes=r.notes,
-            created_at=r.created_at,
-            updated_at=r.updated_at,
-        )
-        for r in rules
-    ]
+    return [_serialize_pronunciation_rule(r) for r in rules]
 
 
 @pronunciation_router.post("", response_model=PronunciationRuleResponse, status_code=201)
@@ -533,6 +542,13 @@ def create_pronunciation_rule(
     if existing is not None:
         existing.replacement = payload.replacement
         existing.rule_type = payload.rule_type
+        existing.category = payload.category
+        existing.source = payload.source
+        existing.verification_status = payload.verification_status
+        existing.variants = list(payload.variants)
+        existing.context_before = list(payload.context_before)
+        existing.context_after = list(payload.context_after)
+        existing.project_id = payload.project_id
         existing.is_enabled = payload.is_enabled
         existing.notes = payload.notes
         db.commit()
@@ -544,6 +560,13 @@ def create_pronunciation_rule(
             replacement=payload.replacement,
             rule_type=payload.rule_type,
             language=payload.language,
+            category=payload.category,
+            source=payload.source,
+            verification_status=payload.verification_status,
+            variants=list(payload.variants),
+            context_before=list(payload.context_before),
+            context_after=list(payload.context_after),
+            project_id=payload.project_id,
             is_enabled=payload.is_enabled,
             notes=payload.notes,
         )
@@ -551,17 +574,7 @@ def create_pronunciation_rule(
         db.commit()
         db.refresh(rule)
 
-    return PronunciationRuleResponse(
-        id=rule.id,
-        pattern=rule.pattern,
-        replacement=rule.replacement,
-        rule_type=rule.rule_type,
-        language=rule.language,
-        is_enabled=rule.is_enabled,
-        notes=rule.notes,
-        created_at=rule.created_at,
-        updated_at=rule.updated_at,
-    )
+    return _serialize_pronunciation_rule(rule)
 
 
 @pronunciation_router.delete("/{rule_id}", status_code=204)
@@ -588,6 +601,13 @@ def export_pronunciation_rules(db: Session = Depends(get_db_session)) -> list[di
             "replacement": r.replacement,
             "rule_type": r.rule_type,
             "language": r.language,
+            "category": r.category,
+            "source": r.source,
+            "verification_status": r.verification_status,
+            "variants": list(r.variants or []),
+            "context_before": list(r.context_before or []),
+            "context_after": list(r.context_after or []),
+            "project_id": r.project_id,
             "is_enabled": r.is_enabled,
             "notes": r.notes,
         }
@@ -612,6 +632,13 @@ def import_pronunciation_rules(
         if existing is not None:
             existing.replacement = item.replacement
             existing.rule_type = item.rule_type
+            existing.category = item.category
+            existing.source = item.source
+            existing.verification_status = item.verification_status
+            existing.variants = list(item.variants)
+            existing.context_before = list(item.context_before)
+            existing.context_after = list(item.context_after)
+            existing.project_id = item.project_id
             existing.is_enabled = item.is_enabled
             existing.notes = item.notes
             updated += 1
@@ -622,6 +649,13 @@ def import_pronunciation_rules(
                     replacement=item.replacement,
                     rule_type=item.rule_type,
                     language=item.language,
+                    category=item.category,
+                    source=item.source,
+                    verification_status=item.verification_status,
+                    variants=list(item.variants),
+                    context_before=list(item.context_before),
+                    context_after=list(item.context_after),
+                    project_id=item.project_id,
                     is_enabled=item.is_enabled,
                     notes=item.notes,
                 )

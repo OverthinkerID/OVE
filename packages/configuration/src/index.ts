@@ -35,6 +35,13 @@ export const STUDIO_ROUTES: StudioRouteConfig[] = [
     phase: "Phase 04",
   },
   {
+    id: "indonesian-nlp",
+    label: "Indonesian NLP Studio",
+    icon: "FileText",
+    description: "Normalization, G2P phonemes, homograph context, and 9 narrative profiles",
+    phase: "Phase 07",
+  },
+  {
     id: "text-to-speech",
     label: "Text to Speech",
     icon: "AudioLines",

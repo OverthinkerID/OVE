@@ -8,6 +8,7 @@ import { ToastProvider, useToast } from "./components/ToastContext";
 import { AudioEditorPage } from "./pages/AudioEditorPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { EnginesPage } from "./pages/EnginesPage";
+import { IndonesianNlpStudioPage } from "./pages/IndonesianNlpStudioPage";
 import { ProjectsPage } from "./pages/ProjectsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TextToSpeechPage } from "./pages/TextToSpeechPage";
@@ -165,6 +166,8 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
         return <ProjectsPage />;
       case "voice-library":
         return <VoiceLibraryPage />;
+      case "indonesian-nlp":
+        return <IndonesianNlpStudioPage />;
       case "ai-engines":
         return <EnginesPage />;
       case "settings":

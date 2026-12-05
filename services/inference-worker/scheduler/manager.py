@@ -103,19 +103,28 @@ class InferenceManager:
                 install.error_message = str(exc)
                 session.commit()
 
-    def _normalize_text(self, text: str) -> str:
-        norm_path = (
-            Path(__file__).resolve().parents[3] / "engines" / "indonesian-nlp" / "normalizer.py"
+    def _load_nlp_pipeline_module(self):
+        pipe_path = (
+            Path(__file__).resolve().parents[3] / "engines" / "indonesian-nlp" / "pipeline.py"
         )
-        if "ove_id_normalizer" not in sys.modules:
-            spec = importlib.util.spec_from_file_location("ove_id_normalizer", norm_path)
+        if "ove_id_pipeline" not in sys.modules:
+            spec = importlib.util.spec_from_file_location("ove_id_pipeline", pipe_path)
             if spec is not None and spec.loader is not None:
                 mod = importlib.util.module_from_spec(spec)
-                sys.modules["ove_id_normalizer"] = mod
+                sys.modules["ove_id_pipeline"] = mod
                 spec.loader.exec_module(mod)
-        normalizer_mod = sys.modules.get("ove_id_normalizer")
-        if normalizer_mod is None:
-            return text
+        return sys.modules.get("ove_id_pipeline")
+
+    def _run_nlp_pipeline(
+        self,
+        text: str,
+        project_id: str | None = None,
+        profile_id: str = "documentary",
+        model_slug: str = "voxcpm-2",
+    ) -> dict[str, Any]:
+        pipe_mod = self._load_nlp_pipeline_module()
+        if pipe_mod is None:
+            return {"final_tts_text": text, "adapted_segments": []}
 
         with self.session_factory() as session:
             rules = (
@@ -123,6 +132,7 @@ class InferenceManager:
                     select(PronunciationRule).where(
                         PronunciationRule.is_enabled.is_(True),
                         PronunciationRule.language == "id-ID",
+                        PronunciationRule.verification_status == "verified",
                     )
                 )
                 .scalars()
@@ -133,14 +143,27 @@ class InferenceManager:
                     "pattern": r.pattern,
                     "replacement": r.replacement,
                     "rule_type": r.rule_type,
+                    "language": r.language,
+                    "category": r.category,
+                    "source": r.source,
+                    "verification_status": r.verification_status,
+                    "project_id": r.project_id or "",
                 }
                 for r in rules
+                if r.project_id is None or (project_id is not None and r.project_id == project_id)
             ]
-        return str(
-            normalizer_mod.normalize_indonesian_text(
-                text, custom_rules=custom_rules
-            ).normalized_text
+
+        res = pipe_mod.run_indonesian_nlp_pipeline(
+            text,
+            custom_rules=custom_rules,
+            project_id=project_id,
+            profile_id=profile_id,
+            model_slug=model_slug,
         )
+        return dict(res.to_dict())
+
+    def _normalize_text(self, text: str) -> str:
+        return str(self._run_nlp_pipeline(text).get("final_tts_text", text))
 
     def submit_generation(
         self,
@@ -155,6 +178,7 @@ class InferenceManager:
         inference_timesteps: int = 10,
         seed: int = 42,
         normalize_indonesian: bool = True,
+        profile_id: str = "documentary",
         execution_route: str = "local",
     ) -> GenerationJob:
         decision = select_execution_route(
@@ -165,7 +189,26 @@ class InferenceManager:
             registry=self.registry,
         )
 
-        effective_text = self._normalize_text(text) if normalize_indonesian else text
+        nlp_metadata: dict[str, Any] | None = None
+        if normalize_indonesian:
+            nlp_res = self._run_nlp_pipeline(
+                text,
+                project_id=project_id,
+                profile_id=profile_id,
+                model_slug=model_slug,
+            )
+            effective_text = str(nlp_res.get("final_tts_text", text))
+            nlp_metadata = {
+                "profile_id": nlp_res.get("profile_id", profile_id),
+                "normalized_text": nlp_res.get("normalized_text", effective_text),
+                "g2p_ipa": nlp_res.get("g2p_ipa", ""),
+                "ambiguous_resolutions": nlp_res.get("ambiguous_resolutions", []),
+                "flagged_for_review": nlp_res.get("flagged_for_review", []),
+                "adapted_segments": nlp_res.get("adapted_segments", []),
+            }
+        else:
+            effective_text = text
+
         effective_prompt = voice_design_prompt
         effective_cfg = cfg_value
         direction_plan_dict: dict[str, Any] | None = None
@@ -178,6 +221,12 @@ class InferenceManager:
                 if not effective_prompt and plan.native_prompt:
                     effective_prompt = plan.native_prompt
                 effective_cfg = plan.cfg_value
+        elif not effective_prompt and nlp_metadata:
+            adapted_segs = nlp_metadata.get("adapted_segments") or []
+            if adapted_segs and isinstance(adapted_segs[0], dict):
+                native_style = adapted_segs[0].get("native_style_prompt")
+                if native_style:
+                    effective_prompt = str(native_style)
 
         conditioning: dict[str, Any] = {}
         if voice_profile_id:
@@ -211,6 +260,7 @@ class InferenceManager:
         request_payload: dict[str, Any] = {
             "text": effective_text,
             "raw_text": text,
+            "nlp_metadata": nlp_metadata,
             "voice_design_prompt": effective_prompt,
             "direction_plan": direction_plan_dict,
             "cfg_value": effective_cfg,

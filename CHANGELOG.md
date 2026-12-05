@@ -2,6 +2,14 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.2.0] - 2026-12-05 — Indonesian NLP Engine 12-Module Upgrade, 9 Profiles & 500-Sentence Evaluation
+
+### Added
+- **Arsitektur 12 Modul Indonesian NLP (`engines/indonesian-nlp/`):** Memecah engine menjadi `text_cleaner.py`, `normalizer.py`, `number_normalizer.py`, `abbreviation_resolver.py`, `pronunciation_dict.py`, `g2p_id.py`, `context_resolver.py`, `foreign_resolver.py`, `segmentation.py`, `prosody_planner.py`, `tts_adapter.py`, dan `evaluation.py` dengan orkestrator 7 tahap `pipeline.py`.
+- **G2P Native Indonesia & Kamus Persisten (`g2p_id.py`, `0002_nlp_dictionary_fields.py`):** Mendukung *e pepet* vs *e taling*, digraf (`ng`, `ny`, `sy`, `kh`), *glottal stop*, silabifikasi, override per proyek, variasi pelafalan, konteks `context_before`/`context_after`, status verifikasi, dan impor/ekspor JSON/CSV.
+- **Context Resolver & 9 Content Profiles (`context_resolver.py`, `prosody_planner.py`, `tts_adapter.py`):** Disambiguasi homograf berlapis dengan abstain keyakinan rendah (`needs_review`), 9 profil narasi Bahasa Indonesia (`documentary`, `cinematic_storytelling`, `movie_recap`, `news_journalism`, `educational`, `casual_conversation`, `formal_presentation`, `historical_narration`, `science_technology`), dan adapter kapabilitas jujur untuk `voxcpm-2` & `fish-speech`.
+- **Indonesian NLP Studio UI & Integrasi TTS (`IndonesianNlpStudioPage.tsx`, `manager.py`):** Halaman inspeksi interaktif 7 tahap, highlight token ambigu/asing, editor kamus + tes kalimat, pemisahan `raw_text` vs `final_tts_text` pada `GenerationJob`, serta dataset evaluasi baseline 500 kalimat (`tests/fixtures/indonesian_nlp_eval_500.json`).
+
 ## [0.1.9] - 2026-12-05 — Inline Segment Edit, TTS Sample Presets, Download WAV & NLP Email/Time Range
 
 ### Added

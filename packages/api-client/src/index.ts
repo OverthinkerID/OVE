@@ -546,4 +546,81 @@ export class OVEApiClient {
   getDiagnostics(): Promise<Record<string, unknown>> {
     return this.request<Record<string, unknown>>("/api/v1/system/diagnostics");
   }
+
+  getNlpProfiles(): Promise<
+    Array<{
+      id: string;
+      label: string;
+      delivery_style: string;
+      pace: number;
+      intensity: number;
+      comma_pause_ms: number;
+      full_stop_pause_ms: number;
+      paragraph_pause_ms: number;
+      max_chars_per_breath: number;
+      emphasis_mode: string;
+      narrative_delivery_hint: string;
+    }>
+  > {
+    return this.request("/api/v1/nlp/profiles");
+  }
+
+  inspectIndonesianText(payload: {
+    text: string;
+    language?: string;
+    profile_id?: string;
+    model_slug?: string;
+    project_id?: string;
+    use_custom_dictionary?: boolean;
+  }): Promise<{
+    original_text: string;
+    cleaned_text: string;
+    normalized_text: string;
+    context_resolved_text: string;
+    final_tts_text: string;
+    g2p_ipa: string;
+    g2p_syllables: string;
+    profile_id: string;
+    model_slug: string;
+    ambiguous_resolutions: Array<{
+      token: string;
+      position: number;
+      selected_sense: string;
+      ipa_hint: string;
+      confidence: number;
+      layer_used: string;
+      needs_review: boolean;
+      reason: string;
+    }>;
+    flagged_for_review: Array<{
+      token: string;
+      confidence: number;
+      reason: string;
+    }>;
+    foreign_tokens: Array<{
+      token: string;
+      category: string;
+      replacement: string;
+      was_adapted: boolean;
+    }>;
+    proper_names: string[];
+    unknown_foreign_tokens: string[];
+    adapted_segments: Array<{
+      segment_id: string;
+      original_text: string;
+      processed_text: string;
+      native_style_prompt: string | null;
+      dsp_pace: number;
+      dsp_trailing_pause_ms: number;
+      supported_prosody: string[];
+      unsupported_prosody: string[];
+    }>;
+    applied_rules: string[];
+    warnings: string[];
+  }> {
+    return this.request("/api/v1/nlp/inspect", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
 }

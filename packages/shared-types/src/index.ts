@@ -2,6 +2,7 @@ export type StudioRouteId =
   | "dashboard"
   | "voice-cloning"
   | "voice-library"
+  | "indonesian-nlp"
   | "text-to-speech"
   | "voice-direction"
   | "audio-editor"

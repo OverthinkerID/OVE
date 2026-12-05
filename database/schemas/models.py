@@ -342,6 +342,13 @@ class PronunciationRule(Base):
     replacement: Mapped[str] = mapped_column(String(512), nullable=False)
     rule_type: Mapped[str] = mapped_column(String(50), default="custom", nullable=False)
     language: Mapped[str] = mapped_column(String(20), default="id-ID", nullable=False)
+    category: Mapped[str] = mapped_column(String(60), default="umum", nullable=False)
+    source: Mapped[str] = mapped_column(String(60), default="manual", nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(40), default="verified", nullable=False)
+    variants: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    context_before: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    context_after: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    project_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

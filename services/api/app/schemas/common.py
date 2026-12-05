@@ -158,6 +158,13 @@ class PronunciationRuleCreateRequest(BaseModel):
     replacement: str = Field(..., min_length=1, max_length=512)
     rule_type: str = Field(default="custom", max_length=50)
     language: str = Field(default="id-ID", max_length=20)
+    category: str = Field(default="umum", max_length=60)
+    source: str = Field(default="manual", max_length=60)
+    verification_status: str = Field(default="verified", max_length=40)
+    variants: list[str] = Field(default_factory=list)
+    context_before: list[str] = Field(default_factory=list)
+    context_after: list[str] = Field(default_factory=list)
+    project_id: str | None = None
     is_enabled: bool = True
     notes: str | None = None
 
@@ -168,6 +175,13 @@ class PronunciationRuleResponse(BaseModel):
     replacement: str
     rule_type: str
     language: str
+    category: str = "umum"
+    source: str = "manual"
+    verification_status: str = "verified"
+    variants: list[str] = Field(default_factory=list)
+    context_before: list[str] = Field(default_factory=list)
+    context_after: list[str] = Field(default_factory=list)
+    project_id: str | None = None
     is_enabled: bool
     notes: str | None = None
     created_at: datetime
@@ -177,6 +191,15 @@ class PronunciationRuleResponse(BaseModel):
 class NLPNormalizeRequest(BaseModel):
     text: str = Field(..., min_length=1)
     language: str = Field(default="id-ID")
+    use_custom_dictionary: bool = True
+
+
+class NLPInspectRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    language: str = Field(default="id-ID")
+    profile_id: str = Field(default="documentary")
+    model_slug: str = Field(default="voxcpm-2")
+    project_id: str | None = None
     use_custom_dictionary: bool = True
 
 
@@ -294,6 +317,7 @@ class GenerationCreateRequest(BaseModel):
     model_slug: str = Field(default="voxcpm-2")
     text: str = Field(..., min_length=1)
     normalize_indonesian: bool = True
+    profile_id: str = Field(default="documentary", max_length=60)
     voice_design_prompt: str | None = None
     direction_settings: DirectionSettings | None = None
     cfg_value: float = Field(default=2.0, ge=0.5, le=5.0)
