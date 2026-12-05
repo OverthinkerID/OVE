@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="ove-icon-title ove-icon-desc">
+  <title id="ove-icon-title">Overthinker Voice Engine Icon</title>
+  <desc id="ove-icon-desc">Geometric acoustic waveform emblem inside a rounded navy square representing neural voice synthesis</desc>
+  <defs>
+    <style>
+      .ove-bg { fill: #0F172A; }
+      .ove-ring { fill: none; stroke: #1E293B; stroke-width: 2; }
+      .ove-wave { fill: none; stroke: #10B981; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .ove-wave-sub { fill: none; stroke: #34D399; stroke-width: 3.5; stroke-linecap: round; }
+      .ove-node { fill: #F59E0B; }
+    </style>
+  </defs>
+  <g id="logo-icon">
+    <rect class="ove-bg" x="2" y="2" width="60" height="60" rx="16" />
+    <rect class="ove-ring" x="5" y="5" width="54" height="54" rx="13" />
+    <line class="ove-wave-sub" x1="17" y1="26" x2="17" y2="38" />
+    <line class="ove-wave" x1="25" y1="19" x2="25" y2="45" />
+    <line class="ove-wave" x1="33" y1="14" x2="33" y2="50" />
+    <line class="ove-wave" x1="41" y1="21" x2="41" y2="43" />
+    <line class="ove-wave-sub" x1="49" y1="27" x2="49" y2="37" />
+    <circle class="ove-node" cx="33" cy="14" r="2.75" />
+  </g>
+</svg>
