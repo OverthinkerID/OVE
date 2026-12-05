@@ -129,6 +129,10 @@ class IndonesianLanguagePack:
         cleaner_mod = _load_id_module("ove_id_text_cleaner", "text_cleaner.py")
         clean_info = cleaner_mod.clean_text(text)
 
+        from .style_engine import detect_language_style
+
+        detected_style = detect_language_style(text).to_dict()
+
         return OLIEOutputContract(
             schema_version=OLIE_SCHEMA_VERSION,
             processing_version=OLIE_PROCESSING_VERSION,
@@ -152,6 +156,7 @@ class IndonesianLanguagePack:
                 "detected_emails": clean_info.detected_emails,
                 "detected_emojis": clean_info.detected_emojis,
                 "copy_paste_artifacts": clean_info.copy_paste_artifacts,
+                "detected_style": detected_style,
                 "foreign_tokens": res.foreign_tokens,
                 "proper_names": res.proper_names,
                 "unknown_foreign_tokens": res.unknown_foreign_tokens,

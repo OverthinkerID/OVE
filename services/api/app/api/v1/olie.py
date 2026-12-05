@@ -194,3 +194,27 @@ def convert_olie_g2p(payload: NLPNormalizeRequest) -> dict[str, Any]:
     from engines.olie.packs.indonesian.g2p import text_to_phonemes
 
     return dict(text_to_phonemes(payload.text).to_dict())
+
+
+@router.post("/style/detect")
+def detect_olie_style(payload: NLPNormalizeRequest) -> dict[str, Any]:
+    try:
+        pack = get_language_pack_registry().get(payload.language)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "LANGUAGE_PACK_NOT_FOUND", "message": str(exc)},
+        ) from exc
+
+    if pack.info.status != "active":
+        raise HTTPException(
+            status_code=501,
+            detail={
+                "code": "LANGUAGE_PACK_PLANNED",
+                "message": f"Language pack '{pack.info.language_code}' is planned.",
+            },
+        )
+
+    from engines.olie.packs.indonesian.style_engine import detect_language_style
+
+    return dict(detect_language_style(payload.text).to_dict())

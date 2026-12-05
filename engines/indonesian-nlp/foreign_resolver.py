@@ -91,9 +91,10 @@ _ID_FALSE_POSITIVE_WORDS: set[str] = {
 @dataclass(frozen=True)
 class ForeignTokenInfo:
     token: str
-    category: str  # "proper_name" | "foreign_lexicon" | "unknown_foreign" | "override"
+    category: str  # proper_name | foreign_lexicon | unknown_foreign | override | language_override
     replacement: str
     was_adapted: bool
+    language: str = "id-ID"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -117,17 +118,32 @@ def resolve_foreign_and_proper_names(
     dictionary: PronunciationDictionary | None = None,
     project_id: str | None = None,
     adapt_known_foreign: bool = True,
+    language_overrides: dict[str, str] | None = None,
 ) -> ForeignResolutionResult:
     parts = re.findall(r"[A-Za-z]+|[^A-Za-z]+", text)
     infos: list[ForeignTokenInfo] = []
     proper_names: list[str] = []
     unknown_foreign: list[str] = []
+    lang_map = {k.lower(): v for k, v in (language_overrides or {}).items()}
 
     for idx, part in enumerate(parts):
         if not re.fullmatch(r"[A-Za-z]+", part):
             continue
 
         lower = part.lower()
+
+        # 0. Explicit per-word language override (preserve original spelling for non-Indonesian)
+        if lower in lang_map and lang_map[lower] != "id-ID":
+            infos.append(
+                ForeignTokenInfo(
+                    token=part,
+                    category="language_override",
+                    replacement=part,
+                    was_adapted=False,
+                    language=lang_map[lower],
+                )
+            )
+            continue
 
         # 1. Verified dictionary override always wins
         if dictionary is not None:
@@ -145,6 +161,7 @@ def resolve_foreign_and_proper_names(
                         category="override",
                         replacement=override.replacement,
                         was_adapted=True,
+                        language=override.language,
                     )
                 )
                 continue
@@ -159,6 +176,7 @@ def resolve_foreign_and_proper_names(
                     category="proper_name",
                     replacement=part,
                     was_adapted=False,
+                    language="id-ID",
                 )
             )
             continue
@@ -173,6 +191,7 @@ def resolve_foreign_and_proper_names(
                     category="foreign_lexicon",
                     replacement=repl,
                     was_adapted=adapt_known_foreign and repl != part,
+                    language="id-ID",
                 )
             )
             continue
@@ -186,6 +205,7 @@ def resolve_foreign_and_proper_names(
                     category="unknown_foreign",
                     replacement=part,
                     was_adapted=False,
+                    language="foreign",
                 )
             )
 
