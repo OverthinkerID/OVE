@@ -302,3 +302,96 @@ def get_script_affected_segments(
         "affected_count": len(affected),
         "affected_segment_ids": affected,
     }
+
+
+@router.get("/regional-profiles")
+def get_olie_regional_profiles(model_slug: str = "voxcpm-2") -> list[dict[str, Any]]:
+    from engines.olie.packs.indonesian.regional_profiles import list_regional_profiles
+
+    return list_regional_profiles(model_slug=model_slug)
+
+
+@router.post("/evaluation/run")
+def run_olie_evaluation_endpoint(dataset: str = "2500") -> dict[str, Any]:
+    from engines.olie.core.evaluation import evaluate_olie_dataset
+
+    filename = "olie_eval_2500.json" if dataset == "2500" else "indonesian_nlp_eval_500.json"
+    target = _REPO_ROOT / "tests" / "fixtures" / filename
+    if not target.exists():
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "DATASET_NOT_FOUND", "message": f"Dataset not found: {filename}"},
+        )
+    return evaluate_olie_dataset(target).to_dict()
+
+
+@router.post("/feedback", status_code=201)
+def submit_olie_feedback(
+    payload: dict[str, Any],
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    from database.schemas.models import AuditLog
+
+    pattern = str(payload.get("pattern", "")).strip()
+    replacement = str(payload.get("replacement", "")).strip()
+    if not pattern or not replacement:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "INVALID_FEEDBACK",
+                "message": "Both 'pattern' and 'replacement' are required.",
+            },
+        )
+    language = str(payload.get("language", "id-ID")).strip()
+    category = str(payload.get("category", "umum")).strip()
+    project_id = payload.get("project_id")
+    notes = payload.get("notes")
+
+    existing = db.execute(
+        select(PronunciationRule).where(
+            PronunciationRule.pattern == pattern,
+            PronunciationRule.language == language,
+        )
+    ).scalar_one_or_none()
+    if existing is not None:
+        existing.replacement = replacement
+        existing.category = category
+        existing.source = "human_feedback"
+        existing.verification_status = "verified"
+        existing.project_id = project_id
+        existing.notes = notes
+        db.flush()
+        rule = existing
+    else:
+        rule = PronunciationRule(
+            pattern=pattern,
+            replacement=replacement,
+            rule_type="custom",
+            language=language,
+            category=category,
+            source="human_feedback",
+            verification_status="verified",
+            project_id=project_id,
+            is_enabled=True,
+            notes=notes,
+        )
+        db.add(rule)
+        db.flush()
+
+    db.add(
+        AuditLog(
+            action="olie.feedback_recorded",
+            resource_type="pronunciation_rule",
+            resource_id=rule.id,
+            details={"pattern": pattern, "replacement": replacement, "language": language},
+        )
+    )
+    db.commit()
+    db.refresh(rule)
+    return {
+        "status": "recorded",
+        "rule_id": rule.id,
+        "pattern": rule.pattern,
+        "replacement": rule.replacement,
+        "source": rule.source,
+    }
