@@ -1,11 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="ove-icon-title ove-icon-desc">
   <title id="ove-icon-title">Overthinker Voice Engine Official OVE Icon</title>
-  <desc id="ove-icon-desc">Official square OVE icon featuring the exact unified OVE monogram from the primary logo</desc>
+  <desc id="ove-icon-desc">Official square OVE icon featuring the unified OVE monogram directly on a single rounded navy container</desc>
   <defs>
     <style>
       .ove-card { fill: #0F172A; }
-      .ove-border { fill: none; stroke: #1E293B; stroke-width: 2.5; }
-      .ove-monogram-bg { fill: #111C33; stroke: #1E293B; stroke-width: 1.5; }
       .ove-o-ring { fill: none; stroke: #10B981; stroke-width: 3.2; }
       .ove-wave { fill: none; stroke: #10B981; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
       .ove-wave-sub { fill: none; stroke: #34D399; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -17,13 +15,9 @@
       .ove-e-bar-sub { fill: none; stroke: #34D399; stroke-width: 2.4; stroke-linecap: round; }
     </style>
   </defs>
-  <rect class="ove-card" x="4" y="4" width="152" height="152" rx="34" />
-  <rect class="ove-border" x="8" y="8" width="144" height="144" rx="30" />
+  <rect class="ove-card" x="0" y="0" width="160" height="160" rx="36" />
 
-  <!-- Exact OVE Monogram from ove-logo.svg centered in 160x160 icon -->
   <g id="logo-ove-monogram" transform="translate(8, 50)">
-    <rect class="ove-monogram-bg" x="0" y="0" width="144" height="60" rx="14" />
-
     <!-- O: Symmetric 5-bar acoustic waveform inside circular ring -->
     <circle class="ove-o-ring" cx="30" cy="30" r="18" />
     <line class="ove-wave-sub" x1="20" y1="26" x2="20" y2="34" />
