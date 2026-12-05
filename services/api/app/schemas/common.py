@@ -645,3 +645,7 @@ class ComposerExportRequest(BaseModel):
     leading_silence_ms: int = Field(default=0, ge=0, le=10000)
     trailing_silence_ms: int = Field(default=0, ge=0, le=10000)
     normalize_loudness: bool = False
+
+
+class AudioClipSplitRequest(BaseModel):
+    split_offset_ms: int = Field(..., gt=0)

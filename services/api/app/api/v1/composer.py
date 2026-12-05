@@ -24,6 +24,7 @@ from app.core.security import safe_resolve_within
 from app.schemas.common import (
     AudioClipCreateRequest,
     AudioClipSchema,
+    AudioClipSplitRequest,
     AudioClipUpdateRequest,
     AudioTrackCreateRequest,
     AudioTrackSchema,
@@ -355,6 +356,53 @@ def delete_composer_clip(clip_id: str, db: Session = Depends(get_db_session)) ->
     db.commit()
 
 
+@router.post("/clips/{clip_id}/split", response_model=list[AudioClipSchema], status_code=201)
+def split_composer_clip(
+    clip_id: str,
+    payload: AudioClipSplitRequest,
+    db: Session = Depends(get_db_session),
+) -> list[AudioClipSchema]:
+    clip = db.execute(select(AudioClip).where(AudioClip.id == clip_id)).scalar_one_or_none()
+    if clip is None:
+        raise NotFoundError("AudioClip", clip_id)
+
+    offset = payload.split_offset_ms
+    if offset >= clip.duration_ms:
+        raise OVEError(
+            code="INVALID_SPLIT_OFFSET",
+            message=(
+                f"split_offset_ms ({offset}) must be less than clip duration ({clip.duration_ms})."
+            ),
+            status_code=422,
+        )
+
+    orig_trim_end = clip.trim_end_ms
+    split_point_in_asset = clip.trim_start_ms + offset
+    second_duration = clip.duration_ms - offset
+
+    clip.duration_ms = offset
+    clip.trim_end_ms = split_point_in_asset
+
+    second = AudioClip(
+        track_id=clip.track_id,
+        audio_asset_id=clip.audio_asset_id,
+        segment_id=clip.segment_id,
+        start_ms=clip.start_ms + offset,
+        duration_ms=second_duration,
+        trim_start_ms=split_point_in_asset,
+        trim_end_ms=orig_trim_end,
+        fade_in_ms=0,
+        fade_out_ms=clip.fade_out_ms,
+        gain_db=clip.gain_db,
+    )
+    clip.fade_out_ms = 0
+    db.add(second)
+    db.commit()
+    db.refresh(clip)
+    db.refresh(second)
+    return [_serialize_clip(clip), _serialize_clip(second)]
+
+
 @router.post("/projects/{composer_id}/stitch", response_model=ComposerProjectSchema)
 def stitch_composer_clips(
     composer_id: str,
@@ -493,6 +541,8 @@ def export_composer_project(
             leading_silence_ms=payload.leading_silence_ms,
             trailing_silence_ms=payload.trailing_silence_ms,
             master_lufs_target=cp.master_lufs_target if payload.normalize_loudness else None,
+            export_scope=payload.export_scope,
+            per_track_dir=target_dir,
         )
     except ValueError as exc:
         raise OVEError(code="INVALID_COMPOSER_EXPORT", message=str(exc), status_code=422) from exc
@@ -509,17 +559,37 @@ def export_composer_project(
         duration_seconds=float(render_meta["duration_seconds"]),
         size_bytes=int(render_meta["size_bytes"]),
     )
+    db.add(asset)
+    output_asset_ids = [out_asset_id]
+
+    for pt in render_meta.get("per_track_outputs", []):
+        pt_id = str(uuid.uuid4())
+        pt_asset = AudioAsset(
+            id=pt_id,
+            project_id=cp.project_id,
+            generation_job_id=None,
+            asset_type="composer_track_export",
+            storage_path=str(pt["path"]),
+            audio_format=str(render_meta["audio_format"]),
+            sample_rate=int(render_meta["sample_rate"]),
+            channels=1,
+            duration_seconds=float(pt["duration_seconds"]),
+            size_bytes=int(pt["size_bytes"]),
+        )
+        db.add(pt_asset)
+        output_asset_ids.append(pt_id)
+
     export_job = ExportJob(
         project_id=cp.project_id,
         composer_project_id=cp.id,
         export_scope=payload.export_scope,
         output_format=ext,
         status="completed",
-        output_asset_ids=[out_asset_id],
+        output_asset_ids=output_asset_ids,
         loudness_report=dict(render_meta["loudness_report"]),
         completed_at=datetime.now(UTC),
     )
-    db.add_all([asset, export_job])
+    db.add(export_job)
     db.commit()
     db.refresh(export_job)
 
@@ -536,3 +606,81 @@ def export_composer_project(
         created_at=export_job.created_at,
         completed_at=export_job.completed_at,
     )
+
+
+@router.post("/projects/{composer_id}/meter")
+def meter_composer_project(
+    composer_id: str,
+    request: Request,
+    db: Session = Depends(get_db_session),
+) -> dict[str, float]:
+    cp = db.execute(
+        select(ComposerProject).where(ComposerProject.id == composer_id)
+    ).scalar_one_or_none()
+    if cp is None:
+        raise NotFoundError("ComposerProject", composer_id)
+
+    storage_paths = request.app.state.storage_paths
+    tracks = (
+        db.execute(
+            select(AudioTrack)
+            .where(AudioTrack.composer_project_id == composer_id)
+            .order_by(AudioTrack.order_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    track_specs = []
+    for t in tracks:
+        clips = (
+            db.execute(
+                select(AudioClip)
+                .where(AudioClip.track_id == t.id)
+                .order_by(AudioClip.start_ms.asc())
+            )
+            .scalars()
+            .all()
+        )
+        clip_specs = []
+        for c in clips:
+            asset = db.execute(
+                select(AudioAsset).where(AudioAsset.id == c.audio_asset_id)
+            ).scalar_one_or_none()
+            if asset is None:
+                continue
+            src = safe_resolve_within(storage_paths.root, asset.storage_path)
+            clip_specs.append(
+                _COMPOSER.ClipSpec(
+                    clip_id=c.id,
+                    source_path=src,
+                    start_ms=c.start_ms,
+                    trim_start_ms=c.trim_start_ms,
+                    trim_end_ms=c.trim_end_ms,
+                    fade_in_ms=c.fade_in_ms,
+                    fade_out_ms=c.fade_out_ms,
+                    gain_db=c.gain_db,
+                )
+            )
+        track_specs.append(
+            _COMPOSER.TrackSpec(
+                track_id=t.id,
+                name=t.name,
+                track_type=t.track_type,
+                volume_db=t.volume_db,
+                pan=t.pan,
+                is_muted=t.is_muted,
+                is_solo=t.is_solo,
+                fx_chain=dict(t.fx_chain or {}),
+                automation=list(t.automation or []),
+                clips=clip_specs,
+            )
+        )
+
+    try:
+        _mix, _track_bufs, loudness = _COMPOSER.render_composer_buffers(
+            track_specs,
+            target_sample_rate=cp.master_sample_rate,
+        )
+    except ValueError as exc:
+        raise OVEError(code="INVALID_COMPOSER_METER", message=str(exc), status_code=422) from exc
+    return dict(loudness)

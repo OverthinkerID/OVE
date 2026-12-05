@@ -911,4 +911,26 @@ export class OVEApiClient {
       },
     );
   }
+
+  splitComposerClip(clipId: string, splitOffsetMs: number): Promise<AudioClip[]> {
+    return this.request<AudioClip[]>(
+      `/api/v1/composer/clips/${encodeURIComponent(clipId)}/split`,
+      {
+        method: "POST",
+        body: JSON.stringify({ split_offset_ms: splitOffsetMs }),
+      },
+    );
+  }
+
+  meterComposerProject(composerId: string): Promise<{
+    peak_dbfs: number;
+    rms_dbfs: number;
+    estimated_lufs: number;
+    dynamic_range_db: number;
+  }> {
+    return this.request(
+      `/api/v1/composer/projects/${encodeURIComponent(composerId)}/meter`,
+      { method: "POST" },
+    );
+  }
 }
