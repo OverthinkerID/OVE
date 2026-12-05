@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 OLIE_SCHEMA_VERSION = "1.0"
-OLIE_PROCESSING_VERSION = "0.3.0"
+OLIE_PROCESSING_VERSION = "0.4.0"
 
 
 @dataclass(frozen=True)

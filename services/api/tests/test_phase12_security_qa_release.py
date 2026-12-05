@@ -15,19 +15,19 @@ def test_phase12_release_readiness_version_sync_and_backup(client: TestClient) -
             encoding="utf-8"
         )
     )
-    assert pkg["version"] == "0.3.0"
-    assert tauri_cfg["version"] == "0.3.0"
+    assert pkg["version"] == "0.4.0"
+    assert tauri_cfg["version"] == "0.4.0"
 
     status_res = client.get("/api/v1/system/status")
     assert status_res.status_code == 200
-    assert status_res.json()["version"] == "0.3.0"
+    assert status_res.json()["version"] == "0.4.0"
     assert status_res.headers["X-Content-Type-Options"] == "nosniff"
     assert status_res.headers["X-Frame-Options"] == "DENY"
 
     readiness = client.get("/api/v1/system/release-readiness")
     assert readiness.status_code == 200
     body = readiness.json()
-    assert body["version"] == "0.3.0"
+    assert body["version"] == "0.4.0"
     assert body["ready"] is True
     assert body["checks"]["database_connected"] is True
     assert body["checks"]["storage_layout_ready"] is True

@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.2.0" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.4.0" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,14 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.4.0 (2026-12-06) — OLIE (Overthinker Language Intelligence Engine)
+- **OLIE Language Core &amp; Packs (`engines/olie/`):** Pemisahan **Language Core** (`contracts.py` v1.0, `language_pack.py`, `pipeline.py`, `text_cleaner.py`, `segmentation.py`, `context.py`, `dictionary.py`, `mixed_language.py`, `prosody.py`, `long_form.py`, `evaluation.py`) dari **Language Packs** (`IndonesianLanguagePack` `id-ID` aktif + kerangka `EnglishLanguagePack` `en-US` planned).
+- **12 Subsistem, API `/api/v1/olie/*`, &amp; 2.500-Case Benchmark:** Penambahan `0004_olie_foundation.py`, **OLIE Studio UI** (`OLIEStudioPage.tsx`), `detect_language_style`, `list_regional_profiles`, `analyze_long_form_consistency`, `find_affected_segments`, `POST /api/v1/olie/feedback`, serta dataset benchmark **2.500 kasus** (`tests/fixtures/olie_eval_2500.json`).
+
+### v0.3.0 (2026-12-06) — Final 12-Phase Platform &amp; Integrated + Modular Studio
+- **12-Phase OVE Architecture:** Penyelesaian penuh Shared Project Contract (`0003_shared_project_contract.py`), Project Version History, Voice Cloning Identity Scorer + Multi-Reference, Voice Direction Emotion &amp; Timeline, Audio Composer Basic/Advanced (DSP FX, automation, auto-ducking, per-track export), Integrated Studio + Modular Studio switcher, Unified Quality Evaluation, Hybrid Runtime fallback audit, dan `GET /api/v1/system/release-readiness`.
+- **OLIE (Overthinker Language Intelligence Engine):** Pemisahan **Language Core** (`engines/olie/core/`) dan **Language Packs** (`IndonesianLanguagePack` `id-ID` aktif + kerangka `EnglishLanguagePack` `en-US`), 12 subsistem lengkap, migrasi `0004_olie_foundation.py`, API `/api/v1/olie/*`, **OLIE Studio UI**, serta dataset benchmark **2.500 kasus** (`tests/fixtures/olie_eval_2500.json`).
 
 ### v0.2.0 (2026-12-05) — Indonesian NLP Engine 12-Module Upgrade, 9 Profiles &amp; 500-Sentence Evaluation
 - **Indonesian NLP 12-Module &amp; 7-Stage Pipeline:** Pemecahan arsitektur menjadi 12 modul (`text_cleaner`, `normalizer`, `number_normalizer`, `abbreviation_resolver`, `pronunciation_dict`, `g2p_id`, `context_resolver`, `foreign_resolver`, `segmentation`, `prosody_planner`, `tts_adapter`, `evaluation`), G2P native Indonesia, 9 profil konten, dan adapter kapabilitas TTS.

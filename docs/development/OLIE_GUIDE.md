@@ -5,7 +5,7 @@
 ## Arsitektur Inti
 
 - **OLIE Language Core (`engines/olie/core/`):**
-  - `contracts.py`: Kontrak data berversi (`OLIEOutputContract` v1.0, `processing_version="0.3.0"`).
+  - `contracts.py`: Kontrak data berversi (`OLIEOutputContract` v1.0, `processing_version="0.4.0"`).
   - `language_pack.py`: Protokol `LanguagePack` & `LanguagePackRegistry`.
   - `pipeline.py`: Orkestrator `run_olie_pipeline` yang model-agnostic.
   - `text_cleaner.py` (ENGINE 01): Pembersihan teks mode `conservative`/`standard` + deteksi URL, email, emoji, dan artefak copy-paste.

@@ -1,6 +1,6 @@
 [package]
 name = "overthinker-voice-engine"
-version = "0.1.0"
+version = "0.4.0"
 description = "Overthinker Voice Engine Desktop Application"
 authors = ["Overthinker Studio"]
 edition = "2021"

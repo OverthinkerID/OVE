@@ -2,6 +2,13 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.4.0] - 2026-12-06 — OLIE (Overthinker Language Intelligence Engine) 8-Phase Release
+
+### Added
+- **OLIE Language Core & Language Packs (`engines/olie/`):** Pemisahan `Language Core` (`OLIEOutputContract` v1.0, `LanguagePackRegistry`, `run_olie_pipeline`) dari `IndonesianLanguagePack` (`id-ID` aktif) dan `EnglishLanguagePack` (`en-US` planned).
+- **12 Subsistem & Long-Form Intelligence:** Text cleaning `conservative`/`standard` + deteksi URL/email/emoji/artefak copy-paste, normalisasi kontekstual, segmentasi berantai dengan proteksi frasa nama, G2P diftong Indonesia, homograf `serang`/`sedan`, `language_overrides` per kata, `detect_language_style`, `regional_profiles`, `analyze_long_form_consistency`, dan `find_affected_segments`.
+- **Migrasi DB, API `/api/v1/olie/*`, UI & Benchmark 2.500 Kasus:** Migrasi `0004_olie_foundation.py`, endpoint `/api/v1/olie/*` + alias `/api/v1/nlp/*`, `OLIEStudioPage.tsx`, integrasi ke `InferenceManager`, `docs/development/OLIE_GUIDE.md`, dan dataset `tests/fixtures/olie_eval_2500.json` (2.500/2.500 lulus).
+
 ## [0.3.0] - 2026-12-05 — Final 12-Phase Architecture Complete (Integrated + Modular Studio)
 
 ### Added
