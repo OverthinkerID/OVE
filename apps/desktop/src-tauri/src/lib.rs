@@ -139,14 +139,15 @@ pub fn run() {
 
     app.run(|app_handle, event| {
         if let RunEvent::Exit = event {
-            let state = app_handle.state::<BackendProcessState>();
-            if let Ok(mut guard) = state.0.lock() {
-                if let Some(mut child) = guard.take() {
-                    if matches!(child.try_wait(), Ok(None)) {
-                        let _ = child.kill();
-                    }
-                    let _ = child.wait();
+            let child_opt = {
+                let state = app_handle.state::<BackendProcessState>();
+                state.0.lock().ok().and_then(|mut guard| guard.take())
+            };
+            if let Some(mut child) = child_opt {
+                if matches!(child.try_wait(), Ok(None)) {
+                    let _ = child.kill();
                 }
+                let _ = child.wait();
             }
         }
     });
