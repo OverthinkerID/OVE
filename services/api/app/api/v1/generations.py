@@ -29,6 +29,8 @@ from app.schemas.common import (
     JobStatusResponse,
     PronunciationRuleCreateRequest,
     PronunciationRuleResponse,
+    PronunciationRuleUpdateRequest,
+    PronunciationTestRequest,
 )
 
 _EDITOR_PATH = Path(__file__).resolve().parents[5] / "engines" / "audio-composer" / "editor.py"
@@ -518,13 +520,29 @@ def _serialize_pronunciation_rule(r: PronunciationRule) -> PronunciationRuleResp
 
 @pronunciation_router.get("", response_model=list[PronunciationRuleResponse])
 def list_pronunciation_rules(
+    q: str | None = Query(default=None),
+    category: str | None = Query(default=None),
+    project_id: str | None = Query(default=None),
+    verification_status: str | None = Query(default=None),
     db: Session = Depends(get_db_session),
 ) -> list[PronunciationRuleResponse]:
-    rules = (
-        db.execute(select(PronunciationRule).order_by(PronunciationRule.pattern.asc()))
-        .scalars()
-        .all()
-    )
+    stmt = select(PronunciationRule)
+    if category:
+        stmt = stmt.where(PronunciationRule.category == category)
+    if project_id:
+        stmt = stmt.where(PronunciationRule.project_id == project_id)
+    if verification_status:
+        stmt = stmt.where(PronunciationRule.verification_status == verification_status)
+    rules = db.execute(stmt.order_by(PronunciationRule.pattern.asc())).scalars().all()
+    if q and q.strip():
+        needle = q.strip().lower()
+        rules = [
+            r
+            for r in rules
+            if needle in r.pattern.lower()
+            or needle in r.replacement.lower()
+            or needle in (r.notes or "").lower()
+        ]
     return [_serialize_pronunciation_rule(r) for r in rules]
 
 
@@ -575,6 +593,91 @@ def create_pronunciation_rule(
         db.refresh(rule)
 
     return _serialize_pronunciation_rule(rule)
+
+
+@pronunciation_router.patch("/{rule_id}", response_model=PronunciationRuleResponse)
+def update_pronunciation_rule(
+    rule_id: str,
+    payload: PronunciationRuleUpdateRequest,
+    db: Session = Depends(get_db_session),
+) -> PronunciationRuleResponse:
+    rule = db.execute(
+        select(PronunciationRule).where(PronunciationRule.id == rule_id)
+    ).scalar_one_or_none()
+    if rule is None:
+        raise NotFoundError("PronunciationRule", rule_id)
+
+    for field_name in (
+        "replacement",
+        "rule_type",
+        "category",
+        "source",
+        "verification_status",
+        "project_id",
+        "is_enabled",
+        "notes",
+    ):
+        val = getattr(payload, field_name)
+        if val is not None:
+            setattr(rule, field_name, val)
+
+    if payload.variants is not None:
+        rule.variants = list(payload.variants)
+    if payload.context_before is not None:
+        rule.context_before = list(payload.context_before)
+    if payload.context_after is not None:
+        rule.context_after = list(payload.context_after)
+
+    db.commit()
+    db.refresh(rule)
+    return _serialize_pronunciation_rule(rule)
+
+
+@pronunciation_router.post("/test")
+def test_pronunciation_rules(
+    payload: PronunciationTestRequest,
+    db: Session = Depends(get_db_session),
+) -> dict[str, object]:
+    repo_root = Path(__file__).resolve().parents[5]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    from engines.olie import run_olie_pipeline
+
+    rows = (
+        db.execute(
+            select(PronunciationRule).where(
+                PronunciationRule.is_enabled.is_(True),
+                PronunciationRule.language == payload.language,
+            )
+        )
+        .scalars()
+        .all()
+    )
+    custom_rules = [
+        {
+            "pattern": r.pattern,
+            "replacement": r.replacement,
+            "rule_type": r.rule_type,
+            "language": r.language,
+            "category": r.category,
+            "source": r.source,
+            "verification_status": r.verification_status,
+            "variants": list(r.variants or []),
+            "context_before": list(r.context_before or []),
+            "context_after": list(r.context_after or []),
+            "project_id": r.project_id,
+            "is_enabled": r.is_enabled,
+            "notes": r.notes,
+        }
+        for r in rows
+    ]
+    res = run_olie_pipeline(
+        payload.text,
+        language=payload.language,
+        custom_rules=custom_rules,
+        project_id=payload.project_id,
+    )
+    return dict(res.to_dict())
 
 
 @pronunciation_router.delete("/{rule_id}", status_code=204)

@@ -204,6 +204,26 @@ class PronunciationRuleCreateRequest(BaseModel):
     notes: str | None = None
 
 
+class PronunciationRuleUpdateRequest(BaseModel):
+    replacement: str | None = Field(default=None, min_length=1, max_length=512)
+    rule_type: str | None = Field(default=None, max_length=50)
+    category: str | None = Field(default=None, max_length=60)
+    source: str | None = Field(default=None, max_length=60)
+    verification_status: str | None = Field(default=None, max_length=40)
+    variants: list[str] | None = None
+    context_before: list[str] | None = None
+    context_after: list[str] | None = None
+    project_id: str | None = None
+    is_enabled: bool | None = None
+    notes: str | None = None
+
+
+class PronunciationTestRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    language: str = Field(default="id-ID", max_length=20)
+    project_id: str | None = None
+
+
 class PronunciationRuleResponse(BaseModel):
     id: str
     pattern: str

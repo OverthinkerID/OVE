@@ -186,6 +186,34 @@ _HOMOGRAPH_LEXICON: dict[str, list[_SenseRule]] = {
             right_cues=("ciliwung", "brantas", "besar", "meluap", "kotor", "jernih"),
         ),
     ],
+    "serang": [
+        _SenseRule(
+            sense="serang_kota",
+            ipa_hint="se.raŋ",
+            left_cues=("kota", "kabupaten", "banten", "di", "ke", "dari", "menuju"),
+            right_cues=("banten", "barat", "timur", "raya"),
+        ),
+        _SenseRule(
+            sense="serang_aksi",
+            ipa_hint="sə.raŋ",
+            left_cues=("pasukan", "musuh", "akan", "mulai", "siap", "perintah"),
+            right_cues=("balik", "mendadak", "markas", "benteng", "posisi"),
+        ),
+    ],
+    "sedan": [
+        _SenseRule(
+            sense="sedan_mobil",
+            ipa_hint="se.dan",
+            left_cues=("mobil", "mengendarai", "membeli", "parkir", "unit"),
+            right_cues=("hitam", "mewah", "baru", "putih", "klasik"),
+        ),
+        _SenseRule(
+            sense="sedan_tangis",
+            ipa_hint="sə.dan",
+            left_cues=("isak", "suara", "terdengar", "menahan"),
+            right_cues=("tangis", "pelan", "pilu", "sedih"),
+        ),
+    ],
 }
 
 _LOW_CONFIDENCE_THRESHOLD = 0.65
