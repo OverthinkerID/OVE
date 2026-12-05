@@ -2,6 +2,14 @@
 
 All notable changes to Overthinker Voice Engine (OVE) are documented in this file.
 
+## [0.1.7] - 2026-12-05 — Job Cancel/Retry UI, Dictionary & Preset Export, TTS Estimator & NLP Fractions
+
+### Added
+- **Job Queue Controls (`App.tsx`, `api-client`):** Menambahkan method `cancelJob` & `retryJob` serta tombol **Cancel** (untuk job `queued`/`running`) dan **Retry** (untuk job `failed`/`cancelled`) di drawer **Synthesis Job Queue**.
+- **Dictionary, Preset & Storage Controls (`SettingsPage.tsx`, `VoiceDirectionPage.tsx`, `EnginesPage.tsx`):** Menambahkan tombol **Export JSON** untuk kamus pelafalan dan preset arah suara, tombol **Reset** pada Voice Direction, serta tampilan ukuran **Backups** & **Database** dengan tombol **Refresh** di AI Engine Manager.
+- **TTS Character & Duration Estimator (`TextToSpeechPage.tsx`):** Menambahkan penghitung jumlah karakter, estimasi durasi baca (~13 karakter/detik), serta tombol **Clear Text**.
+- **Indonesian NLP Fractions & Math (`engines/indonesian-nlp/normalizer.py`):** Menambahkan normalisasi pecahan (`1/2` → `satu per dua`, `3/4` → `tiga per empat`) dan operator matematika dasar (`+`, `=`) di antara angka.
+
 ## [0.1.6] - 2026-12-05 — Consent Governance UI, Diagnostics Export, Audio Asset Delete & NLP Ordinals
 
 ### Added

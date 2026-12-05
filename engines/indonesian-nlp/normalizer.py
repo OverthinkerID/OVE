@@ -463,6 +463,28 @@ def _normalize_ordinals_and_ranges(text: str, applied: list[str]) -> str:
     return range_re.sub(_repl_range, text)
 
 
+def _normalize_fractions_and_math(text: str, applied: list[str]) -> str:
+    frac_re = re.compile(r"(?<!\d)(\d{1,4})\s*/\s*(\d{1,4})(?!\d)")
+
+    def _repl_frac(match: re.Match[str]) -> str:
+        num = int(match.group(1))
+        den = int(match.group(2))
+        if den == 0:
+            return match.group(0)
+        applied.append("fraction_number")
+        return f"{number_to_indonesian(num)} per {number_to_indonesian(den)}"
+
+    text = frac_re.sub(_repl_frac, text)
+
+    math_re = re.compile(r"(?<=\d)\s*([+=])\s*(?=\d)")
+
+    def _repl_math(match: re.Match[str]) -> str:
+        applied.append("math_operator")
+        return " tambah " if match.group(1) == "+" else " sama dengan "
+
+    return math_re.sub(_repl_math, text)
+
+
 def _apply_dictionaries(
     text: str,
     custom_rules: list[dict[str, str]] | None,
@@ -588,6 +610,7 @@ def normalize_indonesian_text(
     working = _normalize_units(working, applied)
     working = _normalize_roman_numerals(working, applied)
     working = _normalize_ordinals_and_ranges(working, applied)
+    working = _normalize_fractions_and_math(working, applied)
     working = _normalize_numbers_and_decimals(working, applied)
     working = _apply_dictionaries(working, custom_rules, applied)
 

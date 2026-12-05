@@ -127,7 +127,7 @@ export function VoiceDirectionPage() {
             <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
               Expression &amp; Delivery Controls
             </h2>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {INDONESIAN_CURATED_PRESETS.map((item) => (
                 <button
                   key={item.label}
@@ -141,6 +141,23 @@ export function VoiceDirectionPage() {
                   {item.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setSettings({
+                    style: "documentary",
+                    pace: 1.0,
+                    intensity: 0.5,
+                    pause_ms: 300,
+                    emphasis: "moderate",
+                    paragraph_direction: "",
+                  });
+                  showToast("Pengaturan arah suara dikembalikan ke default.", "info");
+                }}
+                className="rounded-full border border-[var(--ove-border)] px-2.5 py-1 text-[11px] text-[var(--ove-text-muted)] hover:border-[var(--ove-accent)] hover:text-[var(--ove-text-primary)]"
+              >
+                Reset
+              </button>
             </div>
             <ReelsSelect
               ariaLabel="Target Engine"
@@ -287,23 +304,44 @@ export function VoiceDirectionPage() {
           <h2 className="text-sm font-medium text-[var(--ove-text-primary)]">
             Saved Direction Presets
           </h2>
-          <form onSubmit={handleSavePreset} className="flex gap-2">
-            <input
-              type="text"
-              value={presetName}
-              onChange={(e) => setPresetName(e.target.value)}
-              placeholder="New preset name"
-              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
-              required
-            />
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              type="submit"
-              className="inline-flex items-center gap-1 rounded-xl bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              type="button"
+              disabled={presets.length === 0}
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(presets, null, 2)], {
+                  type: "application/json",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `ove-direction-presets-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("Preset arah suara diekspor ke JSON.", "success");
+              }}
+              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-40"
             >
-              <AppIcon name="Plus" size={14} />
-              Save Preset
+              Export JSON
             </button>
-          </form>
+            <form onSubmit={handleSavePreset} className="flex gap-2">
+              <input
+                type="text"
+                value={presetName}
+                onChange={(e) => setPresetName(e.target.value)}
+                placeholder="New preset name"
+                className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
+                required
+              />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1 rounded-xl bg-[var(--ove-accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--ove-accent-hover)]"
+              >
+                <AppIcon name="Plus" size={14} />
+                Save Preset
+              </button>
+            </form>
+          </div>
         </div>
 
         {error ? <p className="mt-2 text-xs text-rose-400">{error}</p> : null}

@@ -574,16 +574,64 @@ function StudioShell({ initialApiBaseUrl, runtimeLabel = "Web Studio" }: StudioA
                         {new Date(job.created_at).toLocaleString()}
                       </div>
                     </div>
-                    <StatusBadge
-                      tone={
-                        job.status === "completed"
-                          ? "success"
-                          : job.status === "failed"
-                            ? "error"
-                            : "warning"
-                      }
-                      label={`${job.status} (${job.progress_percent.toFixed(0)}%)`}
-                    />
+                    <div className="flex items-center gap-1.5">
+                      {(job.status === "queued" || job.status === "running") ? (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const apiClient = new OVEApiClient(apiBaseUrl);
+                              const updated = await apiClient.cancelJob(job.id);
+                              setRecentJobs((prev) =>
+                                prev.map((j) => (j.id === job.id ? updated : j)),
+                              );
+                              showToast("Job dibatalkan.", "info");
+                            } catch (err) {
+                              showToast(
+                                err instanceof Error ? err.message : "Gagal membatalkan job",
+                                "error",
+                              );
+                            }
+                          }}
+                          className="rounded-lg border border-rose-500/30 px-2 py-0.5 text-[10px] font-medium text-rose-400 hover:bg-rose-500/10"
+                        >
+                          Cancel
+                        </button>
+                      ) : null}
+                      {(job.status === "failed" || job.status === "cancelled") ? (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const apiClient = new OVEApiClient(apiBaseUrl);
+                              const updated = await apiClient.retryJob(job.id);
+                              setRecentJobs((prev) =>
+                                prev.map((j) => (j.id === job.id ? updated : j)),
+                              );
+                              showToast("Job diulang.", "info");
+                            } catch (err) {
+                              showToast(
+                                err instanceof Error ? err.message : "Gagal mengulang job",
+                                "error",
+                              );
+                            }
+                          }}
+                          className="rounded-lg border border-[var(--ove-accent)]/40 px-2 py-0.5 text-[10px] font-medium text-[var(--ove-accent)] hover:bg-[var(--ove-accent)]/10"
+                        >
+                          Retry
+                        </button>
+                      ) : null}
+                      <StatusBadge
+                        tone={
+                          job.status === "completed"
+                            ? "success"
+                            : job.status === "failed"
+                              ? "error"
+                              : "warning"
+                        }
+                        label={`${job.status} (${job.progress_percent.toFixed(0)}%)`}
+                      />
+                    </div>
                   </div>
                 ))
               )}

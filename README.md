@@ -5,7 +5,7 @@
 <h3>Indonesian-first Neural Text-to-Speech &amp; Voice Cloning Platform</h3>
 
 <p>
-  <img src="docs/assets/badges/version.svg" alt="Release v0.1.6" height="28" />
+  <img src="docs/assets/badges/version.svg" alt="Release v0.1.7" height="28" />
   <img src="docs/assets/badges/mit.svg" alt="MIT License" height="28" />
   <img src="docs/assets/badges/id-first.svg" alt="id-ID First" height="28" />
   <img src="docs/assets/badges/tauri.svg" alt="Tauri 2" height="28" />
@@ -244,6 +244,10 @@ Lihat [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), dan [`CONTRI
 ---
 
 <h2 id="-changelog"><img src="docs/assets/icons/benchmark.svg" width="22" align="absmiddle" /> Changelog</h2>
+
+### v0.1.7 (2026-12-05) — Job Cancel/Retry UI, Dictionary &amp; Preset Export, TTS Estimator &amp; NLP Fractions
+- **Job Queue &amp; Studio:** Tombol **Cancel** &amp; **Retry** pada drawer **Synthesis Job Queue**, tombol **Export JSON** untuk kamus pelafalan dan preset arah suara, tombol **Reset** Voice Direction, tampilan **Backups** &amp; **Database** di Engine Manager, serta penghitung karakter &amp; estimasi durasi di Text-to-Speech.
+- **Indonesian NLP:** Normalisasi pecahan (`1/2`, `3/4`) dan operator matematika dasar (`+`, `=`) di antara angka.
 
 ### v0.1.6 (2026-12-05) — Consent Governance UI, Diagnostics Export, Audio Asset Delete &amp; NLP Ordinals
 - **Voice Library &amp; Audio Studio:** Tombol **Revoke / Authorize** izin suara dan ekspor metadata **JSON** di Voice Library, serta endpoint `DELETE /api/v1/audio/{audio_id}` dengan tombol hapus versi di Audio Studio.

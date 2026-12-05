@@ -259,6 +259,21 @@ export function TextToSpeechPage() {
             className="mt-1.5 w-full rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] p-3 text-sm text-[var(--ove-text-primary)] focus:border-[var(--ove-accent)] focus:outline-none"
             required
           />
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ove-text-muted)]">
+            <span className="font-mono tabular-nums">
+              {text.trim().length} karakter · estimasi ~
+              {Math.max(1, Math.round(text.trim().length / 13))} detik
+            </span>
+            {text.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setText("")}
+                className="text-xs text-[var(--ove-text-muted)] hover:text-rose-400"
+              >
+                Clear Text
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">

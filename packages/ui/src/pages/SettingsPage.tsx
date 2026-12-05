@@ -347,6 +347,25 @@ export function SettingsPage() {
             >
               Import Tech/IT Pack
             </button>
+            <button
+              type="button"
+              disabled={pronunciationRules.length === 0}
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(pronunciationRules, null, 2)], {
+                  type: "application/json",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = `ove-pronunciation-dictionary-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("Kamus pelafalan diekspor ke JSON.", "success");
+              }}
+              className="rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-40"
+            >
+              Export JSON
+            </button>
             <input
               type="text"
               value={dictSearch}

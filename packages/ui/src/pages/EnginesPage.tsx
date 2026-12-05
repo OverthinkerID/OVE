@@ -17,6 +17,8 @@ export function EnginesPage() {
     cache_bytes: number;
     voices_bytes: number;
     projects_bytes: number;
+    backups_bytes: number;
+    database_bytes: number;
   } | null>(null);
   const [clearingCache, setClearingCache] = useState(false);
 
@@ -254,21 +256,43 @@ export function EnginesPage() {
               </span>
             </div>
             <div>
+              <span className="text-[var(--ove-text-muted)]">Backups: </span>
+              <span className="font-mono font-medium text-[var(--ove-text-primary)]">
+                {formatBytes(storage.backups_bytes)}
+              </span>
+            </div>
+            <div>
+              <span className="text-[var(--ove-text-muted)]">Database: </span>
+              <span className="font-mono font-medium text-[var(--ove-text-primary)]">
+                {formatBytes(storage.database_bytes)}
+              </span>
+            </div>
+            <div>
               <span className="text-[var(--ove-text-muted)]">Temp Cache: </span>
               <span className="font-mono font-medium text-[var(--ove-text-primary)]">
                 {formatBytes(storage.cache_bytes)}
               </span>
             </div>
           </div>
-          <button
-            type="button"
-            disabled={clearingCache}
-            onClick={() => void handleClearCache()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-50"
-          >
-            <AppIcon name="Trash2" size={14} />
-            {clearingCache ? "Clearing..." : "Clear Cache"}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void loadStorage()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-secondary)] hover:border-[var(--ove-accent)]"
+            >
+              <AppIcon name="RefreshCw" size={13} />
+              Refresh
+            </button>
+            <button
+              type="button"
+              disabled={clearingCache}
+              onClick={() => void handleClearCache()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--ove-border)] bg-[var(--ove-surface-alt)] px-3 py-1.5 text-xs font-medium text-[var(--ove-text-primary)] hover:border-[var(--ove-accent)] disabled:opacity-50"
+            >
+              <AppIcon name="Trash2" size={14} />
+              {clearingCache ? "Clearing..." : "Clear Cache"}
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

@@ -277,3 +277,20 @@ def test_v016_ordinals_durations_ranges_diagnostics_and_audio_delete(tmp_path: P
 
         missing_del = client.delete("/api/v1/audio/nonexistent-audio-id")
         assert missing_del.status_code == 404
+
+
+def test_v017_fractions_and_basic_math_normalization(tmp_path: Path) -> None:
+    app = create_app(Settings(data_dir=str(tmp_path / "OVE-Data")))
+    with TestClient(app) as client:
+        nlp = client.post(
+            "/api/v1/nlp/normalize",
+            json={
+                "text": "Campuran 1/2 liter dan 3/4 kilogram, lalu 2 + 3 = 5.",
+                "language": "id-ID",
+            },
+        )
+        assert nlp.status_code == 200
+        norm = nlp.json()["normalized_text"]
+        assert "satu per dua liter" in norm
+        assert "tiga per empat kilogram" in norm
+        assert "dua tambah tiga sama dengan lima" in norm

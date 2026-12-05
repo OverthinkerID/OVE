@@ -1,6 +1,6 @@
 {
   "name": "overthinker-voice-engine",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "private": true,
   "description": "Indonesian-first neural Text-to-Speech & Voice Cloning Platform",
   "workspaces": [

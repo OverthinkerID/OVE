@@ -172,6 +172,18 @@ export class OVEApiClient {
     return this.request<GenerationJob>(`/api/v1/jobs/${encodeURIComponent(jobId)}`);
   }
 
+  cancelJob(jobId: string): Promise<GenerationJob> {
+    return this.request<GenerationJob>(`/api/v1/jobs/${encodeURIComponent(jobId)}/cancel`, {
+      method: "POST",
+    });
+  }
+
+  retryJob(jobId: string): Promise<GenerationJob> {
+    return this.request<GenerationJob>(`/api/v1/jobs/${encodeURIComponent(jobId)}/retry`, {
+      method: "POST",
+    });
+  }
+
   analyzeVoiceAudio(file: File): Promise<AudioAnalysis> {
     const formData = new FormData();
     formData.append("file", file);
