@@ -78,8 +78,25 @@ class ProjectResponse(BaseModel):
     default_voice_profile_id: str | None = None
     storage_dir: str
     status: str
+    schema_version: str = "1.0.0"
     created_at: datetime
     updated_at: datetime
+
+
+class ProjectVersionCreateRequest(BaseModel):
+    trigger_type: str = Field(default="manual", pattern="^(manual|autosave|pre_restore)$")
+    summary: str | None = Field(default=None, max_length=255)
+
+
+class ProjectVersionResponse(BaseModel):
+    id: str
+    project_id: str
+    version_number: int
+    trigger_type: str
+    schema_version: str
+    summary: str | None = None
+    snapshot_payload: dict[str, Any]
+    created_at: datetime
 
 
 class AudioAnalysisResponse(BaseModel):
@@ -416,3 +433,80 @@ class AuditLogEntryResponse(BaseModel):
     resource_id: str | None = None
     details: dict[str, Any]
     created_at: datetime
+
+
+class DirectionProfileSchema(BaseModel):
+    id: str
+    project_id: str | None = None
+    name: str
+    style: str = "documentary"
+    emotion: str = "neutral"
+    speaking_rate: float = 1.0
+    intensity: float = 0.5
+    pause_ms: int = 250
+    emphasis: str = "moderate"
+    timeline_cues: list[dict[str, Any]] = Field(default_factory=list)
+    schema_version: str = "1.0.0"
+    created_at: datetime
+    updated_at: datetime
+
+
+class AudioClipSchema(BaseModel):
+    id: str
+    track_id: str
+    audio_asset_id: str
+    segment_id: str | None = None
+    start_ms: int = 0
+    duration_ms: int = 0
+    trim_start_ms: int = 0
+    trim_end_ms: int | None = None
+    fade_in_ms: int = 0
+    fade_out_ms: int = 0
+    gain_db: float = 0.0
+    created_at: datetime
+
+
+class AudioTrackSchema(BaseModel):
+    id: str
+    composer_project_id: str
+    name: str
+    track_type: str = "narration"
+    order_index: int = 0
+    volume_db: float = 0.0
+    pan: float = 0.0
+    is_muted: bool = False
+    is_solo: bool = False
+    fx_chain: dict[str, Any] = Field(default_factory=dict)
+    automation: list[dict[str, Any]] = Field(default_factory=list)
+    clips: list[AudioClipSchema] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+
+
+class ComposerProjectSchema(BaseModel):
+    id: str
+    project_id: str | None = None
+    title: str
+    mode: str = Field(default="basic", pattern="^(basic|advanced)$")
+    master_sample_rate: int = 48000
+    master_lufs_target: float = -16.0
+    timeline_state: dict[str, Any] = Field(default_factory=dict)
+    schema_version: str = "1.0.0"
+    autosaved_at: datetime | None = None
+    tracks: list[AudioTrackSchema] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+
+
+class ExportJobSchema(BaseModel):
+    id: str
+    project_id: str | None = None
+    composer_project_id: str | None = None
+    export_scope: str = "full_mix"
+    output_format: str = "wav"
+    status: str = "queued"
+    output_asset_ids: list[str] = Field(default_factory=list)
+    loudness_report: dict[str, Any] = Field(default_factory=dict)
+    error_message: str | None = None
+    created_at: datetime
+    completed_at: datetime | None = None

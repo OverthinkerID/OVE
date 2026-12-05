@@ -55,6 +55,10 @@ def list_engines(
         install_status = latest_install.status if latest_install else "not_installed"
         error_msg = state.last_error or (latest_install.error_message if latest_install else None)
 
+        capabilities = dict(model.capabilities or {})
+        if registry.has_adapter(model.slug):
+            capabilities = {**capabilities, **registry.get_adapter(model.slug).get_capabilities()}
+
         results.append(
             EngineInfoResponse(
                 id=model.id,
@@ -64,7 +68,7 @@ def list_engines(
                 version=model.version,
                 license_name=model.license_name,
                 supported_languages=list(model.supported_languages or []),
-                capabilities=dict(model.capabilities or {}),
+                capabilities=capabilities,
                 hardware_requirements=dict(model.hardware_requirements or {}),
                 installation_status=install_status,
                 runtime_status=state.runtime_status,

@@ -206,6 +206,7 @@ class Project(Base):
     )
     storage_dir: Mapped[str] = mapped_column(String(512), nullable=False)
     status: Mapped[str] = mapped_column(String(50), default="active", nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(20), default="1.0.0", nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, nullable=False
     )
@@ -370,6 +371,151 @@ class AuditLog(Base):
     resource_type: Mapped[str] = mapped_column(String(80), nullable=False)
     resource_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     details: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+
+
+class DirectionProfile(Base):
+    __tablename__ = "direction_profiles"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), nullable=True
+    )
+    name: Mapped[str] = mapped_column(String(150), nullable=False)
+    style: Mapped[str] = mapped_column(String(80), default="documentary", nullable=False)
+    emotion: Mapped[str] = mapped_column(String(80), default="neutral", nullable=False)
+    speaking_rate: Mapped[float] = mapped_column(Float, default=1.0, nullable=False)
+    intensity: Mapped[float] = mapped_column(Float, default=0.5, nullable=False)
+    pause_ms: Mapped[int] = mapped_column(Integer, default=250, nullable=False)
+    emphasis: Mapped[str] = mapped_column(String(40), default="moderate", nullable=False)
+    timeline_cues: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(20), default="1.0.0", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+
+
+class ComposerProject(Base):
+    __tablename__ = "composer_projects"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), nullable=True
+    )
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    mode: Mapped[str] = mapped_column(String(20), default="basic", nullable=False)
+    master_sample_rate: Mapped[int] = mapped_column(Integer, default=48000, nullable=False)
+    master_lufs_target: Mapped[float] = mapped_column(Float, default=-16.0, nullable=False)
+    timeline_state: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(20), default="1.0.0", nullable=False)
+    autosaved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+
+    tracks: Mapped[list[AudioTrack]] = relationship(
+        back_populates="composer_project", cascade="all, delete-orphan"
+    )
+
+
+class AudioTrack(Base):
+    __tablename__ = "audio_tracks"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    composer_project_id: Mapped[str] = mapped_column(
+        ForeignKey("composer_projects.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    track_type: Mapped[str] = mapped_column(String(30), default="narration", nullable=False)
+    order_index: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    volume_db: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    pan: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    is_muted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    is_solo: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    fx_chain: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    automation: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, onupdate=_utcnow, nullable=False
+    )
+
+    composer_project: Mapped[ComposerProject] = relationship(back_populates="tracks")
+    clips: Mapped[list[AudioClip]] = relationship(
+        back_populates="track", cascade="all, delete-orphan"
+    )
+
+
+class AudioClip(Base):
+    __tablename__ = "audio_clips"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    track_id: Mapped[str] = mapped_column(
+        ForeignKey("audio_tracks.id", ondelete="CASCADE"), nullable=False
+    )
+    audio_asset_id: Mapped[str] = mapped_column(
+        ForeignKey("audio_assets.id", ondelete="CASCADE"), nullable=False
+    )
+    segment_id: Mapped[str | None] = mapped_column(
+        ForeignKey("script_segments.id", ondelete="SET NULL"), nullable=True
+    )
+    start_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duration_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    trim_start_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    trim_end_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    fade_in_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    fade_out_ms: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    gain_db: Mapped[float] = mapped_column(Float, default=0.0, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+
+    track: Mapped[AudioTrack] = relationship(back_populates="clips")
+
+
+class ExportJob(Base):
+    __tablename__ = "export_jobs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str | None] = mapped_column(
+        ForeignKey("projects.id", ondelete="SET NULL"), nullable=True
+    )
+    composer_project_id: Mapped[str | None] = mapped_column(
+        ForeignKey("composer_projects.id", ondelete="SET NULL"), nullable=True
+    )
+    export_scope: Mapped[str] = mapped_column(String(30), default="full_mix", nullable=False)
+    output_format: Mapped[str] = mapped_column(String(20), default="wav", nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="queued", nullable=False)
+    output_asset_ids: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    loudness_report: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow, nullable=False
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ProjectVersion(Base):
+    __tablename__ = "project_versions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    project_id: Mapped[str] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    version_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    trigger_type: Mapped[str] = mapped_column(String(30), default="manual", nullable=False)
+    schema_version: Mapped[str] = mapped_column(String(20), default="1.0.0", nullable=False)
+    summary: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    snapshot_payload: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, nullable=False
     )

@@ -7,6 +7,38 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class ModelCapabilityDeclaration:
+    supported_languages: list[str]
+    voice_cloning_support: bool
+    reference_audio_requirements: dict[str, Any]
+    emotion_control_support: dict[str, Any]
+    speaking_rate_support: dict[str, Any]
+    pitch_intensity_support: dict[str, Any]
+    pause_control_support: dict[str, Any]
+    sample_rates: list[int]
+    hardware_requirements: dict[str, Any]
+    model_version: str
+    license: str
+    known_limitations: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "supported_languages": list(self.supported_languages),
+            "voice_cloning_support": self.voice_cloning_support,
+            "reference_audio_requirements": dict(self.reference_audio_requirements),
+            "emotion_control_support": dict(self.emotion_control_support),
+            "speaking_rate_support": dict(self.speaking_rate_support),
+            "pitch_intensity_support": dict(self.pitch_intensity_support),
+            "pause_control_support": dict(self.pause_control_support),
+            "sample_rates": list(self.sample_rates),
+            "hardware_requirements": dict(self.hardware_requirements),
+            "model_version": self.model_version,
+            "license": self.license,
+            "known_limitations": list(self.known_limitations),
+        }
+
+
+@dataclass(frozen=True)
 class ModelMetadata:
     slug: str
     name: str

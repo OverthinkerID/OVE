@@ -280,3 +280,106 @@ export interface APIErrorDetail {
 export interface APIErrorResponse {
   error: APIErrorDetail;
 }
+
+export interface ProjectVersion {
+  id: string;
+  project_id: string;
+  version_number: number;
+  trigger_type: "manual" | "autosave" | "pre_restore";
+  schema_version: string;
+  summary: string | null;
+  snapshot_payload: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface DirectionProfile {
+  id: string;
+  project_id: string | null;
+  name: string;
+  style: string;
+  emotion: string;
+  speaking_rate: number;
+  intensity: number;
+  pause_ms: number;
+  emphasis: string;
+  timeline_cues: Record<string, unknown>[];
+  schema_version: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AudioClip {
+  id: string;
+  track_id: string;
+  audio_asset_id: string;
+  segment_id: string | null;
+  start_ms: number;
+  duration_ms: number;
+  trim_start_ms: number;
+  trim_end_ms: number | null;
+  fade_in_ms: number;
+  fade_out_ms: number;
+  gain_db: number;
+  created_at: string;
+}
+
+export interface AudioTrack {
+  id: string;
+  composer_project_id: string;
+  name: string;
+  track_type: "narration" | "music" | "sfx" | "ambience";
+  order_index: number;
+  volume_db: number;
+  pan: number;
+  is_muted: boolean;
+  is_solo: boolean;
+  fx_chain: Record<string, unknown>;
+  automation: Record<string, unknown>[];
+  clips: AudioClip[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ComposerProject {
+  id: string;
+  project_id: string | null;
+  title: string;
+  mode: "basic" | "advanced";
+  master_sample_rate: number;
+  master_lufs_target: number;
+  timeline_state: Record<string, unknown>;
+  schema_version: string;
+  autosaved_at: string | null;
+  tracks: AudioTrack[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExportJob {
+  id: string;
+  project_id: string | null;
+  composer_project_id: string | null;
+  export_scope: "full_mix" | "per_track";
+  output_format: "wav" | "mp3" | "flac";
+  status: string;
+  output_asset_ids: string[];
+  loudness_report: Record<string, unknown>;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface ModelCapabilityDeclaration {
+  supported_languages: string[];
+  voice_cloning_support: boolean;
+  reference_audio_requirements: Record<string, unknown>;
+  emotion_control_support: Record<string, unknown>;
+  speaking_rate_support: Record<string, unknown>;
+  pitch_intensity_support: Record<string, unknown>;
+  pause_control_support: Record<string, unknown>;
+  sample_rates: number[];
+  hardware_requirements: Record<string, unknown>;
+  model_version: string;
+  license: string;
+  known_limitations: string[];
+}

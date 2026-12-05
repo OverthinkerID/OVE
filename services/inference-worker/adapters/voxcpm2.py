@@ -163,8 +163,49 @@ class VoxCPM2Adapter(TTSModelAdapter):
 
     def get_capabilities(self) -> dict[str, Any]:
         meta = self.get_metadata()
+        from adapters.base import ModelCapabilityDeclaration
+
+        declaration = ModelCapabilityDeclaration(
+            supported_languages=meta.supported_languages,
+            voice_cloning_support=True,
+            reference_audio_requirements={
+                "min_duration_seconds": 1.5,
+                "max_duration_seconds": 120.0,
+                "recommended_sample_rate": 16000,
+                "formats": ["wav", "flac", "mp3"],
+                "transcript_optional": True,
+            },
+            emotion_control_support={
+                "supported": True,
+                "mode": "prompt_guided",
+                "native_tags": False,
+                "notes": "Guided via voice_design_prompt; no discrete SSML emotion tags.",
+            },
+            speaking_rate_support={
+                "supported": True,
+                "mode": "dsp_post_processing",
+                "min_rate": 0.75,
+                "max_rate": 1.35,
+            },
+            pitch_intensity_support={
+                "supported": True,
+                "mode": "cfg_and_prompt",
+                "cfg_range": [0.5, 5.0],
+                "direct_pitch_hz": False,
+            },
+            pause_control_support={
+                "supported": True,
+                "mode": "segment_silence_padding",
+                "inline_ssml_break": False,
+            },
+            sample_rates=meta.supported_sample_rates,
+            hardware_requirements=meta.hardware_requirements,
+            model_version=meta.version,
+            license=meta.license_name,
+            known_limitations=meta.known_limitations,
+        )
         return {
-            "sample_rates": meta.supported_sample_rates,
+            **declaration.to_dict(),
             "cloning_modes": meta.supported_cloning_modes,
             "native_expression_controls": meta.native_expression_controls,
             "supports_streaming": True,
