@@ -126,6 +126,9 @@ class IndonesianLanguagePack:
             for seg in (res.adapted_segments or [])
         ]
 
+        cleaner_mod = _load_id_module("ove_id_text_cleaner", "text_cleaner.py")
+        clean_info = cleaner_mod.clean_text(text)
+
         return OLIEOutputContract(
             schema_version=OLIE_SCHEMA_VERSION,
             processing_version=OLIE_PROCESSING_VERSION,
@@ -144,6 +147,11 @@ class IndonesianLanguagePack:
             language_metadata={
                 "pack": self.info.language_code,
                 "pack_name": self.info.name,
+                "cleaning_mode": clean_info.cleaning_mode,
+                "detected_urls": clean_info.detected_urls,
+                "detected_emails": clean_info.detected_emails,
+                "detected_emojis": clean_info.detected_emojis,
+                "copy_paste_artifacts": clean_info.copy_paste_artifacts,
                 "foreign_tokens": res.foreign_tokens,
                 "proper_names": res.proper_names,
                 "unknown_foreign_tokens": res.unknown_foreign_tokens,
