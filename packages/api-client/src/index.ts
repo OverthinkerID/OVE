@@ -3,14 +3,18 @@ import type {
   APIErrorResponse,
   AudioAnalysis,
   AudioAssetItem,
+  AudioClip,
   AudioEditPayload,
+  AudioTrack,
   CloudTestResult,
+  ComposerProject,
   DirectionPlan,
   DirectionProfile,
   DirectionSettings,
   DirectionTimelineCue,
   DirectionTimelinePlan,
   EngineInfo,
+  ExportJob,
   GenerationJob,
   HybridInfraConfig,
   NLPNormalizeResult,
@@ -752,6 +756,158 @@ export class OVEApiClient {
       {
         method: "PUT",
         body: JSON.stringify({ timeline_cues }),
+      },
+    );
+  }
+
+  listComposerProjects(projectId?: string): Promise<ComposerProject[]> {
+    const query = projectId ? `?project_id=${encodeURIComponent(projectId)}` : "";
+    return this.request<ComposerProject[]>(`/api/v1/composer/projects${query}`);
+  }
+
+  createComposerProject(payload: {
+    project_id?: string;
+    title: string;
+    mode?: "basic" | "advanced";
+  }): Promise<ComposerProject> {
+    return this.request<ComposerProject>("/api/v1/composer/projects", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  getComposerProject(composerId: string): Promise<ComposerProject> {
+    return this.request<ComposerProject>(
+      `/api/v1/composer/projects/${encodeURIComponent(composerId)}`,
+    );
+  }
+
+  updateComposerProject(
+    composerId: string,
+    payload: Partial<{
+      title: string;
+      mode: "basic" | "advanced";
+      master_sample_rate: number;
+      master_lufs_target: number;
+      timeline_state: Record<string, unknown>;
+    }>,
+  ): Promise<ComposerProject> {
+    return this.request<ComposerProject>(
+      `/api/v1/composer/projects/${encodeURIComponent(composerId)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  addComposerTrack(
+    composerId: string,
+    payload: {
+      name: string;
+      track_type?: "narration" | "music" | "sfx" | "ambience";
+      volume_db?: number;
+      pan?: number;
+    },
+  ): Promise<AudioTrack> {
+    return this.request<AudioTrack>(
+      `/api/v1/composer/projects/${encodeURIComponent(composerId)}/tracks`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  updateComposerTrack(
+    trackId: string,
+    payload: Partial<{
+      name: string;
+      order_index: number;
+      volume_db: number;
+      pan: number;
+      is_muted: boolean;
+      is_solo: boolean;
+      fx_chain: Record<string, unknown>;
+      automation: Record<string, unknown>[];
+    }>,
+  ): Promise<AudioTrack> {
+    return this.request<AudioTrack>(`/api/v1/composer/tracks/${encodeURIComponent(trackId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  addComposerClip(
+    trackId: string,
+    payload: {
+      audio_asset_id: string;
+      segment_id?: string;
+      start_ms?: number;
+      trim_start_ms?: number;
+      trim_end_ms?: number;
+      fade_in_ms?: number;
+      fade_out_ms?: number;
+      gain_db?: number;
+    },
+  ): Promise<AudioClip> {
+    return this.request<AudioClip>(`/api/v1/composer/tracks/${encodeURIComponent(trackId)}/clips`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  updateComposerClip(
+    clipId: string,
+    payload: Partial<{
+      start_ms: number;
+      trim_start_ms: number;
+      trim_end_ms: number;
+      fade_in_ms: number;
+      fade_out_ms: number;
+      gain_db: number;
+    }>,
+  ): Promise<AudioClip> {
+    return this.request<AudioClip>(`/api/v1/composer/clips/${encodeURIComponent(clipId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  deleteComposerClip(clipId: string): Promise<void> {
+    return this.request<void>(`/api/v1/composer/clips/${encodeURIComponent(clipId)}`, {
+      method: "DELETE",
+    });
+  }
+
+  stitchComposerClips(
+    composerId: string,
+    payload: { track_id?: string; clip_ids?: string[]; silence_gap_ms?: number },
+  ): Promise<ComposerProject> {
+    return this.request<ComposerProject>(
+      `/api/v1/composer/projects/${encodeURIComponent(composerId)}/stitch`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+
+  exportComposerProject(
+    composerId: string,
+    payload: {
+      export_scope?: "full_mix" | "per_track";
+      output_format?: "wav" | "flac" | "mp3";
+      leading_silence_ms?: number;
+      trailing_silence_ms?: number;
+      normalize_loudness?: boolean;
+    },
+  ): Promise<ExportJob> {
+    return this.request<ExportJob>(
+      `/api/v1/composer/projects/${encodeURIComponent(composerId)}/export`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
       },
     );
   }

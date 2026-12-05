@@ -576,3 +576,72 @@ class ExportJobSchema(BaseModel):
     error_message: str | None = None
     created_at: datetime
     completed_at: datetime | None = None
+
+
+class ComposerProjectCreateRequest(BaseModel):
+    project_id: str | None = None
+    title: str = Field(..., min_length=1, max_length=255)
+    mode: str = Field(default="basic", pattern="^(basic|advanced)$")
+    master_sample_rate: int = Field(default=48000)
+    master_lufs_target: float = Field(default=-16.0, ge=-24.0, le=-10.0)
+
+
+class ComposerProjectUpdateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    mode: str | None = Field(default=None, pattern="^(basic|advanced)$")
+    master_sample_rate: int | None = None
+    master_lufs_target: float | None = Field(default=None, ge=-24.0, le=-10.0)
+    timeline_state: dict[str, Any] | None = None
+
+
+class AudioTrackCreateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    track_type: str = Field(default="narration", pattern="^(narration|music|sfx|ambience)$")
+    order_index: int | None = Field(default=None, ge=0)
+    volume_db: float = Field(default=0.0, ge=-48.0, le=12.0)
+    pan: float = Field(default=0.0, ge=-1.0, le=1.0)
+
+
+class AudioTrackUpdateRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    order_index: int | None = Field(default=None, ge=0)
+    volume_db: float | None = Field(default=None, ge=-48.0, le=12.0)
+    pan: float | None = Field(default=None, ge=-1.0, le=1.0)
+    is_muted: bool | None = None
+    is_solo: bool | None = None
+    fx_chain: dict[str, Any] | None = None
+    automation: list[dict[str, Any]] | None = None
+
+
+class AudioClipCreateRequest(BaseModel):
+    audio_asset_id: str
+    segment_id: str | None = None
+    start_ms: int | None = Field(default=None, ge=0)
+    trim_start_ms: int = Field(default=0, ge=0)
+    trim_end_ms: int | None = Field(default=None, ge=0)
+    fade_in_ms: int = Field(default=0, ge=0, le=10000)
+    fade_out_ms: int = Field(default=0, ge=0, le=10000)
+    gain_db: float = Field(default=0.0, ge=-24.0, le=12.0)
+
+
+class AudioClipUpdateRequest(BaseModel):
+    start_ms: int | None = Field(default=None, ge=0)
+    trim_start_ms: int | None = Field(default=None, ge=0)
+    trim_end_ms: int | None = Field(default=None, ge=0)
+    fade_in_ms: int | None = Field(default=None, ge=0, le=10000)
+    fade_out_ms: int | None = Field(default=None, ge=0, le=10000)
+    gain_db: float | None = Field(default=None, ge=-24.0, le=12.0)
+
+
+class ComposerStitchRequest(BaseModel):
+    track_id: str | None = None
+    clip_ids: list[str] = Field(default_factory=list)
+    silence_gap_ms: int = Field(default=150, ge=0, le=5000)
+
+
+class ComposerExportRequest(BaseModel):
+    export_scope: str = Field(default="full_mix", pattern="^(full_mix|per_track)$")
+    output_format: str = Field(default="wav", pattern="^(wav|flac|mp3)$")
+    leading_silence_ms: int = Field(default=0, ge=0, le=10000)
+    trailing_silence_ms: int = Field(default=0, ge=0, le=10000)
+    normalize_loudness: bool = False
