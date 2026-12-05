@@ -21,6 +21,7 @@ if _INFERENCE_WORKER_DIR not in sys.path:
 
 from runtime.registry import ModelRegistry  # noqa: E402
 from scheduler.manager import InferenceManager  # noqa: E402
+from scheduler.router import HybridConfig  # noqa: E402
 
 
 def create_app(settings_override: Settings | None = None) -> FastAPI:
@@ -34,6 +35,10 @@ def create_app(settings_override: Settings | None = None) -> FastAPI:
         session_factory=db_manager.session_factory,
         projects_root=storage_paths.projects,
         exports_root=storage_paths.exports,
+        hybrid_config=HybridConfig(
+            local_only=settings.local_only,
+            cloud_endpoint=settings.cloud_endpoint,
+        ),
     )
 
     @asynccontextmanager

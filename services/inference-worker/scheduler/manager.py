@@ -2,15 +2,18 @@ from __future__ import annotations
 
 import importlib.util
 import sys
+import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import httpx
 import soundfile as sf
 from database.schemas.models import (
     AudioAsset,
+    AuditLog,
     GenerationJob,
     ModelInstallation,
     ModelRecord,
@@ -22,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
 from runtime.registry import ModelRegistry
+from scheduler.router import HybridConfig, select_execution_route
 
 
 def _load_director_module():
@@ -38,7 +42,7 @@ def _load_director_module():
 
 
 class InferenceManager:
-    """Runs model downloads and neural TTS generation in a background worker thread."""
+    """Runs model downloads and hybrid local/cloud TTS generation in background threads."""
 
     def __init__(
         self,
@@ -46,11 +50,16 @@ class InferenceManager:
         session_factory: sessionmaker,
         projects_root: Path,
         exports_root: Path,
+        hybrid_config: HybridConfig | None = None,
     ) -> None:
         self.registry = registry
         self.session_factory = session_factory
         self.projects_root = projects_root
         self.exports_root = exports_root
+        self.hybrid_config = hybrid_config or HybridConfig()
+        self.cloud_transport: httpx.BaseTransport | None = None
+        self._cancelled_jobs: set[str] = set()
+        self._cancel_lock = threading.Lock()
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ove-infer")
 
     def shutdown(self) -> None:
@@ -143,13 +152,15 @@ class InferenceManager:
         inference_timesteps: int = 10,
         seed: int = 42,
         normalize_indonesian: bool = True,
+        execution_route: str = "local",
     ) -> GenerationJob:
-        state = self.registry.get_state(model_slug)
-        if state.runtime_status != "loaded":
-            raise RuntimeError(
-                f"Model '{model_slug}' is not loaded (current status: {state.runtime_status}). "
-                "Install and load the model in AI Engine Manager before generating."
-            )
+        decision = select_execution_route(
+            requested_route=execution_route,
+            model_slug=model_slug,
+            has_private_audio=bool(voice_profile_id),
+            config=self.hybrid_config,
+            registry=self.registry,
+        )
 
         effective_text = self._normalize_text(text) if normalize_indonesian else text
         effective_prompt = voice_design_prompt
@@ -183,10 +194,11 @@ class InferenceManager:
                     raise RuntimeError(
                         f"VoiceProfile '{voice_profile_id}' has no reference audio attached."
                     )
-                adapter = self.registry.get_adapter(model_slug)
-                conditioning = adapter.prepare_voice_reference(
-                    Path(ref.storage_path), transcript=ref.transcript
-                )
+                if decision.route == "local":
+                    adapter = self.registry.get_adapter(model_slug)
+                    conditioning = adapter.prepare_voice_reference(
+                        Path(ref.storage_path), transcript=ref.transcript
+                    )
 
         request_payload: dict[str, Any] = {
             "text": effective_text,
@@ -196,6 +208,7 @@ class InferenceManager:
             "cfg_value": effective_cfg,
             "inference_timesteps": inference_timesteps,
             "seed": seed,
+            "route_reason": decision.reason,
             **conditioning,
         }
 
@@ -205,12 +218,26 @@ class InferenceManager:
                 segment_id=segment_id,
                 voice_profile_id=voice_profile_id,
                 model_slug=model_slug,
-                execution_route="local",
+                execution_route=decision.route,
                 status="queued",
                 progress_percent=0.0,
                 request_payload=request_payload,
             )
             session.add(job)
+            session.flush()
+            session.add(
+                AuditLog(
+                    action="inference.routed",
+                    resource_type="generation_job",
+                    resource_id=job.id,
+                    details={
+                        "route": decision.route,
+                        "reason": decision.reason,
+                        "local_only": self.hybrid_config.local_only,
+                        "has_private_audio": bool(voice_profile_id),
+                    },
+                )
+            )
             if segment_id:
                 seg = session.execute(
                     select(ScriptSegment).where(ScriptSegment.id == segment_id)
@@ -224,11 +251,100 @@ class InferenceManager:
         self._executor.submit(self._run_generation, job_id)
         return job
 
+    def cancel_job(self, job_id: str) -> GenerationJob:
+        with self._cancel_lock:
+            self._cancelled_jobs.add(job_id)
+
+        with self.session_factory() as session:
+            job: GenerationJob | None = session.execute(
+                select(GenerationJob).where(GenerationJob.id == job_id)
+            ).scalar_one_or_none()
+            if job is None:
+                raise KeyError(job_id)
+            if job.status in ("queued", "running"):
+                job.status = "cancelled"
+                job.completed_at = datetime.now(UTC)
+                job.error_message = "Cancelled by user."
+                if job.segment_id:
+                    seg = session.execute(
+                        select(ScriptSegment).where(ScriptSegment.id == job.segment_id)
+                    ).scalar_one_or_none()
+                    if seg is not None:
+                        seg.status = "pending"
+                session.commit()
+                session.refresh(job)
+            return job
+
+    def retry_job(self, job_id: str) -> GenerationJob:
+        with self.session_factory() as session:
+            job: GenerationJob | None = session.execute(
+                select(GenerationJob).where(GenerationJob.id == job_id)
+            ).scalar_one_or_none()
+            if job is None:
+                raise KeyError(job_id)
+            if job.status not in ("failed", "cancelled"):
+                raise RuntimeError(
+                    f"Only failed or cancelled jobs can be retried (status: {job.status})."
+                )
+            with self._cancel_lock:
+                self._cancelled_jobs.discard(job_id)
+            job.status = "queued"
+            job.progress_percent = 0.0
+            job.error_message = None
+            job.completed_at = None
+            if job.segment_id:
+                seg = session.execute(
+                    select(ScriptSegment).where(ScriptSegment.id == job.segment_id)
+                ).scalar_one_or_none()
+                if seg is not None:
+                    seg.status = "queued"
+            session.commit()
+            session.refresh(job)
+
+        self._executor.submit(self._run_generation, job_id)
+        return job
+
+    def _is_cancelled(self, job_id: str) -> bool:
+        with self._cancel_lock:
+            return job_id in self._cancelled_jobs
+
+    def _run_cloud_wav_bytes(self, model_slug: str, payload: dict[str, Any]) -> bytes:
+        endpoint = self.hybrid_config.cloud_endpoint.rstrip("/")
+        headers: dict[str, str] = {"Content-Type": "application/json"}
+        if self.hybrid_config.cloud_auth_token:
+            headers["Authorization"] = f"Bearer {self.hybrid_config.cloud_auth_token}"
+
+        last_exc: Exception | None = None
+        attempts = 1 + max(0, self.hybrid_config.max_retries)
+        for _ in range(attempts):
+            try:
+                client_kwargs: dict[str, Any] = {
+                    "timeout": self.hybrid_config.request_timeout_seconds
+                }
+                if self.cloud_transport is not None:
+                    client_kwargs["transport"] = self.cloud_transport
+                with httpx.Client(**client_kwargs) as client:
+                    resp = client.post(
+                        f"{endpoint}/api/v1/cloud/synthesize",
+                        headers=headers,
+                        json={"model_slug": model_slug, "text": payload["text"]},
+                    )
+                    resp.raise_for_status()
+                    return resp.content
+            except Exception as exc:
+                last_exc = exc
+        raise RuntimeError(f"Cloud inference failed after {attempts} attempt(s): {last_exc}")
+
     def _run_generation(self, job_id: str) -> None:
+        if self._is_cancelled(job_id):
+            return
+
         with self.session_factory() as session:
             job = session.execute(
                 select(GenerationJob).where(GenerationJob.id == job_id)
             ).scalar_one()
+            if job.status == "cancelled":
+                return
             job.status = "running"
             job.progress_percent = 15.0
             job.started_at = datetime.now(UTC)
@@ -236,6 +352,7 @@ class InferenceManager:
             model_slug = job.model_slug
             project_id = job.project_id
             segment_id = job.segment_id
+            route = job.execution_route
             if segment_id:
                 seg = session.execute(
                     select(ScriptSegment).where(ScriptSegment.id == segment_id)
@@ -245,32 +362,59 @@ class InferenceManager:
             session.commit()
 
         try:
-            adapter = self.registry.get_adapter(model_slug)
-            result = adapter.generate(payload)
-
-            audio_data = result["audio"]
-            sample_rate = int(result["sample_rate"])
-
-            plan_dict = payload.get("direction_plan")
-            if isinstance(plan_dict, dict):
-                director_mod = _load_director_module()
-                if director_mod is not None:
-                    plan = director_mod.DirectionPlan(**plan_dict)
-                    audio_data = director_mod.apply_post_processing(audio_data, sample_rate, plan)
-
-            duration_seconds = float(len(audio_data)) / float(sample_rate)
+            if self._is_cancelled(job_id):
+                return
 
             asset_id = str(uuid.uuid4())
-            if project_id:
-                target_dir = self.projects_root / project_id / "audio"
-            else:
-                target_dir = self.exports_root
+            target_dir = (
+                self.projects_root / project_id / "audio" if project_id else self.exports_root
+            )
             target_dir.mkdir(parents=True, exist_ok=True)
             out_path = target_dir / f"{asset_id}.wav"
 
-            sf.write(str(out_path), audio_data, sample_rate, subtype="PCM_16")
-            if not adapter.validate_output(out_path):
-                raise RuntimeError("Generated WAV file failed output integrity validation.")
+            if route == "cloud":
+                try:
+                    wav_bytes = self._run_cloud_wav_bytes(model_slug, payload)
+                    out_path.write_bytes(wav_bytes)
+                    info = sf.info(str(out_path))
+                    sample_rate = int(info.samplerate)
+                    duration_seconds = float(info.duration)
+                except Exception:
+                    if (
+                        self.hybrid_config.fallback_to_local
+                        and self.registry.get_state(model_slug).runtime_status == "loaded"
+                    ):
+                        route = "local_fallback"
+                    else:
+                        raise
+
+            if route in ("local", "local_fallback"):
+                adapter = self.registry.get_adapter(model_slug)
+                result = adapter.generate(payload)
+
+                if self._is_cancelled(job_id):
+                    return
+
+                audio_data = result["audio"]
+                sample_rate = int(result["sample_rate"])
+
+                plan_dict = payload.get("direction_plan")
+                if isinstance(plan_dict, dict):
+                    director_mod = _load_director_module()
+                    if director_mod is not None:
+                        plan = director_mod.DirectionPlan(**plan_dict)
+                        audio_data = director_mod.apply_post_processing(
+                            audio_data, sample_rate, plan
+                        )
+
+                duration_seconds = float(len(audio_data)) / float(sample_rate)
+                sf.write(str(out_path), audio_data, sample_rate, subtype="PCM_16")
+                if not adapter.validate_output(out_path):
+                    raise RuntimeError("Generated WAV file failed output integrity validation.")
+
+            if self._is_cancelled(job_id):
+                out_path.unlink(missing_ok=True)
+                return
 
             size_bytes = out_path.stat().st_size
 
@@ -292,6 +436,7 @@ class InferenceManager:
                 job = session.execute(
                     select(GenerationJob).where(GenerationJob.id == job_id)
                 ).scalar_one()
+                job.execution_route = route
                 job.status = "completed"
                 job.progress_percent = 100.0
                 job.completed_at = datetime.now(UTC)
@@ -311,18 +456,17 @@ class InferenceManager:
                 job = session.execute(
                     select(GenerationJob).where(GenerationJob.id == job_id)
                 ).scalar_one()
-                job.status = "failed"
-                job.error_message = str(exc)
-                job.completed_at = datetime.now(UTC)
-
-                if segment_id:
-                    seg = session.execute(
-                        select(ScriptSegment).where(ScriptSegment.id == segment_id)
-                    ).scalar_one_or_none()
-                    if seg is not None:
-                        seg.status = "failed"
-
-                session.commit()
+                if job.status != "cancelled":
+                    job.status = "failed"
+                    job.error_message = str(exc)
+                    job.completed_at = datetime.now(UTC)
+                    if segment_id:
+                        seg = session.execute(
+                            select(ScriptSegment).where(ScriptSegment.id == segment_id)
+                        ).scalar_one_or_none()
+                        if seg is not None:
+                            seg.status = "failed"
+                    session.commit()
 
     def sync_installed_models_on_boot(self) -> None:
         """Reconcile registry.json / local model directories with DB without loading weights."""

@@ -4,10 +4,12 @@ import type {
   AudioAnalysis,
   AudioAssetItem,
   AudioEditPayload,
+  CloudTestResult,
   DirectionPlan,
   DirectionSettings,
   EngineInfo,
   GenerationJob,
+  HybridInfraConfig,
   NLPNormalizeResult,
   Project,
   PronunciationRule,
@@ -143,6 +145,7 @@ export class OVEApiClient {
     cfg_value?: number;
     inference_timesteps?: number;
     seed?: number;
+    execution_route?: "local" | "cloud" | "auto";
   }): Promise<GenerationJob> {
     return this.request<GenerationJob>("/api/v1/generations", {
       method: "POST",
@@ -364,6 +367,29 @@ export class OVEApiClient {
     return this.request<AudioAssetItem>("/api/v1/audio/merge", {
       method: "POST",
       body: JSON.stringify(payload),
+    });
+  }
+
+  getHybridConfig(): Promise<HybridInfraConfig> {
+    return this.request<HybridInfraConfig>("/api/v1/infrastructure/config");
+  }
+
+  updateHybridConfig(payload: {
+    local_only: boolean;
+    cloud_endpoint: string;
+    cloud_auth_token?: string;
+    allow_cloud_upload: boolean;
+    fallback_to_local: boolean;
+  }): Promise<HybridInfraConfig> {
+    return this.request<HybridInfraConfig>("/api/v1/infrastructure/config", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  testCloudConnection(): Promise<CloudTestResult> {
+    return this.request<CloudTestResult>("/api/v1/infrastructure/cloud/test", {
+      method: "POST",
     });
   }
 }

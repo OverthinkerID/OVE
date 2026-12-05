@@ -251,6 +251,24 @@ export interface AudioEditPayload {
   normalize_loudness: boolean;
 }
 
+export interface HybridInfraConfig {
+  local_only: boolean;
+  cloud_endpoint: string;
+  has_cloud_token: boolean;
+  allow_cloud_upload: boolean;
+  fallback_to_local: boolean;
+  request_timeout_seconds: number;
+  max_retries: number;
+}
+
+export interface CloudTestResult {
+  reachable: boolean;
+  endpoint: string;
+  status_code: number | null;
+  latency_ms: number | null;
+  detail: string;
+}
+
 export interface APIErrorDetail {
   code: string;
   message: string;

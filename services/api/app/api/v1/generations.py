@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.v1.deps import get_db_session
-from app.core.errors import ConflictError, NotFoundError, NotImplementedPhaseError, OVEError
+from app.core.errors import ConflictError, NotFoundError, OVEError
 from app.schemas.common import (
     AudioAssetResponse,
     AudioEditRequest,
@@ -88,7 +88,15 @@ def create_generation(
             inference_timesteps=payload.inference_timesteps,
             seed=payload.seed,
             normalize_indonesian=payload.normalize_indonesian,
+            execution_route=payload.execution_route,
         )
+    except PermissionError as exc:
+        raise OVEError(
+            code="PRIVACY_POLICY_BLOCKED",
+            message=str(exc),
+            status_code=403,
+            details={"execution_route": payload.execution_route},
+        ) from exc
     except RuntimeError as exc:
         raise ConflictError(str(exc), {"model_slug": payload.model_slug}) from exc
 
@@ -130,12 +138,48 @@ def get_job(job_id: str, db: Session = Depends(get_db_session)) -> JobStatusResp
     )
 
 
-@generations_router.post("/jobs/{job_id}/cancel")
-def cancel_job(job_id: str, db: Session = Depends(get_db_session)) -> dict:
-    job = db.execute(select(GenerationJob).where(GenerationJob.id == job_id)).scalar_one_or_none()
-    if job is None:
-        raise NotFoundError("GenerationJob", job_id)
-    raise NotImplementedPhaseError("Background job cancellation", "Phase 09")
+@generations_router.post("/jobs/{job_id}/cancel", response_model=JobStatusResponse)
+def cancel_job(job_id: str, request: Request) -> JobStatusResponse:
+    manager = request.app.state.inference_manager
+    try:
+        job = manager.cancel_job(job_id)
+    except KeyError as exc:
+        raise NotFoundError("GenerationJob", job_id) from exc
+    return JobStatusResponse(
+        id=job.id,
+        project_id=job.project_id,
+        voice_profile_id=job.voice_profile_id,
+        model_slug=job.model_slug,
+        execution_route=job.execution_route,
+        status=job.status,
+        progress_percent=job.progress_percent,
+        audio_asset_id=None,
+        error_message=job.error_message,
+        created_at=job.created_at,
+    )
+
+
+@generations_router.post("/jobs/{job_id}/retry", response_model=JobStatusResponse, status_code=202)
+def retry_job(job_id: str, request: Request) -> JobStatusResponse:
+    manager = request.app.state.inference_manager
+    try:
+        job = manager.retry_job(job_id)
+    except KeyError as exc:
+        raise NotFoundError("GenerationJob", job_id) from exc
+    except RuntimeError as exc:
+        raise ConflictError(str(exc), {"job_id": job_id}) from exc
+    return JobStatusResponse(
+        id=job.id,
+        project_id=job.project_id,
+        voice_profile_id=job.voice_profile_id,
+        model_slug=job.model_slug,
+        execution_route=job.execution_route,
+        status=job.status,
+        progress_percent=job.progress_percent,
+        audio_asset_id=None,
+        error_message=job.error_message,
+        created_at=job.created_at,
+    )
 
 
 @audio_router.get("", response_model=list[AudioAssetResponse])

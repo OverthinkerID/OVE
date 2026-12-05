@@ -331,3 +331,31 @@ class AudioMergeRequest(BaseModel):
     asset_ids: list[str] = Field(..., min_length=1)
     pause_ms: int = Field(default=150, ge=0, le=3000)
     output_format: str = Field(default="wav")
+
+
+class HybridConfigResponse(BaseModel):
+    local_only: bool
+    cloud_endpoint: str
+    has_cloud_token: bool
+    allow_cloud_upload: bool
+    fallback_to_local: bool
+    request_timeout_seconds: float
+    max_retries: int
+
+
+class HybridConfigUpdateRequest(BaseModel):
+    local_only: bool = True
+    cloud_endpoint: str = Field(default="")
+    cloud_auth_token: str | None = None
+    allow_cloud_upload: bool = False
+    fallback_to_local: bool = True
+    request_timeout_seconds: float = Field(default=60.0, ge=5.0, le=600.0)
+    max_retries: int = Field(default=1, ge=0, le=5)
+
+
+class CloudTestResponse(BaseModel):
+    reachable: bool
+    endpoint: str
+    status_code: int | None = None
+    latency_ms: float | None = None
+    detail: str
