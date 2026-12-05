@@ -218,3 +218,87 @@ def detect_olie_style(payload: NLPNormalizeRequest) -> dict[str, Any]:
     from engines.olie.packs.indonesian.style_engine import detect_language_style
 
     return dict(detect_language_style(payload.text).to_dict())
+
+
+@router.post("/scripts/{script_id}/consistency")
+def check_script_long_form_consistency(
+    script_id: str,
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    from database.schemas.models import Script, ScriptSegment
+    from engines.olie.core.long_form import analyze_long_form_consistency
+
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "SCRIPT_NOT_FOUND", "message": "Script not found."},
+        )
+
+    segs = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script_id)
+            .order_by(ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    rules = (
+        db.execute(
+            select(PronunciationRule).where(
+                PronunciationRule.is_enabled.is_(True),
+                PronunciationRule.verification_status == "verified",
+            )
+        )
+        .scalars()
+        .all()
+    )
+    dict_patterns = [
+        {"pattern": r.pattern, "replacement": r.replacement}
+        for r in rules
+        if r.project_id is None or r.project_id == script.project_id
+    ]
+    report = analyze_long_form_consistency(
+        [{"id": s.id, "text": s.text, "normalized_text": s.normalized_text} for s in segs],
+        dictionary_patterns=dict_patterns,
+    )
+    return report.to_dict()
+
+
+@router.post("/scripts/{script_id}/affected-segments")
+def get_script_affected_segments(
+    script_id: str,
+    payload: dict[str, str],
+    db: Session = Depends(get_db_session),
+) -> dict[str, Any]:
+    from database.schemas.models import Script, ScriptSegment
+    from engines.olie.core.long_form import find_affected_segments
+
+    script = db.execute(select(Script).where(Script.id == script_id)).scalar_one_or_none()
+    if script is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "SCRIPT_NOT_FOUND", "message": "Script not found."},
+        )
+
+    pattern = str(payload.get("pattern", "")).strip()
+    segs = (
+        db.execute(
+            select(ScriptSegment)
+            .where(ScriptSegment.script_id == script_id)
+            .order_by(ScriptSegment.segment_index.asc())
+        )
+        .scalars()
+        .all()
+    )
+    affected = find_affected_segments(
+        [{"id": s.id, "text": s.text, "normalized_text": s.normalized_text} for s in segs],
+        pattern,
+    )
+    return {
+        "script_id": script_id,
+        "pattern": pattern,
+        "affected_count": len(affected),
+        "affected_segment_ids": affected,
+    }
